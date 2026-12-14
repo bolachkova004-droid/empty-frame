@@ -1,0 +1,384 @@
+(()=>{
+'use strict';
+const $=q=>document.querySelector(q),app=$('#stage'),panel=$('#panel'),key='iris.aftersix.1';
+const fresh=()=>({page:'intro',started:false,phase:0,i:0,x:0.16,look:0,flags:{},contacts:{},unread:[],leads:[],saved:[],history:[],lang:'en',memo:[],meet:6,partner:6,code:'',help:0,mute:false,still:matchMedia('(prefers-reduced-motion: reduce)').matches});
+let s=fresh(),cover=true,overlay='',draft=0,friend=null,trans=false,clock,tg,ctx,raf,prevTime=0,dest=null,dir=0,heading=1,dist=0,walking=false,door=null,token=null,stored=true;
+try{Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'))}catch{stored=false}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(s))}catch{stored=false}};
+const tr=t=>t?.split('|')[s.lang==='ru'?1:0]||t?.split('|')[0]||'';
+const name=i=>(s.lang==='ru'?namesRu:names)[i],src=k=>'art/'+k+'.webp';
+const pic=(k,c='',alt='')=>`<img draggable="false" alt="${alt}" src="${src(k)}" class="${c}">`;
+const both=t=>`${tr(t)}${trans&&s.lang!=='ru'&&t?.includes('|')?'<span class="ru">'+t.split('|')[1]+'</span>':''}`;
+const symbols={
+ phone:'M7 6h10v13H7z M9 6V3h6v3 M7 9h10M10 15h4M8 19v2h8v-2',
+ notes:'M6 3h13v18H6z M3 6h5M3 10h5M3 14h5M3 18h5M11 8h5M11 12h5',
+ coat:'M10 5a2 2 0 1 1 3 2q-1 1-1 3L2 17v2h20v-2l-10-7',
+ menu:'M3 6h18M3 12h18M3 18h18',
+ star:'m12 2 2.8 6.5 7.2.9-5.3 4.8 1.5 7-6.2-3.6-6.2 3.6 1.5-7L2 9.4l7.2-.9z',
+ arrow:'M3 12h17m-6-6 6 6-6 6',back:'M21 12H4m6-6-6 6 6 6',
+ close:'M5 5l14 14M19 5 5 19',pin:'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ sound:'M3 9h4l5-5v16l-5-5H3z M16 9q3 3 0 6M19 5q6 7 0 14',
+};
+const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${symbols[k]}"/></svg>`;
+const btn=(a,t,c='',extra='')=>`<button data-a="${a}" class="${c}" ${extra}>${t}</button>`;
+const link=(a,t)=>btn(a,t+icon('arrow'),'primary');
+const avatar=i=>`<i class="avatar" style="background-image:url(${src('p'+i)})"></i>`;
+const crumb=(title,desc='')=>`<div class="eyebrow">${title}</div>${desc?'<h2>'+desc+'</h2>':''}`;
+const chip=()=>s.lang==='en'?btn('tr',trans?'Скрыть перевод':'Перевод','soft'):'';
+const gamelinks=()=>'<div class="links"><a href="../">The Empty Frame</a><i>◆</i><a href="../../frostwood-k7q2/">Frostwood</a></div>';
+const where={laptop:'Квартира Мары',cafe:'Кафе · West Village',flowers:'Мастерская Лив',books:'Книжный Феликса',jazz:'Джаз-клуб',hotel:'Отель · Park Avenue',sofa:'Вечер дома',stadium:'Бейсбольный стадион',roof:'Терраса отеля',party:'Вечеринка на крыше',bridge:'Ист-Ривер'};
+const quote='“He calls me baby. His doorman calls me Thursday.”|«Он зовёт меня малышкой. Его швейцар зовёт меня Четверг».';
+function toast(t){
+ const el=$('#toast');clearTimeout(clock);el.textContent=t;el.hidden=false;clock=setTimeout(()=>el.hidden=true,2900)
+}
+function sound(type){
+ if(s.mute||document.hidden)return;
+ try{
+ ctx??=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();
+ const notes=({sms:[659,988,831],tap:[360],go:[330,415,494],end:[220,330,415,494,659],step:[102],wrong:[175,130]})[type];
+ notes?.forEach((f,i)=>{
+ const osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime+i*.095;
+ osc.type=type==='step'?'triangle':'sine';osc.frequency.value=f;
+ const dur=type==='tap'?.07:type==='step'?.085:.53;
+ gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(type==='step'?.09:.046,t+.009);gain.gain.exponentialRampToValueAtTime(.0001,t+dur);osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+dur+.02)
+ })}catch{}
+}
+function notify(i,t,quiet=false){
+ (s.contacts[i]??=[]).push([i,t,s.phase]);
+ if(!s.unread.includes(i))s.unread.push(i);
+ if(!quiet){toast('Новое SMS · '+namesRu[i]);sound('sms')}
+}
+function goal(){
+ const m=s.meet;
+ return ['Узнать, что случилось с рекламой','Встретиться с подругами в кафе','Зайти за заказом в цветочную','Собрать показания · '+s.leads.length+' из 3','Отнести открытки домой','Забрать в кафе билеты на матч',m===6?'Вечер в кафе с подругами':'Встретиться · '+namesRu[m]+' · '+locations[manPlace[m]],'Вернуться к ноутбуку домой','Успеть на крышу отеля','Дочитать историю'][s.phase]
+}
+function targets(){
+ return s.phase===3?[5,3,4].filter(i=>!s.leads.includes(i)).map(i=>manPlace[i]):[[0],[1],[2],[],[0],[1],[manPlace[s.meet]],[0],[5],[]][s.phase]
+}
+function header(){
+ return `<header>${btn('menu',icon('menu'),'square','aria-label="Меню"')}<div><em>After Six</em><small>Манхэттен · ${s.page==='night'?'Сб · 02:00':s.page==='finale'?'Пн · 06:10':times[s.phase]}</small></div>${btn('lang',s.lang==='ru'?'RU / en':'EN / ру','soft')}</header>`
+}
+function footer(){
+ return `<nav>${btn('inbox',icon('phone')+'Сообщения'+(s.unread.length?'<b>'+s.unread.length+'</b>':''))}${btn('closet',icon('coat')+'Гардероб')}${btn('notes',icon('notes')+'Дневник')}</nav>`
+}
+function title(){
+ return `<section class="title"><div class="poster">${pic('cover','','Мара с Лив, Зои и Беа на крыше отеля')}<div class="stamp">IRIS SCHOOL <span>◆</span> NEW YORK · 2003</div><div class="mast">After <i>Six</i></div></div>
+ <div class="intro">${crumb('После шести　·　Английский A2+ / B1')}
+ <h1>У города есть<br> наш секрет</h1>
+ <p>Личная шутка подруги попала на рекламный щит. У Мары три дня, чтобы всё исправить. И три приглашения на один вечер.</p>
+ <div class="tabs">${btn('en','English <small>+ перевод</small>',s.lang==='en'?'on':'')}${btn('ru','Русский',s.lang==='ru'?'on':'')}</div>
+ ${link('play',s.started?(s.page==='credits'?'Мой финал':'Продолжить'):'Начать историю')}
+ ${s.started?btn('reset','Начать заново','soft'):''}${gamelinks()}</div></section>`
+}
+function sceneArt(bg,actors=[],talk=-1,attrs=''){
+ return `<div class="screen ${['sofa','party','stadium'].includes(bg)?'group':''}" ${attrs}>${pic(bg,'room',where[bg]||'')}<i class="light"></i><div class="cast num${actors.length}">${actors.map((id,j)=>`<div class="actor ${id===talk?'active':''}" style="--j:${j}">${pic('p'+id,'poses',namesRu[id])}</div>`).join('')}</div>
+ ${where[bg]?'<span class="place">'+icon('pin')+where[bg]+'</span>':''}</div>`
+}
+function dialogue(){
+ const c=scenes(s),[p,t]=c.lines[s.i],last=s.i===c.lines.length-1,opts=last?c.opts:[];
+ const saveBtn=btn('phrase',icon('star')+(s.saved.includes(t)?'В дневнике':'Записать'),'soft');
+ return `<section class="book">${sceneArt(c.bg,c.actors,p,last?'':'data-advance')}
+ <section class="paper"><div class="who"><h2>${name(p)}</h2><small>${s.i+1} / ${c.lines.length}</small></div><p class="talk" aria-live="polite">${both(t)}</p>
+ <div class="tools">${chip()}${saveBtn}</div>
+ <div class="decisions">${last?opts.map(([text],i)=>btn('pick'+i,'<span>'+both(text)+'</span>'+icon('arrow'),opts.length===1?'primary':'choice')).join(''):link('next','Дальше')}</div></section></section>`
+}
+function wardrobePage(){
+ return `<section class="book dressing"><div class="screen">${pic('home','room')}${pic('look'+draft,'model',wardrobe[draft])}</div><div class="paper">${crumb(s.page==='dress'&&!overlay?['','Пятница · Встреча в кафе','','','','Суббота · На матч','Суббота · Вечер','','Воскресенье · Вечеринка'][s.phase]:'Квартира Мары','Что надеть?')}
+ <div class="looks">${wardrobe.map((v,i)=>btn('fit'+i,pic('look'+i,'',v)+'<small>'+v.split(' · ')[0]+'</small>',draft===i?'on':'','aria-pressed="'+(draft===i)+'"')).join('')}</div><p class="selected">${wardrobe[draft]}</p>${link('wear',overlay?'Надеть':'Надеть и выйти')}</div></section>`
+}
+function street(){
+ return `<section class="book street"><div class="window"><div class="strip">${pic('city','city')}${pic('night','city')}
+ ${locations.map((v,i)=>btn('go'+i,(targets().includes(i)?'◆ ':'')+v,'address'+(targets().includes(i)?' active':''),'tabindex="-1" style="left:'+((i+.5)/6*100)+'%"')).join('')}
+ <div class="walker">${pic('look'+s.look,'stand')}<div class="feet" style="background-image:url(${src('walk'+s.look)})"></div></div></div></div>
+ <div class="paper citymenu">${crumb('Манхэттен · маршрут',goal())}
+ <div class="route">${locations.map((v,i)=>btn('go'+i,(targets().includes(i)?'◆ ':'')+v,targets().includes(i)?'on':'')).join('')}</div>
+ <div class="drive">${btn('left',icon('back'),'square','aria-label="Идти влево"')}${btn('enter','Войти','primary')}${btn('right',icon('arrow'),'square','aria-label="Идти вправо"')}</div>
+ <small>Нажмите на место или удерживайте стрелку. Знаком ◆ отмечена цель.</small></div></section>`
+}
+const pos=i=>i+.5, nearest=()=>Math.min(5,Math.max(0,Math.floor(s.x)));
+function animate(t){
+ if(s.page!=='street'||cover||overlay||document.hidden)return;
+ const box=$('.window'),w=box.clientHeight;
+ const dt=prevTime?Math.min(.05,(t-prevTime)/1000):0;prevTime=t;
+ const old=s.x;
+ if(dir)s.x=Math.max(.12,Math.min(5.88,s.x+dir*dt*.69));
+ if(dest!==null){
+  const gap=dest-s.x;
+  s.x+=Math.sign(gap)*Math.min(Math.abs(gap),dt*(s.still?15:Math.min(2.4,.85+Math.abs(gap)*.6)));
+  if(Math.abs(dest-s.x)<.001){s.x=dest;dest=null;save()}
+ }
+ const dx=s.x-old;dist+=Math.abs(dx);
+ const run=!!dx&&!s.still&&!(dest===null&&dir===0);
+ if(dx)heading=Math.sign(dx);
+ const hero=$('.walker'),strip=$('.strip');
+ const pan=Math.max(0,Math.min(6*w-box.clientWidth,w*s.x-box.clientWidth/2));
+ strip.style.transform='translate3d('+(-pan)+'px,0,0)';
+ hero.style.left=s.x*w+'px';hero.style.transform='translateX(-50%) scaleX('+heading+')';
+ hero.classList.toggle('walking',run);
+ $('.feet').style.backgroundPosition=(Math.floor(dist*9)%6)*20+'% 0%';
+ if(run&&Math.floor(dist*3)!==Math.floor((dist-Math.abs(dx))*3))sound('step');
+ const i=nearest(),at=Math.abs(pos(i)-s.x)<.21;
+ const enter=$('[data-a=enter]');enter.textContent=dest!==null?'Остановиться':at?'Войти · '+locations[i]:'К цели →';
+ if(door!==null&&dest===null&&!dir){const id=door;door=null;enterPlace(id);return}
+ if(dir||dest!==null)raf=requestAnimationFrame(animate);
+}
+function resume(){cancelAnimationFrame(raf);prevTime=0;if(!cover&&s.page==='street'&&!overlay&&!document.hidden)raf=requestAnimationFrame(animate)}
+function stop(){dir=0;dest=null;door=null;save();resume()}
+function walkTo(i){dir=0;dest=pos(i);door=i;resume()}
+function arrival(i){return s.phase===3?[6,6,6,5,3,4][i]:-1}
+function enterPlace(i){
+ if(!targets().includes(i)){friend=i;return show('visit')}
+ let a=['intro','cafe','flowers',({3:'kit',4:'adrian',5:'felix'})[arrival(i)],'sofa','stadium','date','column','roof'][s.phase];
+ if(a==='date')s.dateLook=s.look;
+ if(a==='stadium')toast('Билеты получены · едем на матч');
+ sound('go');page(a)
+}
+const extra=[
+ "On the wall is my first portrait of Bea. She has jam on her chin and absolutely no regrets.|На стене мой первый портрет Беа. У неё на подбородке джем и ни капли сожаления.",
+ "The waitress knows our order. Four coffees, three forks and a spare one for whoever says she’s not hungry.|Официантка помнит заказ. Четыре кофе, три вилки и запасная для той, кто «не голодна».",
+ "A sign by the roses says, “Buy them for yourself.” I take one home.|Табличка у роз гласит «Купи их себе». Заберу одну домой.",
+ "Felix keeps a shelf of books people left on bad dates. Three copies of the same travel guide.|Феликс хранит книги, брошенные на неудачных свиданиях. Три одинаковых путеводителя.",
+ "There’s a photograph of Kit at seven. His feet don’t reach the pedals.|На фото Киту семь. Ноги ещё не достают до педалей.",
+ "A bellhop tells me the best view in the hotel is from the laundry room.|Коридорный говорит, что лучший вид в отеле открывается из прачечной."
+];
+function archive(){
+ return `<section class="book">${sceneArt('laptop')}<div class="paper">${crumb('PHOTO ARCHIVE · 2002','Время на камере')}
+ <div class="clues">${evidence()}</div>
+ <div class="keycode">${s.code.padEnd(4,'_').split('').map((d,i)=>(i===2?': ':'')+d).join(' ')}</div>
+ <div class="keys">${[1,2,3,4,5,6,7,8,9,0,'⌫'].map(k=>btn('digit'+k,k)).join('')}</div>
+ <div class="tools">${chip()}${btn('hint','Подсказка · '+s.help+'/3','soft')}</div>
+ ${s.help?'<p class="tip">'+['','Вспомните, что pm означает время после полудня. Найдите время выступления.','Третья участница вышла в 20:55. Фото сделали до её выхода.','Настоящее время съёмки — 20:49. Часы камеры показывали на семь минут больше.'][s.help]+'</p>':''}${link('unlock','Открыть архив')}</div></section>`
+}
+function evidence(){return s.leads.map(i=>'<p><b>'+name(i)+'</b> · '+both(clues[i])+'</p>').join('')}
+function credits(){
+ return `<section class="book">${sceneArt('party')}<div class="paper">${crumb('AFTER SIX　·　ЭПИЛОГ',(['На расстоянии одного звонка','Второй первый вечер','Ключ от книжного','Четверг принадлежит мне'])[s.partner-3])}
+ <p class="talk">${both(({share:'The cab door carries two names. Bea kept the first photograph for her new apartment.|На дверце такси два имени. Первую фотографию Беа забрала в новую квартиру.',photo:'My silent taxi wins a prize. I take Bea to the ceremony. We go by train.|Моё молчащее такси получает премию. Беру Беа на церемонию. Едем на поезде.',walk:'We sell our first print before the exhibition even opens. Liv sends flowers. And an invoice.|Первый снимок продаётся ещё до открытия выставки. Лив присылает цветы. И счёт.'})[s.flags.work])}</p>
+ <p class="summary">В субботу · ${s.meet===6?'вечер с подругами':namesRu[s.meet]}<br>Ваш выбор · ${s.partner===6?'время для себя':namesRu[s.partner]}<br>Фраз в дневнике · ${s.saved.length}</p>
+ <div class="tools">${chip()}${btn('retry','Переиграть финал','soft')}</div>${link('reset','Другая история')}${gamelinks()}</div></section>`
+}
+
+const activeInvite=()=>s.page==='invites';
+function late(i){return s.phase>=7&&s.phase<9&&s.page!=='party'&&s.meet===i&&!s.flags.late}
+function inbox(){
+ let ids=Object.keys(s.contacts).map(Number);
+ return `${crumb(activeInvite()?'Суббота · одно приглашение':'Телефон Мары',activeInvite()?'С кем провести вечер?':'Сообщения')}
+ ${!ids.length?'<p>Пока тихо. Новые SMS появятся по ходу сюжета.</p>':''}${ids.map(i=>btn('chat'+i,avatar(i)+'<span><b>'+name(i)+'</b><small>'+roles[i]+'</small><span class="excerpt">'+tr(s.contacts[i].at(-1)[1])+'</span></span>'+(s.unread.includes(i)?'<i class="dot"></i>':icon('arrow')),'contact')).join('')}
+ ${activeInvite()?btn('meet6','Сегодня только девочки · В кафе','choice'):''}
+ <small class="fine">Все сообщения остаются внутри игры.</small>`
+}
+function chat(){
+ const i=friend,thread=s.contacts[i];
+ return `<div class="contact">${avatar(i)}<div><b>${name(i)}</b><small>${roles[i]}</small></div>${chip()}</div>
+ <div class="thread">${thread.map(([p,t,h])=>`<p class="${p===6?'out':''}">${both(t)}<small>${times[h]}</small></p>`).join('')}</div>
+ ${activeInvite()?link('meet'+i,'Принять приглашение'):late(i)?lateTexts.map(([v],j)=>btn('late'+j,'<span>'+both(v)+'</span>'+icon('arrow'),'choice')).join(''):!s.flags['text'+i]&&s.phase<5&&!s.leads.includes(i)?texts[i].slice(1).map(([v],j)=>btn('reply'+j,'<span>'+both(v)+'</span>'+icon('arrow'),'choice')).join(''):''}
+ ${btn('backSMS','Все сообщения','soft')}`
+}
+function journal(){
+ return `${crumb('Заметки Мары','Дневник')}<p class="tip">${goal()}</p>${chip()}
+ <h3>Снимок и открытка</h3><div class="clues">${evidence()||'<p>Сюда попадут показания трёх свидетелей.</p>'}</div>
+ <h3>Мои фразы · ${s.saved.length}</h3>${s.saved.map((t,i)=>'<div class="phrase">'+t.split('|')[0]+'<small>'+t.split('|')[1]+'</small>'+btn('delete'+i,'Убрать','soft')+'</div>').join('')||'<p>Во время разговора нажмите «Записать». Здесь останутся фраза и её перевод.</p>'}
+ <h3>Мои ответы</h3>${s.history.map(t=>'<p class="phrase">'+both(t)+'</p>').join('')||'<p>Записей пока нет.</p>'}`
+}
+function menu(){
+ return `${crumb('IRIS SCHOOL','После шести')}<p>${stored?'Игра автоматически сохраняется на этом устройстве.':'В этом окне недоступно сохранение. Не закрывайте игру до финала.'}</p>
+ ${btn('mute','Звуки · '+(s.mute?'выкл':'вкл'),'choice')}${btn('still','Анимация · '+(s.still?'выкл':'вкл'),'choice')}${btn('lang','Язык диалогов · '+(s.lang==='ru'?'Русский':'English'),'choice')}
+ ${btn('home','На обложку','choice')}${btn('reset','Начать заново','soft')}${gamelinks()}`
+}
+function topic(slot){
+ if(!slot)return null;
+ const [id,day1,day2]=personal[slot];
+ if(slot===1&&s.phase<2||slot===2&&s.phase<3||slot>=3&&!s.leads.includes(id))return null;
+ const part=s.phase>=5?1:0,tag=slot+part*6;
+ return {id,data:part?day2:day1,tag};
+}
+function show(k,keep=false){
+ if(!keep)trans=false;
+ if(k==='closet'&&!keep)draft=s.look;
+ if(k==='chat'){s.unread=s.unread.filter(i=>i!==friend);save()}
+ overlay=k;dir=0;cancelAnimationFrame(raf);
+ panel.hidden=false;app.inert=true;document.body.classList.add('overlay');
+ let content='';
+ switch(k){
+ case 'menu':content=menu();break;
+ case 'notes':content=journal();break;
+ case 'inbox':content=inbox();break;
+ case 'chat':content=chat();break;
+ case 'closet':content=wardrobePage();break;
+ case 'visit':{
+ 
+  const t=topic(friend);
+  if(t){
+    const {id,data,tag}=t,answer=s.memo[tag];
+    content=sceneArt(places[friend],[id],id)+crumb('Прогулка · '+locations[friend],name(id))+'<p class="talk">'+both(data[0])+'</p>'+chip()+
+     (answer?'<div class="tip">'+both(data[answer][0])+'</div><p class="talk">'+both(data[answer][1])+'</p>':data.slice(1).map(([v],i)=>btn('more'+(i+1),'<span>'+both(v)+'</span>','choice')).join(''))+
+     btn('exit','На улицу','soft');break;
+  }
+  content=sceneArt(places[friend],[])+crumb('Прогулка',locations[friend])+'<p class="talk">'+both(extra[friend])+'</p><div class="tools">'+chip()+(friend===0?btn('closet','К гардеробу','soft'):btn('extra','Записать фразу','soft'))+'</div>'+link('exit','На улицу');break}
+ case 'reset':content=crumb('Новая игра','Начать сначала?')+'<p>Текущее прохождение будет заменено. Записанные фразы останутся в дневнике.</p>'+link('confirm','Начать сначала')+btn('exit','Отмена','soft')
+ }
+ panel.innerHTML=`<section class="sheet ${k}" role="dialog" aria-modal="true" aria-label="Игровая панель">${btn('exit',icon('close'),'square x','aria-label="Закрыть"')}${content}</section>`;
+ panel.scrollTop=0;$('.x').focus({preventScroll:true});
+ if(k==='chat'){const el=$('.thread');el.scrollTop=el.scrollHeight}
+ bridge()
+}
+function hide(){
+ overlay='';trans=false;panel.hidden=true;panel.innerHTML='';app.inert=false;document.body.classList.remove('overlay');render(false)
+}
+const loaded=new Set();
+function warmAssets(keys){
+ for(const k of keys){if(loaded.has(k))continue;loaded.add(k);const img=new Image();img.fetchPriority='low';img.src=src(k);img.onerror=()=>loaded.delete(k)}
+}
+function render(top=true){
+ document.documentElement.classList.toggle('still',s.still);cancelAnimationFrame(raf);
+ let body=cover?title():s.page==='street'?street():s.page==='dress'?wardrobePage():s.page==='pin'?archive():s.page==='credits'?credits():s.page==='invites'?'<section class="book">'+sceneArt('stadium')+'<div class="paper">'+inbox()+'</div></section>':dialogue();
+ app.innerHTML=cover?body:header()+body+footer();
+ if(top)window.scrollTo(0,0);
+ if(!cover&&s.page==='street')resume();
+ if(!cover&&s.page==='dress')warmAssets(['city','night','walk'+draft]);
+ if(!cover&&s.page==='intro')warmAssets(['home','look0','look1','look2','look3']);
+ if(!cover&&s.page==='street')warmAssets([...targets().map(i=>places[i]),'p0','p1','p2','p3','p4','p5']);
+ bridge()
+}
+function page(next){
+ dest=null;door=null;dir=0;trans=false;
+ s.page=next;s.i=0;save();render()
+}
+function phase(n){
+ s.phase=n;
+ if(n===1){s.x=.5;notify(4,texts[4][0])}
+ if(n===2)notify(5,texts[5][0]);
+ if(n===3&&!s.contacts[3])notify(3,texts[3][0]);
+ if(n===5||n===8)s.x=.5;
+ if(n===6)s.x=2.49;
+ if(n===7){notify(s.meet===6?5:s.meet,({3:'I kept the last note. It’s yours.|Я сохранил последнюю ноту. Она твоя.',4:'I never looked at my phone once. I checked twice to make sure.|Я ни разу не заглянул в телефон. Дважды проверил, чтобы убедиться.',5:'You forgot your bookmark. On purpose, I hope.|Ты забыла закладку. Надеюсь, специально.',6:'I hope you enjoyed your girls’ night. I’ll be at the party tomorrow.|Надеюсь, вы хорошо посидели. Завтра буду на вечеринке.'})[s.meet])}
+ page('street')
+}
+function act(next){
+ if(next.startsWith('phase'))return phase(+next.at(-1));
+ if(next.startsWith('dress')){s.phase=+next.at(-1);draft=s.look;page('dress');return}
+ if(next.startsWith('lead')){
+  const p=+next.at(-1);
+  if(!s.leads.includes(p))s.leads.push(p);
+  toast('В дневнике · '+namesRu[p]+' · '+s.leads.length+' из 3');
+  return phase(s.leads.length===3?4:3)
+ }
+ if(next==='invites'){
+  s.phase=6;[3,4,5].forEach(i=>notify(i,invitations[i][0],true));sound('sms')
+ }
+ if(next==='party'){
+  [3,4,5].forEach((i,j)=>notify(i,i===s.meet&&s.flags.late==='soon'?'I’m here, just like I promised. Still want that walk?|Я здесь, как и обещал. Ещё хочешь прогуляться?':["Walk to the river with me before my train?|Прогуляемся до реки перед моим поездом?","I’m downstairs. No phone, just two tickets.|Я внизу. Без телефона, только с двумя билетами.","Meet me by the door? I have news about the shop.|Встретимся у выхода? Есть новости про магазин."][j],true));sound('sms')
+ }
+ if(next.startsWith('end')){s.phase=9;s.partner=+next.at(-1);
+  if(s.partner<6){
+   s.contacts[s.partner].push([6,"Meet me by the river. I’m on my way.|Встретимся у реки. Я уже иду.",8]);
+   s.unread=s.unread.filter(i=>i!==s.partner)
+  }
+  sound('end');page('finale');return}
+ if(next==='credits')sound('end');
+ page(next)
+}
+function change(){
+ save();if(overlay)show(overlay,true);else render(false)
+}
+function rewind(){
+ if(overlay)return hide();
+ if(!cover){if(s.page==='street')stop();cover=true;render()}
+}
+function interact(a){
+ sound('tap');
+ const n=Number(a.slice(-1));
+ switch(a){
+  case 'en':case 'ru':s.lang=a;trans=false;return change();
+  case 'lang':s.lang=s.lang==='en'?'ru':'en';trans=false;return change();
+  case 'tr':trans=!trans;return change();
+  case 'play':cover=false;s.started=true;draft=s.look;save();sound('go');render();if(!stored)toast('Сохранение на этом устройстве недоступно');return;
+  case 'home':hide();return rewind();
+  case 'menu':case 'notes':case 'inbox':case 'closet':case 'reset':return show(a);
+  case 'exit':return hide();
+  case 'mute':s.mute=!s.mute;return change();
+  case 'still':s.still=!s.still;return change();
+  case 'confirm':s={...fresh(),started:true,lang:s.lang,mute:s.mute,still:s.still,saved:s.saved};cover=false;draft=0;save();hide();window.scrollTo(0,0);return;
+  case 'retry':if(s.partner<6&&s.contacts[s.partner].at(-1)?.[0]===6)s.contacts[s.partner].pop();s.phase=8;s.history.pop();page('party');s.i=1;return change();
+  case 'next':s.i++;trans=false;save();return render();
+  case 'phrase':case 'extra':{
+   const t=a==='extra'?extra[friend]:scenes(s).lines[s.i][1];if(!s.saved.includes(t))s.saved.push(t);
+   toast('Фраза сохранена в дневнике');return change()
+  }
+  case 'wear':
+   s.look=draft;save();if(overlay)return hide();
+   return phase(s.phase);
+  case 'enter':if(dest!==null)return stop();if(Math.abs(pos(nearest())-s.x)<.21)return enterPlace(nearest());return walkTo(targets()[0]);
+  case 'hint':s.help=s.help%3+1;return change();
+  case 'unlock':if(s.code==='2056'){sound('go');page('truth');return}
+   sound('wrong');toast('Архив закрыт. Проверьте показания камеры.');s.code='';return change();
+  case 'backSMS':if(activeInvite())return hide();return show('inbox');
+  case 'left':case 'right':return;
+ }
+ if(a.startsWith('more')){
+  const {tag,data}=topic(friend);s.memo[tag]=n;s.history.push(data[n][0]);return change();
+ }
+ if(a.startsWith('fit')){draft=n;return change()}
+ if(a.startsWith('chat')){friend=n;return show('chat')}
+ if(a.startsWith('delete')){s.saved.splice(+a.slice(6),1);return change()}
+ if(a.startsWith('late')){
+  const [mine,ans]=lateTexts[n];s.flags.late=n?'quiet':'soon';
+  s.contacts[friend].push([6,mine,s.phase],[friend,ans,s.phase]);s.history.push(mine);sound('sms');return change()
+ }
+ if(a.startsWith('reply')){
+  const id=friend,[mine,ans]=texts[id][n+1];s.flags['text'+id]=n?'work':'warm';
+  s.contacts[id].push([6,mine,s.phase],[id,ans,s.phase]);s.history.push(mine);sound('sms');return change()
+ }
+ if(a.startsWith('meet')){
+  s.meet=n;s.unread=[];
+  if(n!==6){s.contacts[n].push([6,"Yes. See you at seven thirty.|Да. Увидимся в половине восьмого.",6],[n,invitations[n][1],6]);toast(namesRu[n]+' · '+tr(invitations[n][1]))}
+  if(overlay)hide();return act('dress6')
+ }
+ if(a.startsWith('pick')){
+  const options=scenes(s).opts,[text,next,k,v]=options[n];if(k)s.flags[k]=v;if(options.length>1)s.history.push(text);
+  return act(next)
+ }
+ if(a.startsWith('go'))return walkTo(n);
+ if(a.startsWith('digit')){s.code=a.endsWith('⌫')?s.code.slice(0,-1):(s.code+n).slice(0,4);return change()}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');
+ if(b){if(['left','right'].includes(b.dataset.a)&&!e.detail){dest=Math.min(5.88,Math.max(.12,s.x+(b.dataset.a==='left'?-.34:.34)));door=null;resume();return}return interact(b.dataset.a)}
+ if(e.target===panel)return hide();
+ if(e.target.closest('[data-advance]'))return interact('next');
+ const w=e.target.closest('.window');
+ if(w&&!overlay){
+ const r=$('.strip').getBoundingClientRect();
+ door=null;dest=Math.min(5.88,Math.max(.12,(e.clientX-r.left)/w.clientHeight));resume()
+ }
+});
+function drive(d){dir=d;dest=null;door=null;resume()}
+document.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('.drive [data-a]');
+ if(!b||b.dataset.a==='enter')return;
+ token=e.pointerId;b.setPointerCapture(token);drive(b.dataset.a==='left'?-1:1)
+});
+function release(e){if(token===e.pointerId){token=null;if(dir)stop()}}
+addEventListener('pointerup',release);addEventListener('pointercancel',release);
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){rewind();return}
+ if(overlay||cover)return;
+ if(s.page==='street'){
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();if(!e.repeat)drive(e.key==='ArrowRight'?1:-1)}
+  if(e.key==='Enter'&&document.activeElement===document.body)interact('enter')
+ }
+ if(s.page==='pin'&&/^[0-9]$/.test(e.key))interact('digit'+e.key);
+ if(s.page==='pin'&&e.key==='Backspace')interact('digit⌫');
+});
+addEventListener('keyup',e=>{if(dir&&e.key.startsWith('Arrow'))stop()});
+addEventListener('blur',()=>{if(dir)stop()});addEventListener('resize',resume);
+addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();dir=0;cancelAnimationFrame(raf);ctx?.suspend().catch(()=>{})}else resume()});
+function bridge(){
+ try{
+ if(!tg&&window.Telegram?.WebApp?.initData){tg=Telegram.WebApp;tg.ready();tg.expand();tg.BackButton?.onClick(rewind)}
+ if(tg?.BackButton)cover&&!overlay?tg.BackButton.hide():tg.BackButton.show()
+ }catch{}
+}
+$('#tgbridge').addEventListener('load',bridge);
+render()
+})();
