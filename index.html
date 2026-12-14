@@ -7,7 +7,7 @@
 <title>The Empty Frame</title>
 <link rel="preload" as="image" href="art/title.webp">
 <link rel="preload" as="font" type="font/woff" crossorigin href="art/cormorant.woff">
-<link rel="stylesheet" href="story.css?v=bf4c172b3a">
+<link rel="stylesheet" href="story.css?v=958785b284">
 <script async src="https://telegram.org/js/telegram-web-app.js" id="tgbridge"></script>
 </head>
 <body>
@@ -186,7 +186,8 @@
             86,
             42
           ],
-          "labelRu": "Поговорить с официантом"
+          "labelRu": "Поговорить с официантом",
+          "person": "waiter"
         }
       ]
     },
@@ -297,13 +298,22 @@
         },
         {
           "k": "2",
-          "q": "The waiter says you were in the café.",
+          "q": "Two teas at 17:35. Why did you lie?",
           "needs": [
             "receipt"
           ],
-          "a": "Oh… yes. I am sorry. I had tea and cake with Tom. Only thirty minutes! I did not see the thief.",
-          "ru": "Ох… да. Простите. Я пил чай с тортом с Томом. Всего полчаса! Вора я не видел.",
-          "qRu": "Официант говорит, что вы были в кафе."
+          "a": "You have the {receipt|чек}? Oh. Yes, I was with Tom. Please don’t tell my boss. I left my desk for half an hour.",
+          "ru": "У вас чек? Ох. Да, я был с Томом. Только не говорите начальнику. Я ушёл на полчаса.",
+          "qRu": "Два чая в 17:35. Зачем вы солгали?",
+          "after": [
+            "grey1"
+          ],
+          "fork": "tea",
+          "tone": "Прямо",
+          "beat": [
+            "He looks away.",
+            "Грей отводит взгляд."
+          ]
         },
         {
           "k": "3",
@@ -311,7 +321,107 @@
           "a": "Only a few {visitors|посетители}. And Lily Park, the artist. She comes here every Friday.",
           "ru": "Всего несколько посетителей. И Лили Парк, художница. Она приходит каждую пятницу.",
           "qRu": "Кто сегодня был в музее?"
+        },
+        {
+          "k": "4",
+          "q": "Why is your tea still here?",
+          "qRu": "Почему ваш чай так и стоит на столе?",
+          "a": "I made it just before half past five. Then Tom came in and said there was fresh cake downstairs.",
+          "ru": "Я заварил его около половины шестого. Тут зашёл Том и сказал, что внизу подают свежий торт.",
+          "needs": [
+            "tea"
+          ],
+          "after": [
+            "grey1"
+          ]
+        },
+        {
+          "k": "5",
+          "q": "I know you needed a break. Was Tom with you?",
+          "qRu": "Я понимаю, вам нужен был перерыв. Том был с вами?",
+          "a": "Thank you. Yes, we had tea in the café. I took my key with me. Ask Tom. He saw it on the table.",
+          "ru": "Спасибо. Да, мы пили чай в кафе. Ключ я взял с собой. Спросите Тома, он видел его на столе.",
+          "after": [
+            "grey1"
+          ],
+          "needs": [
+            "receipt"
+          ],
+          "fork": "tea",
+          "tone": "Мягко",
+          "beat": [
+            "His shoulders relax.",
+            "Грей опускает плечи."
+          ]
+        },
+        {
+          "k": "6",
+          "q": "Could you turn the camera off from here?",
+          "qRu": "Камеру можно выключить отсюда?",
+          "a": "No. The only switch is in the workshop. I had my key in the café. You can check with Tom.",
+          "ru": "Нет. Единственный выключатель в мастерской. Мой ключ был со мной в кафе. Спросите Тома.",
+          "afterAny": [
+            "grey2",
+            "grey5"
+          ],
+          "needs": [
+            "camera"
+          ],
+          "alternate": {
+            "when": "grey5",
+            "a": "No, only from the workshop. I can tell you one more thing. Lily has the other key.",
+            "ru": "Нет, только из мастерской. Скажу вам ещё кое-что. Второй ключ у Лили."
+          }
+        },
+        {
+          "k": "7",
+          "q": "Lily didn’t sign out. Is there another exit?",
+          "qRu": "Лили не отметила уход. Есть другой выход?",
+          "a": "No. At six I locked the front door. She must still be here. Have you tried the workshop?",
+          "ru": "Нет. В шесть я запер входную дверь. Она, должно быть, ещё здесь. Вы смотрели в мастерской?",
+          "after": [
+            "grey3"
+          ],
+          "needs": [
+            "book"
+          ]
         }
+      ],
+      "room": "office",
+      "nameRu": "Мистер Грей",
+      "anchor": 71,
+      "height": 85,
+      "cues": [
+        [
+          "?6",
+          "You want to know about the camera?",
+          "Вы про камеру?"
+        ],
+        [
+          "?2",
+          "Is that the café receipt?",
+          "Это чек из кафе?"
+        ],
+        [
+          "?7",
+          "Did you check the last name in the book?",
+          "Видели последнюю фамилию в журнале?"
+        ],
+        [
+          "?4",
+          "Oh. My tea’s gone cold.",
+          "Ох. Чай совсем остыл."
+        ],
+        [
+          "+grey6",
+          "Tom can tell you about the key.",
+          "Про ключ вам расскажет Том."
+        ],
+        [
+          "",
+          "Can I help you, detective?",
+          "Чем могу помочь, детектив?"
+        ]
       ]
     },
     {
@@ -333,7 +443,10 @@
           "q": "Where were you at 17:45?",
           "a": "In the Workshop. I worked all evening. I did not go to the Gallery.",
           "ru": "В мастерской. Работала весь вечер. В галерею не ходила.",
-          "qRu": "Где вы были в 17:45?"
+          "qRu": "Где вы были в 17:45?",
+          "unless": [
+            "park4"
+          ]
         },
         {
           "k": "3",
@@ -343,7 +456,17 @@
           ],
           "a": "I… I painted this morning. It is old paint!",
           "ru": "Я… я рисовала утром. Это старая краска!",
-          "qRu": "Почему на вашем пальто свежая краска?"
+          "qRu": "Почему на вашем пальто свежая краска?",
+          "after": [
+            "park2"
+          ],
+          "beat": [
+            "She hides her hands.",
+            "Лили прячет руки."
+          ],
+          "unless": [
+            "park4"
+          ]
         },
         {
           "k": "4",
@@ -353,8 +476,112 @@
           ],
           "a": "Okay. Yes, I took it. The museum wants to {sell|продать} it to a rich man in another country. My grandfather painted it for Bellwood! I only wanted to keep it here…",
           "ru": "Ладно. Да, я её взяла. Музей хочет продать её богачу из другой страны. Дедушка писал её для Беллвуда! Я лишь хотела, чтобы она осталась здесь…",
-          "qRu": "Мы нашли картину в вашей сумке."
+          "qRu": "Мы нашли картину в вашей сумке.",
+          "after": [
+            "park1",
+            "park2"
+          ],
+          "afterAny": [
+            "park5",
+            "park6",
+            "tom5"
+          ],
+          "final": true,
+          "beat": [
+            "For a moment she says nothing.",
+            "Лили долго молчит."
+          ]
+        },
+        {
+          "k": "5",
+          "q": "This paint dries in an hour. It’s still wet.",
+          "qRu": "Краска сохнет за час. А она всё ещё мокрая.",
+          "a": "I know. I said it was old because I was {afraid|боялась}. I went to the gallery. I had my bag with me.",
+          "ru": "Я знаю. Я сказала, что она старая, потому что испугалась. Я ходила в галерею. С сумкой.",
+          "after": [
+            "park3"
+          ],
+          "needs": [
+            "tube"
+          ],
+          "unless": [
+            "park4"
+          ],
+          "beat": [
+            "She puts the brush down.",
+            "Лили откладывает кисть."
+          ]
+        },
+        {
+          "k": "6",
+          "q": "The waiter saw you at 17:45. Where were you going?",
+          "qRu": "Официант видел вас в 17:45. Куда вы шли?",
+          "a": "Back to the workshop. My hands were blue. I didn’t want anyone to see me.",
+          "ru": "Назад в мастерскую. Руки у меня были синие. Я не хотела, чтобы меня кто-то увидел.",
+          "after": [
+            "waiter3",
+            "park2"
+          ],
+          "unless": [
+            "park4"
+          ]
+        },
+        {
+          "k": "7",
+          "q": "What did your grandfather love about Bellwood?",
+          "qRu": "За что ваш дедушка любил Беллвуд?",
+          "a": "The little park by the river. We sat there every Sunday. That’s where we saw the blue bird.",
+          "ru": "За маленький парк у реки. Каждое воскресенье мы сидели там. Там и увидели синюю птицу.",
+          "after": [
+            "park1"
+          ]
+        },
+        {
+          "k": "8",
+          "q": "What would you say to the mayor?",
+          "qRu": "Что вы сказали бы мэру?",
+          "a": "I’d ask him to keep the painting here. Every child in Bellwood should see it.",
+          "ru": "Я бы попросила его оставить картину здесь. Её должен увидеть каждый ребёнок в Беллвуде.",
+          "after": [
+            "park4"
+          ]
         }
+      ],
+      "room": "workshop",
+      "nameRu": "Лили Парк",
+      "anchor": 68,
+      "height": 82,
+      "cues": [
+        [
+          "+park4",
+          "Will they still sell it?",
+          "Её всё равно продадут?"
+        ],
+        [
+          "?4",
+          "Please let me explain.",
+          "Прошу вас, дайте мне объяснить."
+        ],
+        [
+          "?5",
+          "Why are you reading that label?",
+          "Зачем вы читаете эту этикетку?"
+        ],
+        [
+          "?3",
+          "That’s my coat.",
+          "Это моё пальто."
+        ],
+        [
+          "?7",
+          "I miss my grandfather.",
+          "Я скучаю по дедушке."
+        ],
+        [
+          "",
+          "Please don’t touch the brushes.",
+          "Пожалуйста, не трогайте кисти."
+        ]
       ]
     },
     {
@@ -380,11 +607,177 @@
         },
         {
           "k": "3",
-          "q": "Who has a key to the Workshop?",
+          "q": "The camera switch is in the workshop. Who has a key?",
           "a": "Only Mr. Grey and Lily. I don't have a key.",
           "ru": "Только у мистера Грея и у Лили. У меня ключа нет.",
-          "qRu": "У кого есть ключ от мастерской?"
+          "qRu": "Выключатель камер в мастерской. У кого есть ключ?",
+          "after": [
+            "tom2"
+          ],
+          "needs": [
+            "camera"
+          ]
+        },
+        {
+          "k": "4",
+          "q": "If it was raining, why is the floor dry?",
+          "qRu": "Если шёл дождь, почему пол сухой?",
+          "a": "I know that floor. Even one wet shoe leaves a {mark|след}. Someone opened the window from inside.",
+          "ru": "Я этот пол знаю. Даже один мокрый ботинок оставляет след. Кто-то открыл окно изнутри.",
+          "after": [
+            "tom2"
+          ],
+          "needs": [
+            "window"
+          ]
+        },
+        {
+          "k": "5",
+          "q": "The waiter saw a black bag. Do you know it?",
+          "qRu": "Официант видел чёрную сумку. Вы её узнаёте?",
+          "a": "A long one? Lily uses a bag like that for her {brushes|кисти}. I saw it by the chair in the workshop.",
+          "ru": "Длинную такую? В похожей сумке Лили носит кисти. Я видел её возле стула в мастерской.",
+          "after": [
+            "waiter1"
+          ]
+        },
+        {
+          "k": "6",
+          "q": "Could someone take Mr. Grey’s key?",
+          "qRu": "Кто-то мог взять ключ мистера Грея?",
+          "a": "No. He put it on the café table. He kept tapping it when we talked about the match.",
+          "ru": "Нет. В кафе он положил ключ на стол и всё постукивал им, пока мы обсуждали матч.",
+          "after": [
+            "tom1",
+            "tom3",
+            "grey6"
+          ]
         }
+      ],
+      "room": "gallery",
+      "nameRu": "Том Бейкер",
+      "anchor": 73,
+      "height": 79,
+      "cues": [
+        [
+          "?6",
+          "Yes, I remember that key.",
+          "Да, я помню этот ключ."
+        ],
+        [
+          "?5",
+          "Did you say a black bag?",
+          "Вы сказали «чёрная сумка»?"
+        ],
+        [
+          "?4",
+          "Look. Not a drop of water.",
+          "Посмотрите. Ни капли воды."
+        ],
+        [
+          "?3",
+          "That door is usually locked.",
+          "Обычно эта дверь заперта."
+        ],
+        [
+          "+tom2",
+          "I’m sure I shut it.",
+          "Я точно его закрыл."
+        ],
+        [
+          "",
+          "Careful! I just cleaned the floor.",
+          "Осторожно! Я только что вымыл пол."
+        ]
+      ]
+    },
+    {
+      "id": "waiter",
+      "name": "The Waiter",
+      "nameRu": "Официант",
+      "role": "Свидетель",
+      "notSuspect": true,
+      "intro": "The {waiter|официант} puts down a glass. “Table three? I remember it well.”",
+      "introRu": "Официант отставляет стакан. «Третий столик? Я его хорошо помню».",
+      "qs": [
+        {
+          "k": "1",
+          "q": "Who walked past the café?",
+          "qRu": "Кто проходил мимо кафе?",
+          "a": "At about 17:45 I saw a woman with a big black {bag|сумка}. She walked to the Workshop very {quickly|быстро}. Her hands were blue!",
+          "ru": "Около 17:45 я видел женщину с большой чёрной сумкой. Она очень быстро шла в мастерскую. У неё были синие руки!",
+          "opens": "waiter",
+          "beat": [
+            "He points down the hall.",
+            "Официант показывает в сторону коридора."
+          ]
+        },
+        {
+          "k": "2",
+          "q": "Tom says he was here. Was he alone?",
+          "qRu": "Том говорит, что был здесь. Он был один?",
+          "a": "No, the guard was with him. Table three, by the window. Their {receipt|чек} should still be there.",
+          "ru": "Нет, с ним был охранник. Третий столик, у окна. Их чек должен быть там.",
+          "after": [
+            "tom1"
+          ]
+        },
+        {
+          "k": "3",
+          "q": "You saw her hands. What about her coat?",
+          "qRu": "Вы видели её руки. А что с пальто?",
+          "a": "Green. There was a blue line on one {sleeve|рукав}. I remember because it was the same colour as her hands.",
+          "ru": "Зелёное. На одном рукаве была синяя полоска. Я запомнил, потому что руки были точно такого же цвета.",
+          "after": [
+            "waiter1"
+          ],
+          "needs": [
+            "coat"
+          ]
+        },
+        {
+          "k": "4",
+          "q": "Did either man leave before six?",
+          "qRu": "Кто-то из них уходил до шести?",
+          "a": "No. They were still talking about football when I brought the bill at six.",
+          "ru": "Нет. Когда я принёс счёт в шесть, они всё ещё спорили о футболе.",
+          "after": [
+            "waiter2"
+          ],
+          "needs": [
+            "receipt"
+          ]
+        }
+      ],
+      "room": "cafe",
+      "anchor": 79,
+      "height": 83,
+      "cues": [
+        [
+          "?3",
+          "That green coat looks familiar.",
+          "Знакомое зелёное пальто."
+        ],
+        [
+          "?4",
+          "I remember when they left.",
+          "Я помню, когда они ушли."
+        ],
+        [
+          "?2",
+          "Tom sent you, didn’t he?",
+          "Вас Том прислал, да?"
+        ],
+        [
+          "+waiter1",
+          "I can still see those blue hands.",
+          "У меня до сих пор перед глазами эти синие руки."
+        ],
+        [
+          "",
+          "It’s been a strange evening.",
+          "Странный выдался вечер."
+        ]
       ]
     }
   ],
@@ -414,6 +807,6 @@
   "kickerRu": "Музей Беллвуда · Дело 01"
 }
 </script>
-<script src="game.js?v=37fc68d4f7"></script>
+<script src="game.js?v=c54ce98d07"></script>
 </body>
 </html>
