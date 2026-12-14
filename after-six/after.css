@@ -1,8 +1,8 @@
 @font-face{font-family:After;src:url(../art/cormorant.woff) format('woff');font-weight:700;font-display:swap}
-:root{color-scheme:dark;--ink:#071718;--teal:#123437;--brass:#936e42;--gold:#ffdf9f;--cream:#fff2d6;--sea:#a8e0d7;--muted:#c0cbc3;--metal:linear-gradient(171deg,#ffe4a9,#e7bd77 55%,#bf8e53);--serif:After,Georgia,serif;--safe:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--ink:#100b0c;--teal:#24201f;--brass:#9d7544;--gold:#ffdda0;--cream:#fff0d3;--sea:#d8b99b;--muted:#c7bbb0;--metal:linear-gradient(171deg,#ffe2a5,#dfb36e 55%,#aa7140);--serif:After,Georgia,serif;--safe:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{margin:0;color:var(--cream);background:radial-gradient(ellipse at top,#23423c,transparent 65%),repeating-linear-gradient(45deg,transparent 0 7px,#82c7a807 7px 8px),#061313;min-height:100vh;min-height:100dvh;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;color:var(--cream);background:radial-gradient(ellipse at 50% -10%,#4a2421 0,transparent 48%),radial-gradient(circle at 8% 52%,#6b401217,transparent 28%),repeating-linear-gradient(90deg,transparent 0 46px,#d39b4a05 46px 47px),#080707;min-height:100vh;min-height:100dvh;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button,a{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
 button{border:0;background:none;font-weight:500;min-height:42px;padding:7px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .16s, color .16s}
 button:active{filter:brightness(.85)}
@@ -13,7 +13,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font:700 29px/1.05 var(--serif);text-wrap:balance}
 h1{font-size:clamp(36px,4.2vw,55px)}h3{font-size:24px;color:var(--gold);margin:18px 0 10px}
 #stage{width:min(100%,1120px);min-height:95vh;margin:auto;padding:max(8px,env(safe-area-inset-top)) 12px calc(88px + var(--safe))}
 #stage:has(.title){display:flex;align-items:center;min-height:100dvh;padding-bottom:max(12px,var(--safe))}
-.title,.book,.sheet{border:1px solid var(--brass);position:relative;background:linear-gradient(150deg,#183838,#0a1f23 65%,#0b171b);box-shadow:0 12px 55px #0009,inset 0 0 0 3px #091a1a,inset 0 0 0 4px #a77d4940;padding:7px;width:100%}
+.title,.book,.sheet{border:1px solid var(--brass);position:relative;background:linear-gradient(150deg,#2c2020,#120f11 62%,#090a0d);box-shadow:0 18px 70px #000d,inset 0 0 0 3px #090808,inset 0 0 0 4px #a77d4945;padding:7px;width:100%}
 .title,.book{display:grid;grid-template-columns:58fr 42fr;align-items:stretch}
 .poster,.screen,.window{position:relative;overflow:hidden;border:1px solid var(--brass);isolation:isolate;background:#110d0b}
 .poster{min-height:clamp(475px,76vh,735px)}
@@ -86,12 +86,15 @@ nav b,.dot{background:#9e3b2b;border:1px solid #f8c88a;border-radius:20px;font:b
 .cast{position:absolute;inset:13% 0 0;display:flex;align-items:end;justify-content:center;pointer-events:none}
 .actor{position:relative;overflow:hidden;aspect-ratio:368/504;width:auto;height:100%;max-width:85%;max-height:100%;filter:drop-shadow(0 3px 9px #0e030494);flex-shrink:0}
 .actor .poses{position:absolute;bottom:-1%;left:0;width:300%;max-width:none;transform:translateX(-.02%);animation:blink 5s steps(1,end) infinite;animation-delay:calc(-1s * var(--j))}
-.actor.active .poses{animation:speak 3.8s steps(1,end) 1,blink 5s steps(1,end) 3.82s infinite}
+.actor.active .poses{animation:speak 5.4s steps(1,end) 1,blink 5s steps(1,end) 5.42s infinite}
+.scene-cafe .actor.active .poses{animation:speakCafe 8.6s steps(1,end) 1,blink 5.8s steps(1,end) 8.62s infinite}
+.scene-cafe .light{opacity:.42;animation-duration:7s}
 .num3 .actor{width:40%;margin:0 -3%;height:auto}.num3 .actor:not(.active){filter:brightness(.82)}
 .num2 .actor{width:55%;margin:0 -4%;height:auto}
 .actor.active{z-index:2}
 @keyframes blink{0%,72%,76%,100%{transform:translateX(0)}73%{transform:translateX(-33.333%)}}
 @keyframes speak{0%,8%,15%,24%,30%,39%,60%,67%,81%,90%{transform:translateX(-66.6667%)}4%,12%,20%,27%,34%,45%,56%,64%,72%,85%,94%,100%{transform:translateX(0)}50%{transform:translateX(-33.3333%)}}
+@keyframes speakCafe{0%,16%,32%,49%,66%,83%,100%{transform:translateX(0)}8%,24%,41%,58%,75%,92%{transform:translateX(-66.6667%)}53%{transform:translateX(-33.3333%)}}
 .who{justify-content:space-between;border-bottom:1px solid #c69b5a69;padding-bottom:8px}
 .who h2{color:var(--gold);font-size:32px}
 .who small,.citymenu small,.fine{color:var(--muted);font-size:13px;display:block}
