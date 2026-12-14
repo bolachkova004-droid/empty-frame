@@ -22,12 +22,30 @@ const symbols={
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${symbols[k]}"/></svg>`;
 const btn=(a,t,c='',extra='')=>`<button data-a="${a}" class="${c}" ${extra}>${t}</button>`;
 const link=(a,t)=>btn(a,t+icon('arrow'),'primary');
-const avatar=i=>`<i class="avatar" style="background-image:url(${src('p'+i)})"></i>`;
+const avatar=i=>`<i class="avatar ${i===6?'mara':''}" style="background-image:url(${src(i===6?'look0':'p'+i)})"></i>`;
 const crumb=(title,desc='')=>`<div class="eyebrow">${title}</div>${desc?'<h2>'+desc+'</h2>':''}`;
 const chip=()=>s.lang==='en'?btn('tr',trans?'Скрыть перевод':'Перевод','soft'):'';
 const gamelinks=()=>'<div class="links"><a href="../">The Empty Frame</a><i>◆</i><a href="../../frostwood-k7q2/">Frostwood</a></div>';
 const where={laptop:'Квартира Мары',cafe:'Кафе · West Village',flowers:'Мастерская Лив',books:'Книжный Феликса',jazz:'Джаз-клуб',hotel:'Отель · Park Avenue',sofa:'Вечер дома',stadium:'Бейсбольный стадион',roof:'Терраса отеля',party:'Вечеринка на крыше',bridge:'Ист-Ривер'};
 const quote='“He calls me baby. His doorman calls me Thursday.”|«Он зовёт меня малышкой. Его швейцар зовёт меня Четверг».';
+function arcs(){
+ const f=s.flags;
+ return [
+  {h:heroines[0],steps:[['Find the truth in the archive.|Найти правду в архиве',s.phase>=5],['Confess before being exposed.|Признаться до разоблачения',f.zoe==='tell'],['Choose people over prestige.|Поставить людей выше престижа',['share','walk'].includes(f.work)]]},
+  {h:heroines[1],steps:[['Admit the mistake.|Признать ошибку',s.phase>=5],['Name the envy out loud.|Назвать зависть вслух',f.zoe==='tell'],['Repair Bea’s authorship.|Вернуть Беа авторство',f.work==='share']]},
+  {h:heroines[2],steps:[['Demand the missing $600.|Потребовать недостающие $600',!!f.liv],['Set a business boundary.|Установить деловую границу',f.liv==='deposit'],['Let herself enjoy the money.|Позволить себе потратить часть денег',s.phase>=8&&!!f.liv]]},
+  {h:heroines[3],steps:[['Tell the whole story.|Рассказать всю историю',!!f.bea],['Choose her own front door.|Выбрать собственный дом',f.door==='space'],['Put her name on her words.|Подписать свои слова',f.work==='share']]}
+ ].map(a=>({...a,n:a.steps.filter(x=>x[1]).length,done:a.steps.every(x=>x[1])}))
+}
+const resolvedCount=()=>arcs().filter(a=>a.done).length;
+function arcCards(compact=false){
+ return `<div class="arcs ${compact?'compact':''}">${arcs().map(({h,steps,n,done})=>`<article class="arc ${done?'won':''}">${avatar(h.id)}<div><div class="arcname"><b>${tr(h.name)}</b><em>${tr(h.sin)}</em><span>${n}/3</span></div><p>${tr(h.want)}</p>${compact?'':`<small>${tr(h.need)}</small><ul>${steps.map(([t,ok])=>`<li class="${ok?'ok':''}">${ok?'✓':'◇'} ${tr(t)}</li>`).join('')}</ul>`}</div></article>`).join('')}</div>`
+}
+function impact(k,v,before=resolvedCount()){
+ const notes={bea:'Беа запомнит, как вы её услышали',liv:'Лив учится защищать свой труд',zoe:v==='tell'?'Зои выбирает честность':'Зои откладывает признание',door:'Беа делает выбор ради себя',work:v==='share'?'Беа получает авторство':v==='walk'?'Мара отказывается продавать дружбу':'Мара сохраняет карьеру'};
+ const gained=resolvedCount()-before;
+ toast(gained?`Личная победа открыта · ${resolvedCount()} из 4`:notes[k]||'Выбор изменит дальнейшие разговоры')
+}
 function toast(t){
  const el=$('#toast');clearTimeout(clock);el.textContent=t;el.hidden=false;clock=setTimeout(()=>el.hidden=true,2900)
 }
@@ -56,7 +74,7 @@ function targets(){
  return s.phase===3?[5,3,4].filter(i=>!s.leads.includes(i)).map(i=>manPlace[i]):[[0],[1],[2],[],[0],[1],[manPlace[s.meet]],[0],[5],[]][s.phase]
 }
 function header(){
- return `<header>${btn('menu',icon('menu'),'square','aria-label="Меню"')}<div><em>After Six</em><small>Манхэттен · ${s.page==='night'?'Сб · 02:00':s.page==='finale'?'Пн · 06:10':times[s.phase]}</small></div>${btn('lang',s.lang==='ru'?'RU / en':'EN / ру','soft')}</header>`
+ return `<header>${btn('menu',icon('menu'),'square','aria-label="Меню"')}<div><em>After Six</em><small>Манхэттен · ${s.page==='night'?'Сб · 02:00':s.page==='finale'?'Пн · 06:10':times[s.phase]} · ${resolvedCount()}/4 арки</small></div>${btn('lang',s.lang==='ru'?'RU / en':'EN / ру','soft')}</header>`
 }
 function footer(){
  return `<nav>${btn('inbox',icon('phone')+'Сообщения'+(s.unread.length?'<b>'+s.unread.length+'</b>':''))}${btn('closet',icon('coat')+'Гардероб')}${btn('notes',icon('notes')+'Дневник')}</nav>`
@@ -65,7 +83,9 @@ function title(){
  return `<section class="title"><div class="poster">${pic('cover','','Мара с Лив, Зои и Беа на крыше отеля')}<div class="stamp">IRIS SCHOOL <span>◆</span> NEW YORK · 2003</div><div class="mast">After <i>Six</i></div></div>
  <div class="intro">${crumb('После шести　·　Английский A2+ / B1')}
  <h1>У города есть<br> наш секрет</h1>
- <p>Личная шутка подруги попала на рекламный щит. У Мары три дня, чтобы всё исправить. И три приглашения на один вечер.</p>
+ <p>Личная шутка подруги попала на рекламный щит. У Мары три дня, чтобы спасти четыре судьбы, дружбу и собственное имя. И три приглашения на один вечер.</p>
+ <div class="promise"><b>4 личные истории</b><span>3 романа</span><span>1 городская тайна</span><span>последствия каждого выбора</span></div>
+ ${arcCards(true)}
  <div class="tabs">${btn('en','English <small>+ перевод</small>',s.lang==='en'?'on':'')}${btn('ru','Русский',s.lang==='ru'?'on':'')}</div>
  ${link('play',s.started?(s.page==='credits'?'Мой финал':'Продолжить'):'Начать историю')}
  ${s.started?btn('reset','Начать заново','soft'):''}${gamelinks()}</div></section>`
@@ -151,9 +171,11 @@ function archive(){
 }
 function evidence(){return s.leads.map(i=>'<p><b>'+name(i)+'</b> · '+both(clues[i])+'</p>').join('')}
 function credits(){
+ const endings=arcs().map(({h,done})=>`<p><b>${tr(h.name)} · ${tr(h.sin)}</b><br>${done?tr(({Mara:'She keeps her ambition and loses the need to control everyone.|Она сохраняет амбиции, но перестаёт контролировать всех вокруг.',Zoe:'She opens the exhibition under her own name and applauds Mara without comparing.|Она открывает выставку под своим именем и аплодирует Маре без сравнений.',Liv:'She saves the shop, pays herself first and finally buys flowers without checking the price.|Она спасает магазин, сначала платит себе и впервые покупает цветы, не глядя на цену.',Bea:'Her words cross Manhattan with her name underneath. The apartment key stays hers.|Её слова пересекают Манхэттен с её собственным именем. Ключ от квартиры остаётся только её.'})[h.name.split('|')[0]]):tr(({Mara:'She wins the campaign, but still mistakes control for safety.|Она выигрывает кампанию, но всё ещё путает контроль с безопасностью.',Zoe:'Her exhibition opens, yet every compliment still sounds like a comparison.|Выставка открывается, но каждый комплимент всё ещё звучит для неё как сравнение.',Liv:'The shop survives. She still measures every kindness like an invoice.|Магазин выживает. Но любую заботу Лив по-прежнему измеряет как счёт.',Bea:'She gets the grand gesture and still waits for someone else to choose her.|Она получает красивый жест и всё ещё ждёт, что кто-то другой выберет её.'})[h.name.split('|')[0]])}</p>`).join('');
  return `<section class="book">${sceneArt('party')}<div class="paper">${crumb('AFTER SIX　·　ЭПИЛОГ',(['На расстоянии одного звонка','Второй первый вечер','Ключ от книжного','Четверг принадлежит мне'])[s.partner-3])}
  <p class="talk">${both(({share:'The cab door carries two names. Bea kept the first photograph for her new apartment.|На дверце такси два имени. Первую фотографию Беа забрала в новую квартиру.',photo:'My silent taxi wins a prize. I take Bea to the ceremony. We go by train.|Моё молчащее такси получает премию. Беру Беа на церемонию. Едем на поезде.',walk:'We sell our first print before the exhibition even opens. Liv sends flowers. And an invoice.|Первый снимок продаётся ещё до открытия выставки. Лив присылает цветы. И счёт.'})[s.flags.work])}</p>
  <p class="summary">В субботу · ${s.meet===6?'вечер с подругами':namesRu[s.meet]}<br>Ваш выбор · ${s.partner===6?'время для себя':namesRu[s.partner]}<br>Фраз в дневнике · ${s.saved.length}</p>
+ <details class="epilogues" open><summary>Четыре личных финала · ${resolvedCount()} из 4</summary>${endings}</details>
  <div class="tools">${chip()}${btn('retry','Переиграть финал','soft')}</div>${link('reset','Другая история')}${gamelinks()}</div></section>`
 }
 
@@ -175,6 +197,7 @@ function chat(){
 }
 function journal(){
  return `${crumb('Заметки Мары','Дневник')}<p class="tip">${goal()}</p>${chip()}
+ <h3>Четыре желания · ${resolvedCount()} из 4</h3>${arcCards()}
  <h3>Снимок и открытка</h3><div class="clues">${evidence()||'<p>Сюда попадут показания трёх свидетелей.</p>'}</div>
  <h3>Мои фразы · ${s.saved.length}</h3>${s.saved.map((t,i)=>'<div class="phrase">'+t.split('|')[0]+'<small>'+t.split('|')[1]+'</small>'+btn('delete'+i,'Убрать','soft')+'</div>').join('')||'<p>Во время разговора нажмите «Записать». Здесь останутся фраза и её перевод.</p>'}
  <h3>Мои ответы</h3>${s.history.map(t=>'<p class="phrase">'+both(t)+'</p>').join('')||'<p>Записей пока нет.</p>'}`
@@ -244,6 +267,7 @@ function page(next){
  s.page=next;s.i=0;save();render()
 }
 function phase(n){
+ const before=resolvedCount();
  s.phase=n;
  if(n===1){s.x=.5;notify(4,texts[4][0])}
  if(n===2)notify(5,texts[5][0]);
@@ -251,7 +275,8 @@ function phase(n){
  if(n===5||n===8)s.x=.5;
  if(n===6)s.x=2.49;
  if(n===7){notify(s.meet===6?5:s.meet,({3:'I kept the last note. It’s yours.|Я сохранил последнюю ноту. Она твоя.',4:'I never looked at my phone once. I checked twice to make sure.|Я ни разу не заглянул в телефон. Дважды проверил, чтобы убедиться.',5:'You forgot your bookmark. On purpose, I hope.|Ты забыла закладку. Надеюсь, специально.',6:'I hope you enjoyed your girls’ night. I’ll be at the party tomorrow.|Надеюсь, вы хорошо посидели. Завтра буду на вечеринке.'})[s.meet])}
- page('street')
+ page('street');
+ if(resolvedCount()>before)setTimeout(()=>toast(`Личная победа открыта · ${resolvedCount()} из 4`),180)
 }
 function act(next){
  if(next.startsWith('phase'))return phase(+next.at(-1));
@@ -334,8 +359,9 @@ function interact(a){
   if(overlay)hide();return act('dress6')
  }
  if(a.startsWith('pick')){
-  const options=scenes(s).opts,[text,next,k,v]=options[n];if(k)s.flags[k]=v;if(options.length>1)s.history.push(text);
-  return act(next)
+  const options=scenes(s).opts,[text,next,k,v]=options[n],before=resolvedCount();
+  if(k)s.flags[k]=v;if(options.length>1)s.history.push(text);
+  act(next);if(k)setTimeout(()=>impact(k,v,before),220);return
  }
  if(a.startsWith('go'))return walkTo(n);
  if(a.startsWith('digit')){s.code=a.endsWith('⌫')?s.code.slice(0,-1):(s.code+n).slice(0,4);return change()}
