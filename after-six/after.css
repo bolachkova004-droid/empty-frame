@@ -230,3 +230,73 @@ body.overlay{overflow:hidden}
  .sheet.chat>.contact{gap:6px;flex-wrap:wrap}
  .thread p{font-size:15px}
 }
+
+/* The hardware frame surrounds live game controls and conversation text. */
+.sheet.inbox,.sheet.chat{max-width:466px;padding:0;border:0;background:none;box-shadow:none}
+.sheet.inbox>.x,.sheet.chat>.x{top:52px;right:22px;border-radius:50%;background:#291d1a}
+.handset{
+ position:relative;max-width:430px;margin:auto;padding:5px;border:1px solid #e9c79d;
+ border-radius:36px;background:linear-gradient(145deg,#fae0b0,#69482d 37%,#ad7853 70%,#f0c995);
+ box-shadow:0 12px 45px #000b,0 0 0 1px #32221a;
+}
+.handset::before,.handset::after{content:"";position:absolute;top:88px;width:3px;height:40px;border-radius:3px;background:#a67854}
+.handset::before{left:-4px}.handset::after{right:-4px;top:116px;height:51px}
+.handset-duo{background:linear-gradient(115deg,#dbb4a9,#f2d5cb 43%,#225044 50%,#122d26 88%,#d1a367)}
+.handset-glass{padding:10px 15px 11px;border:3px solid #161312;border-radius:30px;background:radial-gradient(ellipse at top,#372526,#1c1517 55%,#140f12)}
+.phone-status{position:relative;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:2px 6px;min-height:26px;font-size:12px;font-weight:650;color:#fff0d3}
+.phone-camera{position:absolute;left:50%;width:48px;height:15px;transform:translateX(-50%);border-radius:20px;background:#0b0a0a;box-shadow:inset 0 0 0 1px #765e5266}
+.phone-camera::after{content:"";display:block;width:6px;height:6px;margin:4px 6px 0 auto;border-radius:50%;background:#45504e}
+.phone-home{display:block;width:78px;border:1px solid #e8cba0a3;border-radius:3px;margin:13px auto 0}
+.handset h2{padding-right:46px;color:var(--gold);margin:7px 0 9px}
+.handset .avatar{width:42px;height:44px}
+.handset .contact{border-color:#ae897a48;min-width:0}
+.handset .contact b{color:#ffe8bc}
+.handset .choice{background:linear-gradient(150deg,#492f35,#35232c);border-color:#855d67}
+.handset .thread{max-height:clamp(128px,31dvh,310px);scrollbar-width:thin}
+.handset .thread p{padding:9px 12px;background:#392a30;border:1px solid #b88d7e36}
+.handset .thread .out{background:#52333a}
+.phone-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding-right:44px}
+.phone-attachment{display:flex;align-items:center;gap:14px;padding:7px 10px;margin-top:8px;border:1px solid #ad82765c;background:linear-gradient(110deg,#21372d,#472e37);border-radius:10px;cursor:pointer}
+.phone-attachment::-webkit-details-marker{display:none}
+.phone-attachment img{width:42px;height:60px;object-fit:contain;filter:drop-shadow(0 3px 4px #000a)}
+.phone-attachment b,.phone-attachment small{display:block}
+.phone-attachment small{font-size:12px;color:#edcfbf}
+.duo-expand{margin-left:auto;color:var(--gold)}
+.duo-details[open] .duo-expand{transform:rotate(45deg)}
+.duo-full{height:clamp(125px,25dvh,230px);margin:8px auto;object-fit:contain}
+.chat-evidence{margin:8px 0;padding:8px;background:#291e20;border:1px solid #976757;border-radius:7px}
+.chat-evidence summary{cursor:pointer;color:var(--gold)}
+.chat-evidence p{margin:7px 0 0;padding:7px 9px;border-radius:5px;background:#492f35}
+.chat-evidence small{color:var(--muted)}
+.duo-prop{position:absolute;z-index:3;top:11px;right:11px;padding:4px 7px;min-height:44px;border:1px solid #bd9368;border-radius:7px;background:#1a1212eb;color:#ffdda0;font-size:11px}
+.duo-prop img{width:23px;height:33px;object-fit:contain}
+
+.vanity-scene .room{object-position:58% center}
+.vanity-scene .model{left:72%}
+.beauty-mirror{position:absolute;left:51%;top:48%;transform:translate(-50%,-50%);margin:0;width:min(78%,420px);aspect-ratio:1;overflow:hidden;border-radius:50%;border:5px ridge #d7ad6d;background:#371a14;isolation:isolate;box-shadow:0 14px 36px #160a08ba,0 0 0 2px #58391f}
+.beauty-mirror img{width:100%;height:100%;object-fit:cover}
+.beauty-mirror i{position:absolute;pointer-events:none}
+.beauty-mirror .lips{inset:0;background:var(--lip);mix-blend-mode:color;opacity:.8;clip-path:polygon(43.1% 64.3%,46.8% 62.4%,50.6% 61.3%,53.1% 62.1%,56.6% 61.3%,59.6% 62.3%,63.1% 64.2%,61.3% 65.2%,58.7% 67.7%,55.8% 68.9%,52% 69.1%,48.5% 68.3%,46% 66.6%,44.4% 65%)}
+.beauty-mirror .shadow{top:33.8%;width:13%;height:4.7%;border-radius:56% 59% 34% 35%;background:radial-gradient(ellipse,var(--eye),transparent 74%);opacity:.86;mix-blend-mode:multiply}
+.beauty-mirror .left-eye{left:32%;transform:rotate(8deg)}
+.beauty-mirror .right-eye{left:58%;transform:rotate(-8deg)}
+.vanity-tabs .on{background:#493033}
+.beauty-set{padding:0;border:0;margin:13px 0;min-width:0}
+.beauty-set legend{color:#ffdcaa;font:700 19px/1.1 var(--serif);margin-bottom:5px}
+.swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.swatches button{flex-direction:column;gap:3px;padding:4px 2px;min-height:57px;background:#231819;border:1px solid #805b49;color:var(--cream);font-size:12px;line-height:1.15}
+.swatches button.on{border-color:#ffdcaa;background:#4b3031;box-shadow:inset 0 -2px #dfb47b}
+.sample{width:23px;height:20px;display:block;background:linear-gradient(135deg,#fff3,#0003),var(--sample);border:1px solid #fad39694}
+.sample-lip{width:10px;height:22px;border-radius:6px 4px 1px 1px;box-shadow:inset 0 -6px #b58b55}
+.sample-eye{border-radius:50%}
+.sample-scent{border-radius:5px;margin-top:3px;position:relative}
+.sample-scent::before{content:"";position:absolute;width:9px;height:4px;left:6px;top:-4px;background:#dbb57c;border-radius:2px 2px 0 0}
+.scent-note{display:block;color:#e3c9b4;margin-top:5px}
+@media(max-width:500px){
+ .duo-prop{top:6px;right:6px;padding:2px 5px}
+ .duo-prop span{max-width:48px;line-height:1.1}
+ .duo-prop img{width:17px;height:27px}
+ .beauty-mirror{width:auto;height:89%;max-width:82%}
+ .handset-glass{padding-left:11px;padding-right:11px}
+ .sheet.inbox>.x,.sheet.chat>.x{right:15px}
+}

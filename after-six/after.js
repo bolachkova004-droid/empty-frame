@@ -4,9 +4,18 @@ const $=q=>document.querySelector(q),app=$('#stage'),panel=$('#panel'),key='iris
 const fresh=()=>({page:'intro',started:false,phase:0,i:0,x:0.16,look:0,flags:{},contacts:{},unread:[],leads:[],saved:[],history:[],lang:'en',memo:[],meet:6,partner:6,code:'',help:0,mute:false,still:matchMedia('(prefers-reduced-motion: reduce)').matches});
 let s=fresh(),cover=true,overlay='',draft=0,friend=null,trans=false,clock,tg,ctx,raf,prevTime=0,dest=null,dir=0,heading=1,dist=0,walking=false,door=null,token=null,stored=true;
 try{Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'))}catch{stored=false}
+const defaultBeauty = {lip:0, eye:0, scent:0};
+let beautyDraft = {...defaultBeauty};
+let closetTab = 'outfit';
+function startDressing(){
+ draft=s.look;
+ beautyDraft={...defaultBeauty,...s.beauty};
+ closetTab='outfit';
+}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(s))}catch{stored=false}};
 const tr=t=>t?.split('|')[s.lang==='ru'?1:0]||t?.split('|')[0]||'';
-const name=i=>(s.lang==='ru'?namesRu:names)[i],src=k=>'art/'+k+'.webp';
+const modernArt={cover:'modern-cover',laptop:'modern-laptop'};
+const name=i=>(s.lang==='ru'?namesRu:names)[i],src=k=>'art/'+(modernArt[k]||k)+'.webp';
 const pic=(k,c='',alt='')=>`<img draggable="false" alt="${alt}" src="${src(k)}" class="${c}">`;
 const both=t=>`${tr(t)}${trans&&s.lang!=='ru'&&t?.includes('|')?'<span class="ru">'+t.split('|')[1]+'</span>':''}`;
 const symbols={
@@ -64,11 +73,11 @@ function sound(type){
 function notify(i,t,quiet=false){
  (s.contacts[i]??=[]).push([i,t,s.phase]);
  if(!s.unread.includes(i))s.unread.push(i);
- if(!quiet){toast('Новое SMS · '+namesRu[i]);sound('sms')}
+ if(!quiet){toast('Новое сообщение · '+namesRu[i]);sound('sms')}
 }
 function goal(){
  const m=s.meet;
- return ['Узнать, что случилось с рекламой','Встретиться с подругами в кафе','Зайти за заказом в цветочную','Собрать показания · '+s.leads.length+' из 3','Отнести открытки домой','Забрать в кафе билеты на матч',m===6?'Вечер в кафе с подругами':'Встретиться · '+namesRu[m]+' · '+locations[manPlace[m]],'Вернуться к ноутбуку домой','Успеть на крышу отеля','Дочитать историю'][s.phase]
+ return ['Узнать, что случилось с рекламой','Встретиться с подругами в кафе','Зайти за заказом в цветочную','Собрать показания · '+s.leads.length+' из 3','Проверить переписку и исходник дома','Встретиться в кафе перед матчем',m===6?'Вечер в кафе с подругами':'Встретиться · '+namesRu[m]+' · '+locations[manPlace[m]],'Вернуться к ноутбуку домой','Успеть на крышу отеля','Дочитать историю'][s.phase]
 }
 function targets(){
  return s.phase===3?[5,3,4].filter(i=>!s.leads.includes(i)).map(i=>manPlace[i]):[[0],[1],[2],[],[0],[1],[manPlace[s.meet]],[0],[5],[]][s.phase]
@@ -80,10 +89,10 @@ function footer(){
  return `<nav>${btn('inbox',icon('phone')+'Сообщения'+(s.unread.length?'<b>'+s.unread.length+'</b>':''))}${btn('closet',icon('coat')+'Гардероб')}${btn('notes',icon('notes')+'Дневник')}</nav>`
 }
 function title(){
- return `<section class="title"><div class="poster">${pic('cover','','Мара с Лив, Зои и Беа на крыше отеля')}<div class="stamp">IRIS SCHOOL <span>◆</span> NEW YORK · 2003</div><div class="mast">After <i>Six</i></div></div>
+ return `<section class="title"><div class="poster">${pic('cover','','Мара с Лив, Зои и Беа на крыше отеля')}<div class="stamp">IRIS SCHOOL <span>◆</span> NEW YORK</div><div class="mast">After <i>Six</i></div></div>
  <div class="intro">${crumb('После шести　·　Английский A2+ / B1')}
  <h1>У города есть<br> наш секрет</h1>
- <p>Личная шутка подруги попала на рекламный щит. У Мары три дня, чтобы спасти четыре судьбы, дружбу и собственное имя. И три приглашения на один вечер.</p>
+ <p>Шутка из закрытого чата подруг внезапно оказывается на цифровом билборде. В воскресенье рекламу запустят на экранах нью-йоркских такси. До этого Мара должна выяснить, как личная переписка попала в кампанию.</p>
  <div class="promise"><b>4 личные истории</b><span>3 романа</span><span>1 городская тайна</span><span>последствия каждого выбора</span></div>
  ${arcCards(true)}
  <div class="tabs">${btn('en','English <small>+ перевод</small>',s.lang==='en'?'on':'')}${btn('ru','Русский',s.lang==='ru'?'on':'')}</div>
@@ -92,6 +101,7 @@ function title(){
 }
 function sceneArt(bg,actors=[],talk=-1,attrs=''){
  return `<div class="screen scene-${bg} ${['sofa','party','stadium'].includes(bg)?'group':''}" ${attrs}>${pic(bg,'room',where[bg]||'')}<i class="light"></i><div class="cast num${actors.length}">${actors.map((id,j)=>`<div class="actor ${id===talk?'active':''}" style="--j:${j}">${pic('p'+id,'poses',namesRu[id])}</div>`).join('')}</div>
+ ${bg==='cafe'&&actors.includes(2)&&s.contacts[2]?btn('chat2',pic('bea-duo','','')+'<span>Телефон Беа</span>','duo-prop'):''}
  ${where[bg]?'<span class="place">'+icon('pin')+where[bg]+'</span>':''}</div>`
 }
 function dialogue(){
@@ -103,8 +113,20 @@ function dialogue(){
  <div class="decisions">${last?opts.map(([text],i)=>btn('pick'+i,'<span>'+both(text)+'</span>'+icon('arrow'),opts.length===1?'primary':'choice')).join(''):link('next','Дальше')}</div></section></section>`
 }
 function wardrobePage(){
- return `<section class="book dressing"><div class="screen">${pic('home','room')}${pic('look'+draft,'model',wardrobe[draft])}</div><div class="paper">${crumb(s.page==='dress'&&!overlay?['','Пятница · Встреча в кафе','','','','Суббота · На матч','Суббота · Вечер','','Воскресенье · Вечеринка'][s.phase]:'Квартира Мары','Что надеть?')}
- <div class="looks">${wardrobe.map((v,i)=>btn('fit'+i,pic('look'+i,'',v)+'<small>'+v.split(' · ')[0]+'</small>',draft===i?'on':'','aria-pressed="'+(draft===i)+'"')).join('')}</div><p class="selected">${wardrobe[draft]}</p>${link('wear',overlay?'Надеть':'Надеть и выйти')}</div></section>`
+ const makeup=closetTab==='beauty';
+ const colors=Object.entries(beauty).map(([key,{options}])=>`--${key}:${options[beautyDraft[key]].color}`).join(';');
+ const preview=makeup
+  ? `<figure class="beauty-mirror" style="${colors}">${pic('mara-mirror','','Мара у зеркала')}<i class="lips"></i><i class="shadow left-eye"></i><i class="shadow right-eye"></i></figure>`
+  : pic('look'+draft,'model',wardrobe[draft]);
+ return `<section class="book dressing"><div class="screen vanity-scene">${pic('vanity-night','room')}${preview}</div><div class="paper">${crumb(s.page==='dress'&&!overlay?['','Пятница · Встреча в кафе','','','','Суббота · На матч','Суббота · Вечер','','Воскресенье · Вечеринка'][s.phase]:'Квартира Мары','Образ Мары')}
+ <div class="tabs vanity-tabs">${btn('outfits','Наряды',makeup?'':'on','aria-pressed="'+!makeup+'"')}${btn('makeup','Косметика',makeup?'on':'','aria-pressed="'+makeup+'"')}</div>
+ ${makeup?beautyChoices():`<div class="looks">${wardrobe.map((v,i)=>btn('fit'+i,pic('look'+i,'',v)+'<small>'+v.split(' · ')[0]+'</small>',draft===i?'on':'','aria-pressed="'+(draft===i)+'"')).join('')}</div><p class="selected">${wardrobe[draft]}</p>`}
+ ${link('wear',overlay?'Надеть':'Надеть и выйти')}</div></section>`
+}
+function beautyChoices(){
+ return Object.entries(beauty).map(([key,{label,options}])=>`<fieldset class="beauty-set"><legend>${label}</legend><div class="swatches">
+ ${options.map(({name,color,note},i)=>btn('beauty-'+key+'-'+i,`<i class="sample sample-${key}" style="--sample:${color}"></i><span>${name}</span>`,beautyDraft[key]===i?'on':'','aria-pressed="'+(beautyDraft[key]===i)+'"'+(note?' title="'+note+'"':''))).join('')}
+ </div>${key==='scent'?'<small class="scent-note">'+options[beautyDraft[key]].note+'</small>':''}</fieldset>`).join('');
 }
 function street(){
  return `<section class="book street"><div class="window"><div class="strip">${pic('city','city')}${pic('night','city')}
@@ -149,8 +171,11 @@ function arrival(i){return s.phase===3?[6,6,6,5,3,4][i]:-1}
 function enterPlace(i){
  if(!targets().includes(i)){friend=i;return show('visit')}
  let a=['intro','cafe','flowers',({3:'kit',4:'adrian',5:'felix'})[arrival(i)],'sofa','stadium','date','column','roof'][s.phase];
- if(a==='date')s.dateLook=s.look;
- if(a==='stadium')toast('Билеты получены · едем на матч');
+ if(a==='date'){
+  s.dateLook=s.look;
+  s.dateBeauty=s.beauty?{...s.beauty}:null;
+ }
+ if(a==='stadium')toast('Электронные билеты в телефоне · едем на матч');
  sound('go');page(a)
 }
 const extra=[
@@ -162,7 +187,7 @@ const extra=[
  "A bellhop tells me the best view in the hotel is from the laundry room.|Коридорный говорит, что лучший вид в отеле открывается из прачечной."
 ];
 function archive(){
- return `<section class="book">${sceneArt('laptop')}<div class="paper">${crumb('PHOTO ARCHIVE · 2002','Время на камере')}
+ return `<section class="book">${sceneArt('laptop')}<div class="paper">${crumb('Оригиналы кампании','Время на камере')}
  <div class="clues">${evidence()}</div>
  <div class="keycode">${s.code.padEnd(4,'_').split('').map((d,i)=>(i===2?': ':'')+d).join(' ')}</div>
  <div class="keys">${[1,2,3,4,5,6,7,8,9,0,'⌫'].map(k=>btn('digit'+k,k)).join('')}</div>
@@ -173,7 +198,7 @@ function evidence(){return s.leads.map(i=>'<p><b>'+name(i)+'</b> · '+both(clues
 function credits(){
  const endings=arcs().map(({h,done})=>`<p><b>${tr(h.name)} · ${tr(h.role)}</b><br>${done?tr(({Mara:'She keeps her ambition and loses the need to control everyone.|Она сохраняет амбиции, но перестаёт контролировать всех вокруг.',Zoe:'She opens the exhibition under her own name and applauds Mara without comparing.|Она открывает выставку под своим именем и аплодирует Маре без сравнений.',Liv:'She saves the shop, pays herself first and finally buys flowers without checking the price.|Она спасает магазин, сначала платит себе и впервые покупает цветы, не глядя на цену.',Bea:'Her words cross Manhattan with her name underneath. The apartment key stays hers.|Её слова пересекают Манхэттен с её собственным именем. Ключ от квартиры остаётся только её.'})[h.name.split('|')[0]]):tr(({Mara:'She wins the campaign, but still mistakes control for safety.|Она выигрывает кампанию, но всё ещё путает контроль с безопасностью.',Zoe:'Her exhibition opens, yet every compliment still sounds like a comparison.|Выставка открывается, но каждый комплимент всё ещё звучит для неё как сравнение.',Liv:'The shop survives. She still measures every kindness like an invoice.|Магазин выживает. Но любую заботу Лив по-прежнему измеряет как счёт.',Bea:'She gets the grand gesture and still waits for someone else to choose her.|Она получает красивый жест и всё ещё ждёт, что кто-то другой выберет её.'})[h.name.split('|')[0]])}</p>`).join('');
  return `<section class="book">${sceneArt('party')}<div class="paper">${crumb('AFTER SIX　·　ЭПИЛОГ',(['На расстоянии одного звонка','Второй первый вечер','Ключ от книжного','Четверг принадлежит мне'])[s.partner-3])}
- <p class="talk">${both(({share:'The cab door carries two names. Bea kept the first photograph for her new apartment.|На дверце такси два имени. Первую фотографию Беа забрала в новую квартиру.',photo:'My silent taxi wins a prize. I take Bea to the ceremony. We go by train.|Моё молчащее такси получает премию. Беру Беа на церемонию. Едем на поезде.',walk:'We sell our first print before the exhibition even opens. Liv sends flowers. And an invoice.|Первый снимок продаётся ещё до открытия выставки. Лив присылает цветы. И счёт.'})[s.flags.work])}</p>
+ <p class="talk">${both(({share:'The taxi screens carry two names. Bea kept the first print of the photo for her new apartment.|На экранах в такси два имени. Первый отпечаток Беа забрала в новую квартиру.',photo:'My silent taxi wins a prize. I take Bea to the ceremony. We go by train.|Моё молчащее такси получает премию. Беру Беа на церемонию. Едем на поезде.',walk:'We sell our first print before the exhibition even opens. Liv sends flowers. And an invoice.|Первый снимок продаётся ещё до открытия выставки. Лив присылает цветы. И счёт.'})[s.flags.work])}</p>
  <p class="summary">В субботу · ${s.meet===6?'вечер с подругами':namesRu[s.meet]}<br>Ваш выбор · ${s.partner===6?'время для себя':namesRu[s.partner]}<br>Фраз в дневнике · ${s.saved.length}</p>
  <details class="epilogues" open><summary>Четыре личных финала · ${resolvedCount()} из 4</summary>${endings}</details>
  <div class="tools">${chip()}${btn('retry','Переиграть финал','soft')}</div>${link('reset','Другая история')}${gamelinks()}</div></section>`
@@ -182,23 +207,39 @@ function credits(){
 const activeInvite=()=>s.page==='invites';
 function late(i){return s.phase>=7&&s.phase<9&&s.page!=='party'&&s.meet===i&&!s.flags.late}
 function inbox(){
- let ids=Object.keys(s.contacts).map(Number);
- return `${crumb(activeInvite()?'Суббота · одно приглашение':'Телефон Мары',activeInvite()?'С кем провести вечер?':'Сообщения')}
- ${!ids.length?'<p>Пока тихо. Новые SMS появятся по ходу сюжета.</p>':''}${ids.map(i=>btn('chat'+i,avatar(i)+'<span><b>'+name(i)+'</b><small>'+roles[i]+'</small><span class="excerpt">'+tr(s.contacts[i].at(-1)[1])+'</span></span>'+(s.unread.includes(i)?'<i class="dot"></i>':icon('arrow')),'contact')).join('')}
- ${activeInvite()?btn('meet6','Сегодня только девочки · В кафе','choice'):''}
- <small class="fine">Все сообщения остаются внутри игры.</small>`
+ const ids=activeInvite()&&!overlay?[3,4,5]:Object.keys(s.contacts).map(Number);
+ ids.sort((a,b)=>s.contacts[b].at(-1)[2]-s.contacts[a].at(-1)[2]);
+ const invitation=activeInvite();
+ return phone(`${crumb(invitation?'Суббота':'',invitation?'С кем провести вечер?':'Сообщения')}
+ ${!ids.length?'<p>Пока тихо. Новые сообщения появятся по ходу сюжета.</p>':''}
+ ${ids.map(i=>btn('chat'+i,avatar(i)+'<span><b>'+name(i)+'</b><span class="excerpt">'+tr(s.contacts[i].at(-1)[1])+'</span></span>'+(s.unread.includes(i)?'<i class="dot" aria-label="Новое сообщение"></i>':icon('arrow')),'contact')).join('')}
+ ${invitation?btn('meet6','Сегодня только девочки · В кафе','choice'):''}`);
+}
+function phone(content,duo=false){
+ const time=times[s.phase].split(' · ')[1];
+ return `<div class="handset${duo?' handset-duo':''}"><div class="handset-glass">
+ <div class="phone-status"><time>${time}</time><i class="phone-camera" aria-hidden="true"></i><span aria-hidden="true">▰ ▰ ▰</span></div>
+ ${content}<i class="phone-home" aria-hidden="true"></i></div></div>`;
 }
 function chat(){
  const i=friend,thread=s.contacts[i];
- return `<div class="contact">${avatar(i)}<div><b>${name(i)}</b><small>${roles[i]}</small></div>${chip()}</div>
+ const bea=i===2;
+ const canReply=!s.flags['text'+i]&&(bea||(s.phase<5&&!s.leads.includes(i)));
+ const choices=bea?beaTexts:texts[i];
+ return phone(`<div class="phone-top">${btn('backSMS',icon('back')+'Все сообщения','soft')}${chip()}</div>
+ <div class="contact">${avatar(i)}<div><b>${name(i)}</b><small>${roles[i]}</small></div></div>
+ ${bea?`<details class="duo-details"><summary class="phone-attachment">${pic('bea-duo','','')}<span><b>iPhone Duo</b><small>Изумруд и розовый перламутр</small></span><span class="duo-expand" aria-hidden="true">＋</span></summary>
+ ${pic('bea-duo','duo-full','Двухцветный айфон Беа с золотой подвеской')}</details>`:''}
  <div class="thread">${thread.map(([p,t,h])=>`<p class="${p===6?'out':''}">${both(t)}<small>${times[h]}</small></p>`).join('')}</div>
- ${activeInvite()?link('meet'+i,'Принять приглашение'):late(i)?lateTexts.map(([v],j)=>btn('late'+j,'<span>'+both(v)+'</span>'+icon('arrow'),'choice')).join(''):!s.flags['text'+i]&&s.phase<5&&!s.leads.includes(i)?texts[i].slice(1).map(([v],j)=>btn('reply'+j,'<span>'+both(v)+'</span>'+icon('arrow'),'choice')).join(''):''}
- ${btn('backSMS','Все сообщения','soft')}`
+ ${bea&&s.phase>=2?`<details class="chat-evidence"><summary>Вложение · Скрин закрытого чата</summary>
+ <small>Четверг · 20:34 · Чат подруг</small><p><b>${name(2)}</b><br>${both(quote)}</p>
+ <p>${both("This stays here, okay?|Это остаётся в чате, ладно?")}</p></details>`:''}
+ ${activeInvite()&&!bea?link('meet'+i,'Принять приглашение'):late(i)?lateTexts.map(([v],j)=>btn('late'+j,'<span>'+both(v)+'</span>'+icon('arrow'),'choice')).join(''):canReply?choices.slice(1).map(([v],j)=>btn('reply'+j,'<span>'+both(v)+'</span>'+icon('arrow'),'choice')).join(''):''}`,bea);
 }
 function journal(){
  return `${crumb('Заметки Мары','Дневник')}<p class="tip">${goal()}</p>${chip()}
  <h3>Четыре желания · ${resolvedCount()} из 4</h3>${arcCards()}
- <h3>Снимок и открытка</h3><div class="clues">${evidence()||'<p>Сюда попадут показания трёх свидетелей.</p>'}</div>
+ <h3>Переписка и исходный снимок</h3><div class="clues">${evidence()||'<p>Сюда попадут показания трёх свидетелей.</p>'}</div>
  <h3>Мои фразы · ${s.saved.length}</h3>${s.saved.map((t,i)=>'<div class="phrase">'+t.split('|')[0]+'<small>'+t.split('|')[1]+'</small>'+btn('delete'+i,'Убрать','soft')+'</div>').join('')||'<p>Во время разговора нажмите «Записать». Здесь останутся фраза и её перевод.</p>'}
  <h3>Мои ответы</h3>${s.history.map(t=>'<p class="phrase">'+both(t)+'</p>').join('')||'<p>Записей пока нет.</p>'}`
 }
@@ -216,7 +257,7 @@ function topic(slot){
 }
 function show(k,keep=false){
  if(!keep)trans=false;
- if(k==='closet'&&!keep)draft=s.look;
+ if(k==='closet'&&!keep)startDressing();
  if(k==='chat'){s.unread=s.unread.filter(i=>i!==friend);save()}
  overlay=k;dir=0;cancelAnimationFrame(raf);
  panel.hidden=false;app.inert=true;document.body.classList.add('overlay');
@@ -258,7 +299,7 @@ function render(top=true){
  if(top)window.scrollTo(0,0);
  if(!cover&&s.page==='street')resume();
  if(!cover&&s.page==='dress')warmAssets(['city','night','walk'+draft]);
- if(!cover&&s.page==='intro')warmAssets(['home','look0','look1','look2','look3']);
+ if(!cover&&s.page==='intro')warmAssets(['vanity-night','bea-duo','look0','look1','look2','look3']);
  if(!cover&&s.page==='street')warmAssets([...targets().map(i=>places[i]),'p0','p1','p2','p3','p4','p5']);
  bridge()
 }
@@ -271,6 +312,9 @@ function phase(n){
  s.phase=n;
  if(n===1){s.x=.5;notify(4,texts[4][0])}
  if(n===2)notify(5,texts[5][0]);
+ if(n===2&&s.contacts[2])notify(2,s.flags.bea==='listen'
+  ?"Thanks for hearing me out. I’m sending you the original chat screenshot. Please keep it between us.|Спасибо, что выслушала. Отправляю исходный скрин нашего чата. Пусть он останется между нами."
+  :"Just sent you the screenshot from our group. Look at the timestamp. That’s where I wrote it first.|Отправила скрин из нашего чата. Посмотри на время. Там я написала это впервые.",true);
  if(n===3&&!s.contacts[3])notify(3,texts[3][0]);
  if(n===5||n===8)s.x=.5;
  if(n===6)s.x=2.49;
@@ -280,10 +324,13 @@ function phase(n){
 }
 function act(next){
  if(next.startsWith('phase'))return phase(+next.at(-1));
- if(next.startsWith('dress')){s.phase=+next.at(-1);draft=s.look;page('dress');return}
+ if(next.startsWith('dress')){s.phase=+next.at(-1);startDressing();page('dress');return}
  if(next.startsWith('lead')){
   const p=+next.at(-1);
-  if(!s.leads.includes(p))s.leads.push(p);
+  if(!s.leads.includes(p)){
+   s.leads.push(p);
+   notify(p,clues[p],true);
+  }
   toast('В дневнике · '+namesRu[p]+' · '+s.leads.length+' из 3');
   return phase(s.leads.length===3?4:3)
  }
@@ -305,6 +352,13 @@ function act(next){
 function change(){
  save();if(overlay)show(overlay,true);else render(false)
 }
+function refreshDressing(action){
+ const scroller=overlay?panel:document.scrollingElement;
+ const scrollTop=scroller.scrollTop;
+ if(overlay)show(overlay,true);else render(false);
+ scroller.scrollTop=scrollTop;
+ (overlay?panel:app).querySelector(`[data-a="${action}"]`)?.focus({preventScroll:true});
+}
 function rewind(){
  if(overlay)return hide();
  if(!cover){if(s.page==='street')stop();cover=true;render()}
@@ -316,13 +370,15 @@ function interact(a){
   case 'en':case 'ru':s.lang=a;trans=false;return change();
   case 'lang':s.lang=s.lang==='en'?'ru':'en';trans=false;return change();
   case 'tr':trans=!trans;return change();
-  case 'play':cover=false;s.started=true;draft=s.look;save();sound('go');render();if(!stored)toast('Сохранение на этом устройстве недоступно');return;
+  case 'play':cover=false;s.started=true;startDressing();
+   if(!s.contacts[2])notify(2,beaTexts[0],true);
+   save();sound('go');render();if(!stored)toast('Сохранение на этом устройстве недоступно');return;
   case 'home':hide();return rewind();
   case 'menu':case 'notes':case 'inbox':case 'closet':case 'reset':return show(a);
   case 'exit':return hide();
   case 'mute':s.mute=!s.mute;return change();
   case 'still':s.still=!s.still;return change();
-  case 'confirm':s={...fresh(),started:true,lang:s.lang,mute:s.mute,still:s.still,saved:s.saved};cover=false;draft=0;save();hide();window.scrollTo(0,0);return;
+  case 'confirm':s={...fresh(),started:true,lang:s.lang,mute:s.mute,still:s.still,saved:s.saved};cover=false;startDressing();notify(2,beaTexts[0],true);save();hide();window.scrollTo(0,0);return;
   case 'retry':if(s.partner<6&&s.contacts[s.partner].at(-1)?.[0]===6)s.contacts[s.partner].pop();s.phase=8;s.history.pop();page('party');s.i=1;return change();
   case 'next':s.i++;trans=false;save();return render();
   case 'phrase':case 'extra':{
@@ -330,8 +386,10 @@ function interact(a){
    toast('Фраза сохранена в дневнике');return change()
   }
   case 'wear':
-   s.look=draft;save();if(overlay)return hide();
+   s.look=draft;s.beauty={...beautyDraft};save();if(overlay)return hide();
    return phase(s.phase);
+  case 'outfits':case 'makeup':
+   closetTab=a==='makeup'?'beauty':'outfit';return refreshDressing(a);
   case 'enter':if(dest!==null)return stop();if(Math.abs(pos(nearest())-s.x)<.21)return enterPlace(nearest());return walkTo(targets()[0]);
   case 'hint':s.help=s.help%3+1;return change();
   case 'unlock':if(s.code==='2056'){sound('go');page('truth');return}
@@ -343,6 +401,9 @@ function interact(a){
   const {tag,data}=topic(friend);s.memo[tag]=n;s.history.push(data[n][0]);return change();
  }
  if(a.startsWith('fit')){draft=n;return change()}
+ if(a.startsWith('beauty-')){
+  const [,key]=a.split('-');beautyDraft[key]=n;return refreshDressing(a);
+ }
  if(a.startsWith('chat')){friend=n;return show('chat')}
  if(a.startsWith('delete')){s.saved.splice(+a.slice(6),1);return change()}
  if(a.startsWith('late')){
@@ -350,7 +411,7 @@ function interact(a){
   s.contacts[friend].push([6,mine,s.phase],[friend,ans,s.phase]);s.history.push(mine);sound('sms');return change()
  }
  if(a.startsWith('reply')){
-  const id=friend,[mine,ans]=texts[id][n+1];s.flags['text'+id]=n?'work':'warm';
+  const id=friend,[mine,ans]=(id===2?beaTexts:texts[id])[n+1];s.flags['text'+id]=n?'work':'warm';
   s.contacts[id].push([6,mine,s.phase],[id,ans,s.phase]);s.history.push(mine);sound('sms');return change()
  }
  if(a.startsWith('meet')){
