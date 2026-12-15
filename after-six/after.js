@@ -127,7 +127,7 @@ function photograph(type){
 function opening(recap=false){
  const step=recap?recapStep:s.i;
  const nameplate=(id,desc)=>`<div class="castLine">${avatar(id)}<div><b>${name(id)}</b><p>${both(desc)}</p></div></div>`;
- const frame=step===0?photograph('original'):step===1?sceneArt('books'):photograph(original?'original':'billboard');
+ const frame=step===0?photograph('original'):step===1?'':photograph(original?'original':'billboard');
  const pages=[
   ()=>`${crumb(tr('Thursday · West Village|Четверг · Вест-Виллидж'),tr('The red umbrella|Красный зонт'))}
   ${nameplate(6,'You play as Mara, a photographer in New York.|Ты играешь за Мару, фотографа из Нью-Йорка.')}
@@ -135,10 +135,10 @@ function opening(recap=false){
   <p>${both('Tonight the hotel is hosting a reading at a bookshop. A yellow cab stops outside. Just as you lift your camera, a red umbrella opens.|Сегодня отель проводит литературный вечер в книжном. У входа тормозит жёлтое такси. Ты поднимаешь камеру, и в этот момент раскрывается красный зонт.')}</p>`,
   ()=>`${crumb(tr('Thursday · 8:34 pm|Четверг · 20:34'),tr('A message from Bea|Сообщение от Беа'))}
   <p>${both('Your best friend Bea is about to read her dating column. Her message goes to your private group. Only you, Zoe, the organizer, and Liv, the florist, can see it.|Твоя лучшая подруга Беа сейчас будет читать свою колонку о свиданиях. Она пишет в закрытый чат, где кроме вас только Зои, организатор вечера, и Лив, хозяйка цветочной.')}</p>
-  <div class="backchat"><div>${avatar(2)}<b>${name(2)}</b><small>20:34</small></div>
+  </div><div class="table-scene">${phone(`<div class="phone-top">${avatar(2)}<strong>${tr("Girls|Девочки")}</strong><small>${tr("4 people|4 участницы")}</small></div><div class="thread"><time>${tr("Thursday|Четверг")} · 20:34</time><small>${name(2)}</small>
   <p>${both('Remember how I said I’d stopped seeing Dan? Well… I go over every Thursday to walk our dog. And I stay for dinner.|Помните, я говорила, что мы с Дэном расстались? В общем… каждый четверг я хожу к нему выгулять нашу собаку. И остаюсь на ужин.')}</p>
   <p>${both(quote)}</p>
-  <p>${both('Please don’t tell my sister. She helped me move out.|Только сестре моей не говорите. Она же помогала мне от него съехать.')}</p></div>`,
+  <p>${both('Please don’t tell my sister. She helped me move out.|Только сестре моей не говорите. Она же помогала мне от него съехать.')}</p></div>`,false,"20:34")}</div><div class="paper turnPage">`,
   ()=>`${crumb(tr('Friday · Houston Street|Пятница · Хьюстон-стрит'),tr('That’s Bea’s line.|Это же слова Беа.'))}
   <p>${both('At six, your mom sends a photo of the billboard. There’s the cab. The umbrella. And a line you’ve seen only once, in last night’s chat.|В шесть мама присылает фото билборда. Вот такси. Вот зонт. А над ним фраза, которую ты видела только во вчерашнем чате.')}</p>
   ${btn('compare',tr(original?'Show the billboard|Показать рекламу':'Compare with my photo|Сравнить с моим снимком'),'choice','aria-pressed="'+original+'"')}
@@ -171,11 +171,11 @@ function pickFriend(){
 function friendScene(){
  const id=s.flags.pov,x=accounts[id],done=s.flags.side!==undefined,step=s.checked,bea=id===2;
  const options=step?x.choices:x.answers;
- return `<section class="book viewpoint ${bea?'beaView':''}"><div class="screen">${pic(bea?'iphone18':id?'flowers':'hotel','room')}
- <div class="identity">${avatar(id)}<div>${tr('Playing as|Вы играете за')}<h2>${name(id)}</h2></div></div>
+ return `<section class="book viewpoint ${bea?'beaView':''}"><div class="screen">${bea&&!step?phone(`<div class="phone-top">${avatar(2)}<strong>${name(2)}</strong><small>${tr('Sent · Thursday|Отправлено в четверг')}</small></div><div class="thread">${x.files.map(([n,v])=>`<time>${n}</time><p class="out">${both(v)}</p>`).join('')}</div>`,true,'20:41'):pic(bea?'iphone18':id?'flowers':'hotel','room')}
+ <div class="identity" ${bea&&!step?"hidden":""}>${avatar(id)}<div>${tr('Playing as|Вы играете за')}<h2>${name(id)}</h2></div></div>
  </div><div class="paper">${crumb(bea?'iPhone 18 · '+name(id):name(id)+' · '+tr('Friday|Пятница'),tr(x.hook))}
  <p class="talk" aria-live="polite">${both(done?x.reply[s.flags.side]:step?x.prompt:x.lead)}</p>
- ${!step?`<div class="records ${bea?'messages':''}">${x.files.map(([n,v])=>`<section><b>${n}</b><p>${both(v)}</p></section>`).join('')}</div>`:''}
+ ${!step&&!bea?`<div class="records">${x.files.map(([n,v])=>`<section><b>${n}</b><p>${both(v)}</p></section>`).join('')}</div>`:''}
  ${s.missed&&!step?'<p role="status" class="tip">'+both(x.hint)+'</p>':''}
  <div class="tools">${chip()}</div>
  ${done?link('returnMara',tr('Back to Mara|Вернуться к Маре')):options.map((q,i)=>btn((step?'choose':'verify')+i,'<span>'+both(q)+'</span>'+icon('arrow'),'choice')).join('')}
@@ -212,7 +212,7 @@ function updateConversation(body){
 }
 
 function sceneArt(bg,actors=[],talk=-1,attrs=''){
- return `<div class="screen scene-${bg} ${['sofa','party','stadium'].includes(bg)?'group':''}" ${attrs}>${pic(bg,'room',where[bg]||'')}<i class="light"></i><div class="cast num${actors.length}">${actors.map((id,j)=>`<div class="actor ${id===talk?'active':''}" style="--j:${j}">${pic('p'+id,'poses',namesRu[id])}${id<3?'<i class="eyes e'+id+'" style="background-image:url('+src('p'+id)+')"></i>':''}</div>`).join('')}</div>
+ return `<div class="screen ${actors.length?"occupied":""} scene-${bg} ${['sofa','party','stadium'].includes(bg)?'group':''}" ${attrs}>${pic(bg,'room',where[bg]||'')}<i class="light"></i><div class="cast num${actors.length}">${actors.map((id,j)=>`<div class="actor ${id===talk?'active':''}" data-person="${id}" style="--j:${j}">${pic('p'+id,'poses',namesRu[id])}${id<3?'<i class="eyes e'+id+'" style="background-image:url('+src('p'+id)+')"></i>':''}</div>`).join('')}</div>
  ${bg==='cafe'&&actors.includes(2)&&s.contacts[2]?btn('chat2',pic('iphone18','','')+'<span>Телефон Беа</span>','device-prop'):''}
  ${where[bg]?'<span class="place">'+icon('pin')+where[bg]+'</span>':''}</div>`
 }
@@ -330,31 +330,58 @@ function inbox(){
  const ids=activeInvite()&&!overlay?[3,4,5]:Object.keys(s.contacts).map(Number);
  ids.sort((a,b)=>s.contacts[b].at(-1)[2]-s.contacts[a].at(-1)[2]);
  const invitation=activeInvite();
- return phone(`${crumb(invitation?'Суббота':'',invitation?'С кем провести вечер?':'Сообщения')}
+ return phone(`<div class="ios-list">${crumb(invitation?'Суббота':'',invitation?'С кем провести вечер?':'Сообщения')}
  ${!ids.length?'<p>Пока тихо. Новые сообщения появятся по ходу сюжета.</p>':''}
  ${ids.map(i=>btn('chat'+i,avatar(i)+'<span><b>'+name(i)+'</b><span class="excerpt">'+tr(s.contacts[i].at(-1)[1])+'</span></span>'+(s.unread.includes(i)?'<i class="dot" aria-label="Новое сообщение"></i>':icon('arrow')),'contact')).join('')}
- ${invitation?btn('meet6','Сегодня только девочки · В кафе','choice'):''}`);
+ ${invitation?btn('meet6','Сегодня только девочки · В кафе','choice'):''}</div>`);
 }
-function phone(content,device=false){
- const time=(s.page==='night'?'Сб · 02:00':s.page==='party'?'Вс · 23:50':times[s.phase]).split(' · ')[1];
- return `<div class="handset${device?' handset-device':''}"><div class="handset-glass">
- <div class="phone-status"><time>${time}</time><i class="phone-camera" aria-hidden="true"></i><span aria-hidden="true">▰ ▰ ▰</span></div>
+function phone(content,device=false,time){
+ time=time||(s.page==='night'?'Сб · 02:00':s.page==='party'?'Вс · 23:50':times[s.phase]).split(' · ')[1];
+ return `<div class="handset${device?' handset-device':''}">
+ <svg class="table-photo" viewBox="136 22 338 746" preserveAspectRatio="none" aria-hidden="true"><image href="${src('iphone18')}" width="640" height="800" transform="rotate(-6.1 305 396)"/><path fill="#060608" d="M206 36 L407 36 Q463 36 463 91 L472 694 Q472 755 413 755 L202 751 Q145 751 145 693 L153 92 Q153 36 206 36Z"/></svg>
+ <div class="handset-glass">
+ <div class="phone-status"><time>${time}</time><i class="phone-camera" aria-hidden="true"></i>
+ <svg viewBox="0 0 62 14" fill="currentColor" aria-hidden="true"><path d="M0 12V9h3v3zm4 0V7h3v5zm4 0V4h3v8zm4 0V1h3v11zM19 5Q26 -2 34 5L32 7Q26 2 21 7ZM22 8Q26 4 31 8L29 10Q26 8 24 10ZM25 11Q26 10 28 11L26.5 13Z"/><rect x="38" y="2" width="21" height="10" rx="3" fill="none" stroke="currentColor"/><rect x="40" y="4" width="15" height="6" rx="1.5"/><path d="M60 5v4q4-2 0-4"/></svg></div>
  ${content}<i class="phone-home" aria-hidden="true"></i></div></div>`;
 }
+function showReply(){
+ change();
+ if(s.still)return;
+ const thread=panel.querySelector('.thread');
+ const last=thread.querySelector(':scope > p:last-of-type');
+ if(!last)return;
+ const typing=document.createElement('p');
+ typing.className='typing';
+ typing.setAttribute('aria-label',name(friend)+' печатает');
+ typing.innerHTML='<i></i><i></i><i></i>';
+ last.before(typing);
+ last.hidden=true;
+ thread.scrollTop=thread.scrollHeight;
+ setTimeout(()=>{
+   if(!typing.isConnected)return;
+   const nearEnd=thread.scrollHeight-thread.scrollTop-thread.clientHeight<30;
+   typing.remove();
+   last.hidden=false;
+   if(nearEnd)thread.scrollTop=thread.scrollHeight;
+ },850);
+}
 function chat(){
- const i=friend,thread=s.contacts[i];
- const bea=i===2;
+ const i=friend,thread=s.contacts[i],bea=i===2;
  const canReply=!s.flags['text'+i]&&(bea?s.phase<2:s.phase<5&&!s.leads.includes(i));
  const choices=bea?beaTexts:texts[i];
- return phone(`<div class="phone-top">${btn('backSMS',icon('back')+'Все сообщения','soft')}${chip()}</div>
- <div class="contact">${avatar(i)}<div><b>${name(i)}</b><small>${roles[i]}</small></div></div>
- ${bea?`<details class="device-details"><summary class="phone-attachment">${pic('iphone18','','')}<span><b>iPhone 18</b><small>Раскрыть фото телефона Беа</small></span><span class="device-expand" aria-hidden="true">＋</span></summary>
- ${pic('iphone18','device-full','iPhone 18 Беа на столике в кафе')}</details>`:''}
- <div class="thread">${thread.map(([p,t,h])=>`<p class="${p===6?'out':''}">${both(t)}<small>${times[h]}</small></p>`).join('')}</div>
+ const replies=activeInvite()&&!bea?link('meet'+i,'Принять приглашение'):late(i)?lateTexts.map(([v],j)=>replyButton('late'+j,v)).join(''):canReply?choices.slice(1).map(([v],j)=>replyButton('reply'+j,v)).join(''):'';
+ return phone(`<div class="phone-top">${btn('backSMS','‹','ios-back','aria-label="Все сообщения"')}${avatar(i)}<strong>${name(i)}</strong><small>${roles[i]}</small></div>
+ <div class="thread">
+ ${thread.map(([p,t,h],j)=>(!j||thread[j-1][2]!==h?'<time>'+times[h]+'</time>':'')+`<p class="${p===6?'out':''}">${both(t)}</p>`).join('')}
  ${bea&&s.phase>=2?`<details class="chat-evidence"><summary>Вложение · Скрин закрытого чата</summary>
  <small>Четверг · 20:34 · Чат подруг</small><p><b>${name(2)}</b><br>${both(quote)}</p>
  <p>${both("Please don’t tell my sister. She helped me move out.|Только сестре моей не говорите. Она же помогала мне от него съехать.")}</p></details>`:''}
- ${activeInvite()&&!bea?link('meet'+i,'Принять приглашение'):late(i)?lateTexts.map(([v],j)=>btn('late'+j,'<span>'+both(v)+'</span>'+icon('arrow'),'choice')).join(''):canReply?choices.slice(1).map(([v],j)=>btn('reply'+j,'<span>'+both(v)+'</span>'+icon('arrow'),'choice')).join(''):''}`,bea);
+ ${bea?`<details class="device-details"><summary class="phone-attachment">${pic('iphone18','','')}<span>iPhone 18 · ${name(2)}</span><span class="device-expand" aria-hidden="true">＋</span></summary>
+ ${pic('iphone18','device-full','iPhone 18 Беа на столике в кафе')}</details>`:''}
+ </div><div class="ios-actions"><div class="ios-label ${replies?"":"quiet"}">${replies?'Выберите ответ':'iMessage'}${chip()}</div>${replies}</div>`,bea);
+}
+function replyButton(action,v){
+ return btn(action,'<span>'+both(v)+'</span><b aria-hidden="true">↑</b>','choice')
 }
 function caseNotes(){
  const notes=[
@@ -423,8 +450,8 @@ function show(k,keep=false){
  case 'reset':content=crumb('Новая игра','Начать сначала?')+'<p>Текущее прохождение будет заменено. Записанные фразы останутся в дневнике.</p>'+link('confirm','Начать сначала')+btn('exit','Отмена','soft')
  }
  panel.innerHTML=`<section class="sheet ${k}" role="dialog" aria-modal="true" aria-label="Игровая панель">${btn('exit',icon('close'),'square x','aria-label="Закрыть"')}${content}</section>`;
- panel.scrollTop=0;$('.x').focus({preventScroll:true});
- if(k==='chat'){const el=$('.thread');el.scrollTop=el.scrollHeight}
+ panel.scrollTop=0;if(k==='chat'||k==='inbox')panel.querySelector('.handset-glass').append(panel.querySelector('.x'));panel.querySelector('.x').focus({preventScroll:true});
+ if(k==='chat'){const el=panel.querySelector('.thread');el.scrollTop=el.scrollHeight}
  bridge()
 }
 function hide(){
@@ -580,11 +607,11 @@ function interact(a){
  if(a.startsWith('delete')){s.saved.splice(+a.slice(6),1);return change()}
  if(a.startsWith('late')){
   const [mine,ans]=lateTexts[n];s.flags.late=n?'quiet':'soon';
-  s.contacts[friend].push([6,mine,s.phase],[friend,ans,s.phase]);s.history.push(mine);sound('sms');return change()
+  s.contacts[friend].push([6,mine,s.phase],[friend,ans,s.phase]);s.history.push(mine);sound('sms');return showReply()
  }
  if(a.startsWith('reply')){
   const id=friend,[mine,ans]=(id===2?beaTexts:texts[id])[n+1];s.flags['text'+id]=n?'work':'warm';
-  s.contacts[id].push([6,mine,s.phase],[id,ans,s.phase]);s.history.push(mine);sound('sms');return change()
+  s.contacts[id].push([6,mine,s.phase],[id,ans,s.phase]);s.history.push(mine);sound('sms');return showReply()
  }
  if(a.startsWith('meet')){
   s.meet=n;s.unread=[];
