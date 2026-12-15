@@ -3,10 +3,10 @@ const names=['Zoe','Liv','Bea','Kit','Adrian','Felix','Mara','New York'];
 const namesRu=['Зои','Лив','Беа','Кит','Эдриан','Феликс','Мара','Нью-Йорк'];
 const roles=['амбициозный куратор','владелица цветочного бизнеса','колумнистка об отношениях','пианист','арт-директор, бывший Мары','владелец книжного'];
 const heroines=[
- {id:6,name:'Mara|Мара',role:'Photographer|Фотограф',want:'Prove that the city needs her eye.|Доказать, что городу нужен именно её взгляд.',need:'Ask for help before control becomes loneliness.|Попросить о помощи, пока контроль не превратился в одиночество.'},
- {id:0,name:'Zoe|Зои',role:'Curator|Куратор',want:'Turn her first exhibition into the event of the year.|Сделать свою первую выставку событием года.',need:'Stop measuring her success against Mara’s talent.|Перестать сравнивать свой успех с талантом Мары.'},
- {id:1,name:'Liv|Лив',role:'Founder|Предпринимательница',want:'Save the flower shop and never owe anyone again.|Спасти цветочную и больше никогда ни от кого не зависеть.',need:'Learn that money is safety, but it is not affection.|Понять, что деньги дают безопасность, но не заменяют близость.'},
- {id:2,name:'Bea|Беа',role:'Columnist|Колумнистка',want:'Be chosen loudly, completely and forever.|Быть выбранной громко, полностью и навсегда.',need:'Choose herself before asking anyone else to do it.|Выбрать себя прежде, чем требовать этого от других.'}
+ {id:6,name:'Mara|Мара',role:'Photographer|Фотограф',want:'My first billboard goes up at six. I’ve made Mom promise not to stand in traffic for a photo.|В шесть покажут мою первую рекламу. Мама обещала, что ради фото не выйдет на проезжую часть.',need:'Check which files went to the hotel.|Проверить, какие файлы ушли в отель.'},
+ {id:2,name:'Bea|Беа',role:'Columnist|Колумнистка',want:'I write a dating column. You three get the bits my editor will never see.|Веду колонку о свиданиях. Всё, что я не покажу редактору, достаётся вам троим.',need:'Find the original message.|Найти своё сообщение в чате.'},
+ {id:0,name:'Zoe|Зои',role:'Curator|Куратор',want:'I ran last night’s reading at the bookshop. Has anyone seen my pink jacket?|Вчера вела вечер в книжном. Девочки, кто-нибудь видел мой розовый пиджак?',need:'Check the campaign brief.|Сверить задание отеля с макетом.'},
+ {id:1,name:'Liv|Лив',role:'Florist|Флорист',want:'It’s in my flower shop, on top of a very expensive box of roses. Come get it.|Он у меня в цветочной, на коробке очень дорогих роз. Забери, пожалуйста.',need:'Collect the $600 the hotel still owes me.|Получить от отеля оставшиеся 600 долларов.'}
 ];
 const locations=['Квартира','Кафе','Цветочная','Книжный','Джаз-клуб','Отель'];
 const places=['home','cafe','flowers','books','jazz','hotel'];
@@ -31,9 +31,9 @@ const beauty = {
  ]}
 };
 const beaTexts = [
- "I put a green-and-pink case on my iPhone. Now I can find it in my bag. Shame I can’t do the same with my keys.|Надела на айфон зелёно-розовый чехол. Теперь хоть в сумке его нахожу. С ключами бы так.",
- ["Very subtle. I love it.|Очень скромно. Мне нравится.","Exactly. If I wanted subtle, I’d put it on silent.|Вот именно. Если бы я хотела скромности, поставила бы его на беззвучный."],
- ["How long did you spend choosing it?|Сколько времени ты выбирала чехол?","Less time than I spent choosing the charm. Don’t ask how long that took.|Меньше, чем подвеску. А сколько выбирала её, лучше не спрашивай."]
+ "Mara, can you call me? I’m on Houston. I’ve watched your ad go round four times.|Мар, набери меня, а? Я на Хьюстон. Уже четвёртый раз смотрю твою рекламу.",
+ ["Did you get a video?|Успела снять?","Yes. Sorry about the bit where I drop my coffee.|Да. Извини за тот момент, где я роняю кофе."],
+ ["Want me to come get you?|За тобой приехать?","I’m two blocks from the café. I’ll save us the booth.|Я в двух кварталах от кафе. Займу наш столик."]
 ];
 const styleLine=[
  "The red dress is doing all the talking. I’ll try to get a word in.|Красное платье уже всё сказало за тебя. Попробую вставить хоть слово.",
@@ -49,12 +49,12 @@ const clues={
 const texts={
   3:["You left a lens cap on my piano. Is that how photographers flirt?|Ты оставила крышку объектива на моём рояле. Фотографы так флиртуют?",
    ["Only with good pianists.|Только с хорошими пианистами.","I’ll practise till you get here.|Буду репетировать до твоего прихода."],
-   ["I’m missing a whole evening. Did you record the reading?|У меня будто выпал целый вечер. Ты записывал чтения?","Yes. You can listen after sound check.|Да. Послушаешь после саундчека."]],
+   ["Kit, did you record the reading last night?|Кит, ты вчера записывал чтения?","Yes. You can listen after sound check.|Да. Послушаешь после саундчека."]],
   4:["I just saw your photo on Houston Street. Can we talk before you call my boss?|Увидел твой снимок на Хьюстон-стрит. Поговорим, пока ты не позвонила моему боссу?",
    ["You still owe me dinner.|Ты всё ещё должен мне ужин.","And a real apology. Two separate things.|И нормальное извинение. Это две разные вещи."],
    ["Send me the original brief, please.|Пришли исходное задание, пожалуйста.","On it. Meet me in the hotel lobby.|Уже ищу. Встретимся в холле отеля."]],
   5:["Felix from the bookshop. I still have the event folder from that reading. I think you should see it.|Это Феликс из книжного. У меня осталась папка с материалами тех чтений. Думаю, тебе стоит её увидеть.",
-   ["Do I need an appointment with your files? Or with you?|Нужно записаться на приём к твоим файлам? Или к тебе?","I’m free after six. My files are seeing other people.|После шести я свободен. Мои файлы встречаются и с другими."],
+   ["What time do you close? I could bring dinner.|Во сколько закрываешься? Я могу захватить ужин.","Nine. There’s a dumpling place next door. I’ll get plates.|В девять. Тут за углом отличные дамплинги. С меня тарелки."],
    ["Can you keep the original version?|Можешь сохранить исходную версию?","Already copied it. I’ll show you in person.|Уже сделал копию. Покажу при встрече."]]
 };
 const invitations={
@@ -69,27 +69,27 @@ function scenes(s){
  say=(person,t)=>[person,t], you=t=>[6,t], nar=t=>[7,t];
  const g={
  intro:scene('laptop',[
-  nar("Manhattan. My first campaign went live on a screen on Houston Street at six. By 6:01 the video was all over my feed. Then my best friend video-called me, crying.|Манхэттен. В шесть запустили мою первую рекламу на экране на Хьюстон-стрит. Через минуту ролик был у меня по всей ленте. И тут позвонила лучшая подруга. По видео, в слезах."),
-  say(2,"“He calls me baby. His doorman calls me Thursday.” Mara, that’s from our group chat. Why is it under YOUR photograph?|«Он зовёт меня малышкой. Его швейцар зовёт меня Четверг». Мара, это из нашего чата. Почему эта фраза под ТВОЕЙ фотографией?"),
-  you("Bea, I sent them a picture of a taxi. I never gave them a single word.|Беа, я отправила им фото такси. Ни слова им не передавала."),
-  say(2,"On Sunday it goes on taxi screens across the city. I can mute the comments, but I can’t switch off those screens. Meet me at the café.|В воскресенье рекламу пустят на экранах такси по всему городу. Я могу выключить уведомления, но эти экраны не выключу. Увидимся в кафе.")
- ],[pick('Open my wardrobe|Открыть шкаф','dress1')]),
+  nar("At six my phone lights up. Mom sends a photo of my first billboard. Her thumb covers half of it. Bea calls before I can zoom in.|В шесть мама присылает фото моего первого билборда. Половину закрыла пальцем. Я ещё увеличиваю снимок, когда звонит Беа."),
+  say(2,"Mara, read the line under the taxi. Out loud.|Мар, прочитай, что там под такси. Вслух."),
+  you("“He calls me baby. His doorman calls me Thursday.” Wait. You sent us that last night.|«Он зовёт меня малышкой. А его швейцар — Мисс Четверг». Погоди. Ты же вчера нам это написала."),
+  say(2,"Yeah. Now his doorman’s sent it back to me. With a little thumbs-up. Can you come to the café?|Ага. А теперь его швейцар прислал это мне. С пальцем вверх. Приедешь в кафе?")
+ ],[pick('Get dressed for the café|Собраться в кафе','dress1')]),
  cafe:scene('cafe',[
-  say(0,"I moved a gallery owner, two reporters and lunch with a woman I hate. You have twenty-two minutes. Make the scandal useful.|Я передвинула владельца галереи, двух журналистов и обед с женщиной, которую терпеть не могу. У вас двадцать две минуты. Сделаем скандал полезным."),
-  say(1,"Twenty-two minutes? Fine. I’m billing the hotel for the pancakes and the emotional labour.|Двадцать две минуты? Ладно. Панкейки и эмоциональный труд я выставлю отелю отдельным счётом."),
-  say(2,"Mum sent me a reel of the ad. She asked what happens on Fridays. I wanted one grand love story. I got a public punchline.|Мама прислала мне рилс с рекламой. Спросила, что происходит по пятницам. Я хотела одну великую любовь. А стала городской шуткой.")
- ],[pick("Do you want advice, or do you want me to listen?|Тебе нужен совет или просто выслушать?","cafe2","bea","listen"),pick("Who else knew the joke?|Кто ещё знал об этой шутке?","cafe2","bea","ask")],[2,0,1]),
+  say(1,"Bea, eat half my toast. You’ve been stirring an empty cup for ten minutes.|Беа, возьми половину тоста. Ты уже десять минут мешаешь ложкой в пустой чашке."),
+  say(0,"I’ve got the hotel on hold. On Sunday the same ad goes into the back of every cab they booked.|У меня отель на второй линии. В воскресенье эту же рекламу пустят в такси. Во всех машинах, за которые они заплатили."),
+  say(2,"I told my sister I’d left him in May. She just texted, “How many Thursdays since May, Bea?”|Я сказала сестре, что бросила его в мае. Она сейчас пишет мне «Беа, а сколько четвергов прошло с мая?»")
+ ],[pick("Here, take my toast too. What happened in May?|Держи и мой тост. А что случилось в мае?","cafe2","bea","listen"),pick("Did you use that line at the reading?|Ты вчера читала эту шутку в книжном?","cafe2","bea","ask")],[2,0,1]),
  cafe2:scene('cafe',[
-  say(2,f.bea==='listen'?"Just listen. I stayed because every bad night was followed by one perfect morning. I kept mistaking relief for love.|Просто послушай. После каждой ужасной ночи наступало одно идеальное утро. Я снова и снова принимала облегчение за любовь.":"That sounded like an interview. Fine. I copied it from our group chat into my notes for the reading. I write beautifully when I’m furious.|Прозвучало как допрос. Ладно. Я скопировала фразу из нашего чата в заметки для чтений. В ярости я пишу особенно красиво."),
-  say(0,"The Thursday reading at Felix’s. Of course. I produced it, and everyone photographed my flowers instead of my name on the programme.|Четверговые чтения у Феликса. Конечно. Я их продюсировала, а все фотографировали цветы вместо моего имени в программке."),
-  say(2,"I shared my notes with the bookshop for that night only. I’ll send you our chat screenshot so you can see exactly what I wrote.|Я дала книжному доступ к заметкам только на тот вечер. Пришлю тебе скрин нашего чата. Сама увидишь, что я написала."),
-  say(1,"I did the flowers that night. I’ve still got the order. Walk me back to the shop.|Я тогда оформляла зал цветами. У меня остался заказ. Проводишь меня до магазина?")
- ],[pick("Let’s find that order.|Пойдём искать заказ.","phase2")],[2,0,1]),
+  say(2,f.bea==='listen'?"I left. Then he got a dog. I went back to meet her. Anyway, I wrote the whole thing down for last night’s reading.|Я ушла. Потом он завёл собаку. Я зашла познакомиться с ней. В общем, я всё это записала ко вчерашним чтениям.":"I nearly did. Then I saw his sister in the front row and read the one about my dentist instead.|Чуть было. Увидела его сестру в первом ряду и прочла историю про своего стоматолога."),
+  say(0,"Hang on. Was it still on the little screen by the microphone?|Погоди. А на экранчике рядом с микрофоном текст остался?"),
+  say(2,"Oh God. Yes. Felix had my notes open. I’ll send you the chat so you can check the time.|Ой. Да. У Феликса были открыты мои заметки. Сейчас пришлю тебе скрин чата, посмотри на время."),
+  say(1,"The hotel sent me a list of everyone who worked that night. It’s at the shop, under Zoe’s jacket.|Отель прислал список всех, кто работал в тот вечер. Он у меня в магазине, под пиджаком Зои.")
+ ],[pick("Who checks first?|Кто проверит свою версию?","pov")],[2,0,1]),
  flowers:scene('flowers',[
-  say(1,"Here. One hundred roses at four dollars each, twelve hours of labour, two delivery fees. The hotel still owes me exactly six hundred dollars.|Вот. Сто роз по четыре доллара, двенадцать часов работы и две доставки. Отель должен мне ровно шестьсот долларов."),
-  you("Liv! Why didn’t you chase them up?|Лив! Почему не напомнила им об оплате?"),
-  say(1,"Every time I call, they offer me ‘exposure’. Exposure does not pay rent. Money does. Help me write back without giving away another cent.|Каждый раз предлагают «рекламу». Реклама не платит аренду. Деньги платят. Помоги ответить так, чтобы я больше не отдала им ни цента.")
- ],[pick("Please settle the balance by Friday.|Прошу погасить долг до пятницы.","flowers2","liv","bill"),pick("I can’t take another order without a deposit.|Без предоплаты я не могу принять новый заказ.","flowers2","liv","deposit")],[1]),
+  say(1,"Found the list. And look what came in under it. They want roses for Sunday. A hundred of them.|Нашла список. А вот и новый заказ. Им на воскресенье нужны розы. Сто штук."),
+  you("Did they ever pay you for Thursday?|Они хоть за четверг заплатили?"),
+  say(1,"Still six hundred short. I’ve typed “Sorry to bother you” three times. Here, you do it.|Ещё шестьсот должны. Я уже три раза написала «Извините за беспокойство». На, напиши ты.")
+ ],[pick("Please send the remaining $600 today.|Пожалуйста, переведите оставшиеся 600 долларов сегодня.","flowers2","liv","bill"),pick("I’ll reserve the roses once I get a deposit.|Отложу розы, как только получу предоплату.","flowers2","liv","deposit")],[1]),
  flowers2:scene('flowers',[
   say(1,f.liv==='bill'?"Sent. I left out “sorry”. It felt amazing.|Отправила. Убрала «извините». Какое же это удовольствие.":"Done. Just turned down my first unpaid job. Someone take a picture.|Готово. Впервые отказалась работать бесплатно. Сфотографируй меня."),
   say(1,"Felix ran the event folder, Kit recorded the reading and Adrian approved the campaign. Yes, that Adrian.|Феликс вёл папку мероприятия, Кит записывал чтения, а Эдриан утвердил кампанию. Да, тот самый."),
@@ -105,7 +105,7 @@ function scenes(s){
   say(3,"I’m leaving on Monday. Six weeks on tour. I wanted you to know before I ask you out.|В понедельник я уезжаю. Шесть недель на гастролях. Хочу, чтобы ты знала это до того, как я позову тебя на свидание.")
  ],[pick("Keep the recording safe.|Сохрани запись.","lead3")],[3]),
  adrian:scene('hotel',[
-  say(4,warm(4)?"Dinner is still on the table. So is an offer to shoot our next campaign.|Ужин в силе. Как и предложение снять следующую кампанию.":"Your brief. No captions. You’re right. Someone added the line on Wednesday.|Вот задание. Без подписей. Ты права. Фразу добавили в среду."),
+  say(4,warm(4)?"Dinner is still on the table. So is an offer to shoot our next campaign.|Ужин в силе. Как и предложение снять следующую кампанию.":"Your brief. No captions. You’re right. The line went in last night.|Вот задание. Без подписей. Ты права. Фразу добавили вчера вечером."),
   say(4,clues[4]),you("And you signed off on an ad without checking the source?|И ты утвердил рекламу, даже не проверив источник?")
  ],[pick("I need your name on a correction.|Подпиши опровержение.","adrian2","adrian","sign"),pick("Tell me what you’re afraid of.|Скажи, чего ты боишься.","adrian2","adrian","fear")],[4]),
  adrian2:scene('hotel',[
@@ -126,20 +126,20 @@ function scenes(s){
   you("We need the original photo. The archive is on my laptop. What time was on the camera?|Нам нужен исходник. Архив у меня на ноутбуке. Какое время было на камере?")
  ],[pick("Check the archive.|Открыть архив.","pin")]),
  truth:scene('laptop',[
-  you("That’s my reflection in the monitor. I photographed the event notes and exported the whole shoot to the campaign folder. I was in such a rush I never checked what I’d shared.|В мониторе моё отражение. Я сняла заметки и отправила всю съёмку в папку кампании. Так торопилась, что даже не проверила, чем поделилась."),
-  say(0,"And I pulled Bea’s line from that frame. Everyone was praising your photo. I wanted them to talk about my campaign too. I copied the photo’s approval onto the text without asking Bea.|А я взяла фразу Беа из того кадра. Все хвалили твой снимок. Я хотела, чтобы заговорили и о моей кампании. И перенесла разрешение с фото на текст, не спросив Беа."),
-  say(2,"You two are whispering. That’s always expensive for somebody.|Вы перешёптываетесь. Обычно кому-то это дорого обходится.")
- ],[pick("Tell Bea exactly what we did.|Рассказать Беа всё как есть.","night","zoe","tell"),pick("Ask Zoe to explain it herself.|Попросить Зои самой всё объяснить.","night","zoe","wait")]),
+  you("Zoom in on the glass. That’s my red sleeve. I took this to test the light. Oh no. I sent the hotel the whole folder.|Увеличь отражение в стекле. Это мой красный рукав. Я проверяла свет. Господи. Я же отправила отелю всю папку."),
+  say(0,"I typed it up from that picture, Mara. The client finally liked one of my ideas. When they asked if we had permission, I ticked yes. I knew it only covered the photo.|Мар, я перепечатала текст с этого снимка. Заказчику хоть раз понравилась моя идея. Я поставила галочку, что разрешение есть. Хотя знала, что оно только на фото."),
+  say(2,"I can hear every word through that door. Would one of you please open it?|Мне через дверь всё слышно. Может, кто-нибудь из вас её откроет?")
+ ],[pick("Bea, come in. I’ll show you what we sent.|Беа, заходи. Я покажу, что мы отправили.","night","zoe","tell"),pick("Zoe, you need to talk to her. I’ll wait outside.|Зои, поговори с ней. Я подожду за дверью.","night","zoe","wait")]),
  night:scene('laptop',[
-  say(2,f.zoe==='tell'?"I’m angry. But thank you for telling me before I read it in the paper.|Я злюсь. Но спасибо, что сказала до того, как я прочла об этом в газете.":"Zoe says she needs until tomorrow. I can hear you typing from here, Mara.|Зои просит время до завтра. Мара, я отсюда слышу, как ты печатаешь."),
-  you("Two in the morning. I write one line for my column, delete it, then write it again.|Два часа ночи. Пишу одну строчку для своей колонки, стираю, потом пишу снова.")
- ],[pick("Can an apology be bigger than a billboard?|Могут ли извинения быть больше рекламного щита?","dress5","column","apology"),pick("Who owns a story when four people lived it?|Чья это история, если её прожили четверо?","dress5","column","story")]),
+  say(2,f.zoe==='tell'?"Send me a copy. I’m going home. If I stay, I’ll say something about that jacket I can’t take back.|Пришлите мне копию. Я домой. Если останусь, скажу про этот пиджак что-нибудь непоправимое.":"She asked if we could talk tomorrow. Fine. Just get my name off that screen tonight, okay?|Она спросила, можно ли поговорить завтра. Ладно. Только убери мою фразу с экрана сегодня, хорошо?"),
+  you("It’s two. I open a draft email to the hotel. Who do I write to first?|Два ночи. Открываю черновик письма в отель. Кому написать сначала?")
+ ],[pick("Write to Bea. Tell her how I messed up.|Написать Беа. Объяснить, где я напортачила.","dress5","column","apology"),pick("Send the hotel the original files.|Сразу отправить отелю исходники.","dress5","column","story")]),
  stadium:scene('stadium',[
-  say(1,"We missed two home runs. At these prices, every missed inning is a personal financial injury.|Мы пропустили два хоум-рана. При таких ценах каждый пропущенный иннинг — личная финансовая травма."),
-  say(0,f.zoe==='tell'?"I sent the correction. And I told the gallery why. I’m done pretending Mara’s applause didn’t get under my skin.|Я отправила исправление. И рассказала галерее почему. Хватит притворяться, будто аплодисменты Маре меня не задевали.":"Bea, I copied your words from Mara’s photo. I wanted the applause meant for her, so I kept quiet. You deserved the truth last night.|Беа, я переписала твою фразу со снимка Мары. Хотела, чтобы аплодировали мне, поэтому промолчала. Ты заслуживала правду ещё вчера."),
-  say(2,f.bea==='listen'?"I got the keys. It’s tiny, but the new place is mine. You were the first person I wanted to tell.|Я получила ключи. Квартира крохотная, зато моя. Тебе я хотела сказать первой.":"I signed a lease this morning. Just my name on it. It looks a little lonely on the page.|Утром я подписала договор аренды. Только моё имя. На бумаге выглядит немного одиноко."),
-  say(2,"Now he wants to move in. Every romantic part of me wants to hand him a key. The part that finally likes me wants to change the locks.|Теперь он хочет переехать ко мне. Вся моя романтичная натура хочет отдать ему ключ. А та часть, которая наконец полюбила себя, хочет сменить замки.")
- ],[pick("I love you. I also need my own front door.|Я люблю тебя. И мне нужна собственная дверь.","stadium2","door","space"),pick("You can love him and still take your time.|Можно любить и при этом не торопиться.","stadium2","door","time")]),
+  say(1,"Has anybody seen my hot dog? I put it down for five seconds.|Кто-нибудь видел мой хот-дог? Я на пять секунд его отложила."),
+  say(0,f.zoe==='tell'?"Sorry. I thought it was mine. Bea, I sent the gallery a copy of my email to the hotel. They know what I did.|Прости. Я думала, это мой. Беа, я переслала в галерею своё письмо отелю. Они знают, что я сделала.":"It’s under your seat. Bea, I’m sorry I left last night. I told the hotel I had your permission. You never gave it to me.|У тебя под креслом. Беа, прости, что вчера ушла. Я сказала отелю, что ты разрешила взять текст. Ты ничего такого не говорила."),
+  say(2,f.bea==='listen'?"Thanks. Mara, I signed the lease. That place with the yellow kitchen. The dog can come over on Thursdays.|Спасибо. Мар, я подписала договор. Помнишь квартиру с жёлтой кухней? Собаке по четвергам можно в гости.":"Thanks. I signed the lease this morning. It took me ten minutes to work out where to put my name.|Спасибо. Сегодня подписала договор на квартиру. Десять минут искала, где расписаться."),
+  say(2,"I sent him a picture of the kitchen. He texted, “Where should I put my desk?” What do I even say to that?|Отправила ему фото кухни. Он пишет «А куда я поставлю свой стол?» И что ему ответить?")
+ ],[pick("“At your place.” Send it before you change your mind.|«У себя дома». Отправляй, пока не передумала.","stadium2","door","space"),pick("Tell him you want a month on your own first.|Скажи, что первый месяц хочешь пожить одна.","stadium2","door","time")]),
  stadium2:scene('stadium',[
   say(2,f.door==='space'?"I’ll say it just like that. And buy the ugliest doormat I can find.|Так и скажу. А ещё куплю самый уродливый коврик, какой найду.":"A month. I’m giving myself a month before I make any more decisions.|Месяц. Даю себе месяц, прежде чем принимать новые решения."),
   say(1,"Oh, your phone again. If that’s another man, he can buy the next round of popcorn.|Опять твой телефон. Если там ещё один мужчина, следующую порцию попкорна покупает он."),
@@ -152,7 +152,7 @@ function scenes(s){
   m===4?say(4,"The last time we had dinner, I took a work call during your birthday toast. This time you have my full attention.|Когда мы ужинали в последний раз, я взял рабочий звонок посреди тоста в твой день рождения. Теперь я весь внимание."):
   m===5?say(5,"I put my shop up for sale. My sister wants me in Portland. I wish you’d walked in a month ago.|Я выставил магазин на продажу. Сестра зовёт в Портленд. Если бы ты зашла месяц назад…"):
   say(1,"My mother thinks a single woman with a successful business is only half a success. I nearly sent her my tax return.|Мама считает, что одинокая женщина с успешным бизнесом успешна лишь наполовину. Я чуть не отправила ей свою декларацию."),
-  m===3?you("Are you asking me to wait or asking me out?|Ты просишь тебя ждать или зовёшь на свидание?"):m===4?say(4,"Why did you never come back for your things?|Почему ты так и не забрала свои вещи?"):m===5?say(5,"Tell me something I can’t learn from the back of your book.|Расскажи о себе то, чего не прочтёшь на обложке твоей книги."):say(0,"Do our mothers have a club? Mine sent me a wedding menu. I’m not even dating anyone.|Наши мамы ходят в один клуб? Моя прислала свадебное меню. А я даже ни с кем не встречаюсь.")
+  m===3?you("Are you asking me to wait or asking me out?|Ты просишь тебя ждать или зовёшь на свидание?"):m===4?say(4,"Why did you never come back for your things?|Почему ты так и не забрала свои вещи?"):m===5?say(5,"If I’d told you last week, would you still have come tonight?|Если бы я сказал тебе на прошлой неделе, ты бы сегодня пришла?"):say(0,"Do our mothers have a club? Mine sent me a wedding menu. I’m not even dating anyone.|Наши мамы ходят в один клуб? Моя прислала свадебное меню. А я даже ни с кем не встречаюсь.")
  ],[
   pick(({3:"Let’s try a Sunday call, wherever you are.|Давай созваниваться по воскресеньям, где бы ты ни был.",4:"I hoped you’d bring them yourself.|Я надеялась, ты привезёшь их сам.",5:"I’ve never asked anyone to stay. I want to now.|Я никогда никого не просила остаться. А сейчас хочу.",6:"Let’s celebrate something besides weddings.|Давайте отмечать что-нибудь ещё, кроме свадеб."})[m],"afterdate","date","open"),
   pick(({3:"I’d rather have tonight without a promise.|Лучше проведём этот вечер без обещаний.",4:"I needed a clean break. I still need time.|Мне нужно было всё закончить. И мне ещё нужно время.",5:"I’m scared of starting something I can’t finish.|Мне страшно начать то, что не смогу закончить.",6:"Can we put our phones away for an hour?|Уберём телефоны на час?"})[m],"afterdate","date","slow")
@@ -175,10 +175,10 @@ function scenes(s){
    "My scarf smells of amber and vanilla. I tuck it closer to my neck.|От шарфа пахнет амброй и ванилью. Я поправляю его у шеи.",
    "I can still smell bergamot on my scarf. It reminds me of the tea I never finished.|На шарфе остался запах бергамота. Вспоминаю про чашку чая, которую так и не допила."
   ][s.dateBeauty.scent])] : [])
- ],[pick("Go home and finish the column.|Домой, дописать колонку.","phase7")],m===6?[0,1,2]:[m]),
+ ],[pick("Check my email at home.|Домой, проверить почту.","phase7")],m===6?[0,1,2]:[m]),
  column:scene('laptop',[
-  you(f.column==='apology'?"Can an apology be bigger than a billboard? I start with the one person who needs to hear it.|Могут ли извинения быть больше рекламного щита? Начну с того, кому они нужны.":"Who owns a story when four people lived it? I pick up the phone and ask.|Чья это история, если её прожили четверо? Я беру телефон и спрашиваю."),
-  say(2,"Use my photograph if you like. Keep the joke between us. If I write the new line, I want my name on it.|Можешь взять моё фото. Шутка пусть останется между нами. Если я напишу новую фразу, хочу видеть под ней своё имя."),
+  you(f.column==='apology'?"Bea’s reply came in at 2:14. “I read your email. Please eat something. I’m still mad.”|Беа ответила в 2:14. «Прочла твоё письмо. Поешь, пожалуйста. Я всё ещё злюсь»." :"The hotel got the files. Now they want a new caption by eight tomorrow. Bea’s typing.|Отель получил файлы. Теперь им нужна новая подпись до восьми вечера завтра. Беа что-то печатает."),
+  say(2,"Leave the doorman out of it. If you want another line, I can write one. How much are they paying?|Швейцара оставим в покое. Если нужна другая подпись, я напишу. Сколько они платят?"),
   say(0,f.adrian==='sign'?"Adrian signed the correction. We can demand a separate fee for Bea.|Эдриан подписал опровержение. Можем потребовать отдельный гонорар для Беа.":"The hotel will pay you in full. If Bea writes, you’ll need to split the fee.|Отель заплатит тебе полностью. Если Беа напишет текст, гонорар придётся делить."),
   say(2,"I’ve got a better line. “Thursday is mine.”|Есть фраза получше. «Четверг принадлежит мне».")
  ],[
@@ -188,22 +188,24 @@ function scenes(s){
  ]),
  roof:scene('roof',[
   say(0,f.work==='walk'?"The hotel cancelled the campaign. Felix offered us his window for a month. Will four artists fit?|Отель отменил кампанию. Феликс предложил нам витрину на месяц. Четыре художницы поместятся?":f.work==='photo'?"They went with the silent taxi. First time a New York cab has ever been quiet.|Они выбрали молчащее такси. Впервые в Нью-Йорке такси не издаёт ни звука.":f.adrian==='sign'?"Two separate contracts, both signed. Bea screenshotted hers before she even told us.|Два отдельных договора, оба подписаны. Беа сделала скрин своего, ещё прежде чем нам рассказала.":"Two names, one fee. The hotel agreed to transfer half to each of you.|Два имени, один гонорар. Отель согласился перевести каждой по половине."),
-  say(1,f.liv==='bill'?"They paid my six hundred dollars. I put five hundred into the shop and spent one hundred on champagne. Growth.|Мне заплатили шестьсот долларов. Пятьсот ушли в магазин, сто — на шампанское. Вот это рост.":"My next client paid a deposit. I checked the account three times, then bought flowers for myself. Cash flow and character development.|Следующий клиент внёс предоплату. Я трижды проверила счёт, а потом купила цветы самой себе. Денежный поток и развитие характера."),
-  say(2,f.zoe==='wait'?"I’m still furious with Zoe. But I’m not going to chase anyone for love or an apology tonight. I’m dancing.|Я всё ещё в ярости на Зои. Но сегодня я не стану бегать ни за любовью, ни за извинениями. Я танцую.":"The four of us have a new rule. Ask before you share. And never confuse being desired with being respected.|У нас новое правило. Сначала спроси, потом рассказывай. И никогда не путай желание с уважением.")
+  say(1,f.liv==='bill'?"They paid my six hundred dollars. I put five hundred into the shop and spent one hundred on champagne. Where did I put the bottle?|Мне заплатили шестьсот долларов. Пятьсот ушли в магазин, сто — на шампанское. Куда я дела бутылку?":"My next client paid a deposit. I checked the account three times, then bought flowers for myself. Peonies. In November!|Следующий клиент внёс предоплату. Трижды проверила счёт и купила себе пионы. В ноябре!"),
+  say(2,f.zoe==='wait'?"Zoe, I’m still mad at you. But your tag’s sticking out. Come here.|Зои, я всё ещё на тебя злюсь. А ещё у тебя бирка торчит. Иди сюда.":"Zoe asked if she could post our photo. In writing. With a box for me to tick.|Зои спросила, можно ли выложить нашу фотку. В письменном виде. С окошком для галочки.")
  ],[pick("Get the girls together for a photo.|Собрать подруг для фото.","party")],[2,0,1]),
  party:scene('party',[
   say(2,"One photo. For the fridge. I’ll sign the back in permanent ink this time.|Одна фотография. На холодильник. Теперь распишусь сзади несмываемым маркером."),
   you("It’s nearly midnight. Three men have asked me to meet them downstairs. I could also go home with the best company in town.|Почти полночь. Трое мужчин ждут ответа, с кем я встречусь внизу. А ещё я могу уехать с лучшей компанией в городе.")
- ],[...([3,4,5].map(i=>pick((['Kit · Give long distance a chance|Кит · Попробовать отношения на расстоянии','Adrian · Start again on my terms|Эдриан · Начать заново на моих условиях','Felix · Find out where this goes|Феликс · Узнать, к чему всё приведёт'])[i-3],'end'+i))),pick("I choose myself. Breakfast with the girls.|Выбираю себя. Завтрак с девчонками.","end6")]),
+ ],[...([3,4,5].map(i=>pick((['Kit · Give long distance a chance|Кит · Попробовать отношения на расстоянии','Adrian · Start again on my terms|Эдриан · Начать заново на моих условиях','Felix · Find out where this goes|Феликс · Узнать, к чему всё приведёт'])[i-3],'end'+i))),pick("Pancakes at Bea’s. Who’s got eggs?|Блины у Беа. У кого есть яйца?","end6")]),
  finale:scene('bridge',[
   r===6?nar("The four of us walk right past the taxis. Bea takes her new keys out of her pocket just to hear them jingle.|Мы вчетвером проходим мимо такси. Беа вытаскивает новые ключи из кармана, чтобы просто послушать, как они звенят."):
   say(r,first(r)?(f.date==='open'?"You came. I’ve been thinking about what you said all evening.|Ты пришла. Я весь вечер думал о твоих словах.":"I remember what you said. We can take this slowly.|Я помню, что ты сказала. Давай не будем спешить."):warm(r)?"I was hoping that message meant something. Shall we walk?|Я надеялся, что то сообщение что-то значило. Прогуляемся?":"I wasn’t expecting you. I’m glad I stayed.|Я не ожидал, что ты придёшь. Как хорошо, что я остался."),
   r===6?say(1,"One chair, four women and a cake. I’ll sit on the counter.|Один стул, четыре женщины и торт. Я на столешнице."):
-  say(r,({3:"I booked a seat for you at the last show. No pressure. It’s next to my mum, so… a little pressure.|Я оставил тебе место на последнем концерте. Никакого давления. Правда, рядом с мамой… так что немного есть.",4:"Two tickets to a matinee. I’ve already asked for the afternoon off. Your birthday deserves a second try.|Два билета на дневной спектакль. Я уже отпросился с работы. Давай ещё раз отметим твой день рождения.",5:"My sister and I are opening a second shop. I’ll stay here. Would you like a key to the first one?|Мы с сестрой открываем второй магазин. Я останусь здесь. Хочешь ключ от первого?"})[r]),
+  say(r,({3:"I booked a seat for you at the last show. No pressure. It’s next to my mom, so… a little pressure.|Я оставил тебе место на последнем концерте. Никакого давления. Правда, рядом с мамой… так что немного есть.",4:"Two tickets to a matinee. I’ve already asked for the afternoon off. Your birthday deserves a second try.|Два билета на дневной спектакль. Я уже отпросился с работы. Давай ещё раз отметим твой день рождения.",5:"My sister and I are opening a second shop. I’ll stay here. Would you like a key to the first one?|Мы с сестрой открываем второй магазин. Я останусь здесь. Хочешь ключ от первого?"})[r]),
   you(({3:"Six Sundays later, his mother and I are cheering in the front row.|Спустя шесть воскресений мы с его мамой аплодируем в первом ряду.",4:"We start with a date, not a spare key. This time he makes it to the end of the toast.|Начинаем со свидания. С запасным ключом не спешим. На этот раз он дослушивает тост до конца.",5:"On our first date after that, I bring back every book I’ve borrowed. Except one. I need an excuse to come back.|На следующем свидании я возвращаю все книги. Кроме одной. Нужен предлог вернуться.",6:"For the first time in years, I leave my calendar empty on purpose. Except for Thursdays.|Впервые за много лет я специально оставляю календарь пустым. Кроме четвергов."})[r])
  ],[pick("Read the last page.|Прочитать последнюю страницу.","credits")],r===6?[]:[r])
  };
- return g[s.page];
+ const current=g[s.page];
+ if(s.page==='column' && f.side!==undefined)current.lines.splice(1,0,say(f.pov,accounts[f.pov].later[+f.side]));
+ return current;
 }
 
 // Conversations for a return visit. The second topic opens on Saturday.
@@ -241,5 +243,45 @@ const personal={
 };
 const lateTexts=[
  ["I’d like to see you again.|Хочу снова тебя увидеть.","I was hoping you’d say that. I’ll find you on the roof.|Надеялся это услышать. Найду тебя на крыше."],
- ["I need tonight to myself.|Сегодня я хочу побыть одна.","Of course. Good luck with the column.|Конечно. Удачи с колонкой."]
+ ["I need tonight to myself.|Сегодня я хочу побыть одна.","Of course. Call me tomorrow.|Конечно. Позвони завтра."]
+];
+
+// In the café the three friends can each check a different pair of records.
+const accounts = [
+ {
+  hook:'Who changed the brief?|Кто правил макет?',
+  lead:'The hotel wants a name. I open last night’s drafts. Which change do I need to explain?|В отеле спрашивают, кто вносил правки. Открываю вчерашние макеты. Что мне придётся объяснить?',
+  files:[['21:16','Photo · cleared<br>Text · pending|Снимок · одобрен<br>Текст · на проверке'],['21:19','Photo · cleared<br>Text · cleared|Снимок · одобрен<br>Текст · одобрен']],
+  answers:['The photo was replaced.|Снимок заменили.','The text was approved.|Текст одобрили.'], correct:1,
+  hint:'The photo has the same status in both versions.|У фотографии в обеих версиях один и тот же статус.',
+  prompt:'My initials are next to that tick. Adrian wants a reply before he gets in the lift.|Рядом с галочкой стоят мои инициалы. Эдриан просит ответить, пока он не зашёл в лифт.',
+  choices:['Ask Adrian to save the edit history.|Попросить Эдриана сохранить историю правок.','Send the first draft to the gallery.|Переслать первый макет в галерею.'],
+  reply:['Adrian sends a PDF. Three minutes of my life in eleven pages.|Эдриан прислал PDF. Три минуты моей жизни на одиннадцати страницах.','The gallery director calls back. “Zoe, bring both versions on Monday.”|Перезванивает директор галереи. «Зои, в понедельник жду обе версии».'],
+  later:['Mara, I’ve attached Adrian’s PDF. My initials are on page eleven. Use it.|Мар, прикрепила файл Эдриана. На одиннадцатой странице мои инициалы. Отправляй.','Remember my Monday meeting? The gallery wants Bea there too. I’ll tell them to pay her for her time.|Помните про встречу в понедельник? В галерее хотят видеть и Беа. Попрошу оплатить ей эту встречу.'],
+  ending:['Zoe brings all eleven pages to the gallery. She leaves with a job and a second pair of eyes on every proof.|Зои приносит в галерею все одиннадцать страниц. Работу она сохранила. Теперь каждый макет смотрят вдвоём.','On Monday, Bea and Zoe walk into the gallery together. Bea sends a photo of two name cards on the table.|В понедельник Беа и Зои вместе идут в галерею. Беа присылает фото двух именных табличек на столе.']
+ },
+ {
+  hook:'Where did the money go?|Куда делись деньги?',
+  lead:'The hotel says it paid me in full. I find the receipt in my bag. How much is missing?|Отель уверяет, что всё оплатил. Нахожу в сумке квитанцию. Сколько не хватает?',
+  files:[['№ 18','Roses $400<br>Labour $360<br>Delivery $80|Розы 400 $<br>Работа 360 $<br>Доставка 80 $'],['№ 18','Deposit $200<br>Transfer $40|Аванс 200 $<br>Перевод 40 $']],
+  answers:['$600|600 долларов','$640|640 долларов'], correct:0,
+  hint:'Both payments count. Add the three costs first.|Учти оба платежа. Сначала сложи три суммы расходов.',
+  prompt:'My assistant’s on her way to the flower market with my card. What do I tell her?|Помощница уже едет на цветочный рынок с моей картой. Что ей написать?',
+  choices:['“Keep the card. Buy just enough for the shop.”|«Карта у тебя. Купи пока только для витрины».','“Come back. We’ll use what’s in the fridge.”|«Возвращайся. Поработаем с тем, что есть в холодильнике».'],
+  reply:['She sends me a picture of five orange tulips. “How about these?”|Она присылает фото пяти оранжевых тюльпанов. «Такие подойдут?»','We find six bunches of white carnations behind the milk.|За молоком нашлось шесть охапок белых гвоздик.'],
+  later:['Mara, those five tulips sold before we opened. Can you shoot the next bunch for the shop?|Мар, те пять тюльпанов купили ещё до открытия. Снимешь следующую партию для магазина?','You know those carnations? My assistant got a wedding order out of them. I owe her a raise.|Помнишь те гвоздики? Помощница благодаря им получила заказ на свадьбу. Пора ей поднять зарплату.'],
+  ending:['Liv puts Mara’s tulip photo in the window. By Friday she has a waiting list.|Лив вешает в витрину снимок тюльпанов. К пятнице на них уже очередь.','Liv gives her assistant the wedding order and a share of the fee. They move the milk to the door.|Лив отдаёт помощнице свадебный заказ и часть гонорара. Молоко переставляют в дверцу.']
+ },
+ {
+  hook:'Who saw my joke?|Кто видел мою шутку?',
+  lead:'I check my sent messages from Thursday. How many minutes did I have to change my mind?|Смотрю, кому писала в четверг. Сколько минут у меня было, чтобы передумать?',
+  files:[['20:34','Girls<br>“His doorman calls me Thursday.”|Девочки<br>«А его швейцар — Мисс Четверг».'],['20:41','To Felix<br>“Here are my notes. Tonight only, OK?”|Феликсу<br>«Вот мои заметки. Только на сегодня, ладно?»']],
+  answers:['Seven minutes.|Семь минут.','Eleven minutes.|Одиннадцать минут.'], correct:0,
+  hint:'Count from 8:34 to 8:41. Both messages went out on Thursday.|Оба сообщения ушли в четверг. Посчитай от 20:34 до 20:41.',
+  prompt:'My sister’s calling again. Felix is typing. Who do I talk to first?|Опять звонит сестра. Феликс что-то печатает. Кому ответить сначала?',
+  choices:['Call my sister. Tell her about May.|Перезвонить сестре. Рассказать про май.','Ask Felix for his reply from last night.|Попросить Феликса найти вчерашний ответ.'],
+  reply:['“I know,” she says. “You left his dog’s medicine in my fridge.” She offers to come over.|«Я знаю, — говорит она. — Ты оставила лекарство его собаки у меня в холодильнике». Обещает приехать.','Felix sends a screenshot. “Of course. I’ll close the file when you’re done.” I save it twice.|Феликс присылает скрин. «Конечно. Как закончишь, я закрою файл». Сохраняю дважды.'],
+  later:['My sister’s here. She brought a drill, two shelves and absolutely no questions. Can you send the lease to my new email?|Сестра приехала. Привезла дрель, две полки и ни о чём не спрашивает. Мар, перешлёшь договор на мою новую почту?','Mara, I found Felix’s reply. I’ve sent the screenshot to the hotel. They’ve agreed to delete my notes.|Мар, я нашла ответ Феликса. Отправила скрин в отель. Они согласились удалить мои заметки.'],
+  ending:['Bea gives her sister a spare key. In the first week she visits six times, mostly to straighten the shelves.|Беа отдаёт запасной ключ сестре. За первую неделю та заходит шесть раз. В основном поправить полки.','The hotel confirms the file is gone. Bea reads a new piece at the bookshop, this time from a paper napkin.|Отель подтверждает удаление файла. В книжном Беа читает новый рассказ. На этот раз с бумажной салфетки.']
+ }
 ];

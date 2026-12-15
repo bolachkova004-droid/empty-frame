@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="530" viewBox="0 0 420 530">
+<defs>
+ <pattern id="water" width="65" height="72" patternUnits="userSpaceOnUse"><path d="M4 23q6 4 11 0t11 0m17 37q5 4 11 0" fill="none" stroke="#fff1df" stroke-width="2"/></pattern>
+ <pattern id="blocks" width="27" height="15" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 15V0H27" fill="none" stroke="#dbc0a5" stroke-width="1"/></pattern>
+ <path id="island" d="M292-22 246 66 238 61 227 91 215 86 205 114 196 111 164 178 170 183 122 281 111 279 102 303 107 311 81 373 86 380 73 404 94 447 89 463 106 492 160 459 161 449 192 430 206 417 256 425 281 404 286 370 268 342 277 317 292 289 285 261 309 214 317 219 367 115 358 111 379 77 408 54 442-14Z"/>
+ <g id="stone"><path fill="#904f44" d="M0 0h19v32H0z"/><path stroke="#633830" stroke-width="3" d="M-1 0h21M0 26h19"/><path stroke="#ffe2b3" stroke-width="4" stroke-dasharray="4 4" d="M5 4v20M14 4v20"/></g>
+</defs>
+<path fill="#edbfb5" d="M0 0h420v530H0z"/><path fill="url(#water)" d="M0 0h420v530H0z"/>
+<path fill="#fbe8d5" d="M420 119 346 259 356 298 326 358 332 368 307 410 304 437 242 452 195 499 188 530H420Z"/>
+<use href="#island" fill="#fff1dc" stroke="#b1756b" stroke-width="2"/><use href="#island" fill="url(#blocks)"/>
+<path fill="#b9c597" d="m275 48 39-84 61 21-45 88z"/>
+<path stroke="#c28c76" fill="none" stroke-width="2" d="M164 178 298 239M243 63l116 55M330 74 168 421 105 481M124 281l155 71M112 303 276 393M86 374 199 423M251 95 120 381"/>
+<g fill="#70382c" font-family="Georgia,serif"><text x="17" y="34" font-size="12" letter-spacing="3">AFTER SIX</text><text x="15" y="67" font-size="32" font-weight="bold">New York</text>
+<g text-anchor="middle" font-size="11" letter-spacing="1"><text transform="translate(319 28)rotate(-65)">PARK</text><text transform="translate(78 205)rotate(-65)" font-style="italic">HUDSON RIVER</text><text transform="translate(335 260)rotate(-65)" font-style="italic">EAST RIVER</text>
+<text x="231" y="140">MIDTOWN</text><text x="153" y="214">CHELSEA</text><text x="252" y="299">FLATIRON</text><text x="142" y="350">VILLAGE</text><text x="131" y="443">SOHO</text><text x="359" y="484">BROOKLYN</text><text x="378" y="336" font-size="9">QUEENS</text></g></g>
+<g transform="translate(40 118)" fill="#b76e51"><circle r="19" fill="none" stroke="#c88865"/><path d="M0-31 6-5 27 0 5 5 0 31-5 5-27 0-5-5Z"/><path d="M0-31V0L-5-5M27 0H0L5 5M0 31V0L-5 5M-27 0H0L-5-5" fill="#e1aa70"/><text x="-5" y="-35" font-family="Georgia" font-size="12">N</text></g>
+<g transform="translate(172 95)"><path fill="#f9ae30" stroke="#9e6843" d="M0 15 3 6 14 5 20-5H44L52 5 62 8 64 16Z"/><path fill="#ffefdb" d="m18 4 6-7h9v7zm18 0v-7h6l6 7z"/><circle cx="13" cy="16" r="6" fill="#463231"/><circle cx="51" cy="16" r="6" fill="#463231"/></g>
+<g fill="#748184" transform="translate(230 268)"><path d="M-15 0v-21h4v-38h5v-11h4v-14h1v-12h2v12h1v14h4v11h5v38h4V0z"/><path stroke="#f6ddb5" stroke-width="2" stroke-dasharray="4 3" d="M-6-52V0M0-66V0M6-52V0"/></g>
+<g transform="translate(102 277)"><use href="#stone"/><use href="#stone" x="21" y="-3"/><use href="#stone" x="42"/></g>
+<g stroke="#754b39" fill="none" transform="translate(240 425)rotate(15)"><path d="M0 0h118" stroke-width="5"/><path d="M16 15v-41h10v41m65 0v-41h10v41" stroke-width="5"/><path d="M0 0 21-26Q59 14 97-26L118 0M21-26 54 0M97-26 65 0"/></g>
+<path d="M0 509h420" stroke="#b5776680"/><text x="14" y="524" font-family="Georgia" font-size="10" letter-spacing="2" fill="#74352a">MANHATTAN  ·  NYC</text>
+</svg>
