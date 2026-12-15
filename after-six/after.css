@@ -378,3 +378,54 @@ body{background:linear-gradient(#120d11b5,#09070aeb),url(art/fifth.webp) center 
  .beaView .room{object-fit:contain;object-position:88% 50%;background:none}
  .beaView .identity{bottom:42%;transform:translateY(50%);flex-direction:column;text-align:center;padding:8px 12px;border-radius:32px 32px 6px 6px}
 }
+
+/* Prologue and photographic evidence */
+.chapter .paper{align-self:center}
+.chapter .chapterHead{color:var(--sea);letter-spacing:.11em;text-transform:uppercase;font-size:14px;min-height:37px;margin:0 0 12px;border-bottom:1px solid #d5a86255}
+.chapter .castLine{border:0;background:#5d362a47;padding:10px 12px;margin:16px 0}
+.chapter .castLine p{margin:2px 0}
+.chapter .paper>p,.chapter .backchat p{font-size:clamp(16px,1.31vw,19px);line-height:1.45;margin:15px 0}
+.chapter .paper>.primary{margin-top:10px}
+.chapter .paper>.soft{display:flex;margin:4px auto 0}
+.chapter .paper h2{color:#ffe0a6;font-size:clamp(30px,3vw,40px);margin-bottom:16px}
+.chapter .backchat{margin:10px 0}
+.backchat>div{display:flex;gap:8px;align-items:center;color:var(--gold)}
+.backchat .avatar{width:37px;height:40px}
+.backchat small{color:var(--muted)}
+.chapter .backchat p{background:#243637;border-radius:4px 16px 16px 16px;padding:8px 13px;margin:5px 0 0 18px;font-size:16px}
+.chapter .backchat p:nth-of-type(2){font:700 23px/1.1 var(--serif);color:var(--gold)}
+.exhibit{align-self:center;position:relative;container-type:inline-size;width:100%;aspect-ratio:1;overflow:hidden;border:1px solid #916442;background:#100e10}
+.exhibit img{width:100%;height:100%;display:block}
+.adcopy,.byline,.teletext{position:absolute;text-shadow:0 1px 5px #000}
+.adcopy{text-align:center;top:0;width:100%;padding:6% 6% 10%;background:linear-gradient(#05070bea,#0711127a 70%,transparent)}
+.adcopy small,.byline{font:600 2.45cqw/1.4 sans-serif;color:#fbd2a2;letter-spacing:.18em;text-transform:uppercase}
+.adcopy strong{display:block;color:#ffefce;font:700 7cqw/1.08 var(--serif);margin:3% auto;text-wrap:balance}
+.byline{bottom:0;padding:7% 3% 3%;width:100%;text-align:center;background:linear-gradient(transparent,#060404ed)}
+.teletext{top:29%;left:19%;width:30%;font:500 3.05cqw/1.39 sans-serif;color:#d9e8d8}
+.youTag{font:normal 13px sans-serif;color:var(--sea)}
+.caseLog{padding:9px 12px;background:#1a1918;border:1px solid #ad8b5577;margin:12px auto;font-size:14px}
+.caseLog summary{color:var(--gold);cursor:pointer}
+.caseLog p{margin-top:9px}
+.caseLog b{color:#ffdcab}
+.recap .chapterHead{padding-right:36px}
+@media(min-width:861px){
+ .chapter .screen{min-height:480px}
+ .chapter .scene-books{max-height:690px}
+}
+@media(max-width:860px){
+ .chapter .screen.scene-fifth,.chapter .screen.scene-books{aspect-ratio:2.1!important}
+ .chapter .chapterHead{margin-bottom:6px;min-height:30px}
+ .chapter .paper h2{margin-bottom:8px;font-size:28px}
+ .chapter .paper>p,.chapter .backchat p{font-size:16px;line-height:1.35;margin:10px 0}
+ .chapter .backchat p{margin:5px 0 0 9px}
+ .chapter .castLine{margin:9px 0;padding:7px}
+ .exhibit{max-width:min(100%,48dvh);margin:auto}
+ .step2 .paper .castLine{display:none}
+ .chapter .paper>.primary{margin-top:5px}
+ .recap .x{background:#1b100f}
+}
+
+@media(max-width:860px){
+ .step0 .exhibit{max-width:100%;aspect-ratio:1.55}
+ .step0 .exhibit img{object-fit:cover;object-position:center 76%}
+}
