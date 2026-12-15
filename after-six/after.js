@@ -24,7 +24,7 @@ function startDressing(){
 }
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(s))}catch{stored=false}};
 const tr=t=>t?.split('|')[s.lang==='ru'?1:0]||t?.split('|')[0]||'';
-const modernArt={cover:'modern-cover',laptop:'bryant',home:'bryant'};
+const modernArt={cover:'retro-cover',laptop:'bryant',home:'bryant'};
 const name=i=>(s.lang==='ru'?namesRu:names)[i],src=k=>'art/'+(modernArt[k]||k)+'.webp';
 const pic=(k,c='',alt='')=>`<img draggable="false" alt="${alt}" src="${src(k)}" class="${c}">`;
 const both=t=>`${tr(t)}${trans&&s.lang!=='ru'&&t?.includes('|')?'<span class="ru">'+t.split('|')[1]+'</span>':''}`;
@@ -42,7 +42,7 @@ const symbols={
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${symbols[k]}"/></svg>`;
 const btn=(a,t,c='',extra='')=>`<button data-a="${a}" class="${c}" ${extra}>${t}</button>`;
 const link=(a,t)=>btn(a,t+icon('arrow'),'primary');
-const avatar=i=>`<i class="avatar ${i===6?'mara':i===5?'felixFace':''}" style="background-image:url(${src('ny-face'+i)})"></i>`;
+const avatar=i=>`<i class="avatar ${i===6?'mara':i===5?'felixFace':''}" style="background-image:url(${src('retro-face'+i)})"></i>`;
 const crumb=(title,desc='')=>`<div class="eyebrow">${title}</div>${desc?'<h2>'+desc+'</h2>':''}`;
 const chip=()=>s.lang==='en'?btn('tr',trans?'Скрыть перевод':'Перевод','soft'):'';
 const gamelinks=()=>'<div class="links"><a href="../">The Empty Frame</a><i>◆</i><a href="../../frostwood-k7q2/">Frostwood</a></div>';
@@ -138,7 +138,7 @@ function footer(){
 }
 function title(){
  const resume=s.started&&s.page!=='credits';
- return `<section class="title"><div class="poster">${pic('cover','','Мара с Лив, Зои и Беа на крыше отеля')}<div class="stamp">IRIS SCHOOL <span>◆</span> NEW YORK</div><div class="mast">After <i>Six</i></div></div>
+ return `<section class="title"><div class="poster">${pic('cover','','Мара с фотоаппаратом и её подруги в Нью-Йорке')}<div class="stamp">IRIS SCHOOL <span>◆</span> NEW YORK</div><div class="mast">After <i>Six</i></div></div>
  <div class="intro">${crumb('Нью-Йорк　·　Интерактивная история')}
  <h1>Мисс Четверг</h1>
  <p>Ты — Мара, фотограф из Нью-Йорка. Сегодня в Сохо впервые покажут рекламу отеля с твоим снимком.</p>
@@ -218,7 +218,7 @@ function pickFriend(){
 function friendScene(){
  const id=s.flags.pov,x=accounts[id],done=s.flags.side!==undefined,step=s.checked,bea=id===2;
  const options=step?x.choices:x.answers;
- return `<section class="book viewpoint ${bea?'beaView':''}"><div class="screen sidePortrait">${bea&&!step?phone(`<div class="phone-top">${avatar(2)}<strong>${name(2)}</strong><small>${tr('Sent · Thursday|Отправлено в четверг')}</small></div><div class="thread">${x.files.map(([n,v])=>`<time>${n}</time><p class="out">${both(v)}</p>`).join('')}</div>`,true,'20:41'):pic(['ny-zoe','ny-liv','ny-bea'][id],'room')}
+ return `<section class="book viewpoint ${bea?'beaView':''}"><div class="screen sidePortrait">${bea&&!step?phone(`<div class="phone-top">${avatar(2)}<strong>${name(2)}</strong><small>${tr('Sent · Thursday|Отправлено в четверг')}</small></div><div class="thread">${x.files.map(([n,v])=>`<time>${n}</time><p class="out">${both(v)}</p>`).join('')}</div>`,true,'20:41'):pic(['retro-zoe','retro-liv','retro-bea'][id],'room')}
  <div class="identity" ${bea&&!step?"hidden":""}>${avatar(id)}<div>${tr('Playing as|Вы играете за')}<h2>${name(id)}</h2></div></div>
  </div><div class="paper">${crumb(bea?'iPhone 18 · '+name(id):name(id)+' · '+tr('Friday|Пятница'),tr(x.hook))}
  <p class="talk" aria-live="polite">${both(done?x.reply[s.flags.side]:step?x.prompt:x.lead)}</p>
@@ -263,7 +263,7 @@ function shotFor(bg,actors){
  const id=actors[0];
  if(bg==='bridge')return ['kit-river','adrian-river','felix-river'][id-3]||'friends';
  if(['sofa','stadium','party'].includes(bg))return bg;
- if(bg==='laptop')return ({intro:'call',truth:'proof',night:'mara',column:'mara'})[s.page];
+ if(bg==='laptop')return ({intro:'call',truth:'proof',night:'late',column:'mara'})[s.page];
  if(!actors.length)return;
  if(actors.length>1)return bg==='roof'?'terrace':id===0?'supper':'cafe';
  if(id===5)return ({felix:'felix-desk',felix2:'felix-shelf',date:'felix-window',afterdate:'felix-coffee'})[s.page]||'felix-book';
@@ -278,7 +278,7 @@ const shots={
  kit:'Кит у рояля','kit-date':'Вечер с Китом в джаз-клубе','kit-river':'Кит у Бруклинского моста',
  adrian:'Эдриан в холле отеля','adrian-date':'Эдриан за ужином на террасе','adrian-river':'Эдриан на рассвете',
  call:'Беа звонит Маре с улицы в Сохо',bea:'Беа у окна в кафе',zoe:'Зои в отеле',liv:'Лив в мастерской',
- proof:'Зои проверяет фотографии на ноутбуке',mara:'Мара за своим столом',
+ late:'Мара отвечает на письма глубокой ночью',proof:'Зои проверяет фотографии на ноутбуке',mara:'Мара за своим столом',
  cafe:'Беа, Зои и Лив в кафе',supper:'Вечер с подругами',sofa:'Подруги рассматривают фотографии',
  stadium:'Девушки на бейсбольном матче',terrace:'Подруги на террасе отеля',
  party:'Общий снимок на вечеринке',friends:'Утро с подругами у моста'
@@ -291,9 +291,9 @@ function sceneArt(bg,actors=[],talk=-1){
  const call=shot==='call';
  const location=call?'Сохо · Звонок Беа':where[bg];
  return `<div class="screen panorama take-${shot}${group?' ensemble':''}${booth?' booth':''}" data-speaker="${talk}">
-  <div class="view">${pic('ny-'+shot,'room',shots[shot])}
+  <div class="view">${pic('retro-'+shot,'room',shots[shot])}
    <i class="glow" aria-hidden="true"></i>
-   ${['bea','cafe','felix-window','felix-desk','felix-book','felix-coffee','proof'].includes(shot)?'<i class="rainGlass" aria-hidden="true"></i>':''}
+   ${['call','felix-window','felix-desk','proof'].includes(shot)?'<i class="rainGlass" aria-hidden="true"></i>':''}
   </div>
   ${bg==='cafe'&&actors.includes(2)&&s.contacts[2]?'':'<span class="place">'+icon(call?'phone':'pin')+location+'</span>'}
   ${btn('focusShot',icon('zoom')+'<span>Крупнее</span>','zoomShot','aria-pressed="false"')}
@@ -315,11 +315,11 @@ function wardrobePage(){
  const makeup=closetTab==='beauty';
  const colors=Object.entries(beauty).map(([key,{options}])=>`--${key}:${options[beautyDraft[key]].color}`).join(';');
  const preview=makeup
-  ? `<figure class="beauty-mirror" style="${colors}">${pic('mara-mirror','','Мара у зеркала')}<i class="lips"></i><i class="shadow left-eye"></i><i class="shadow right-eye"></i></figure>`
-  : pic('look'+draft,'model',wardrobe[draft]);
+  ? `<figure class="beauty-mirror" style="${colors}">${pic('retro-mirror','','Мара у зеркала')}<i class="lips"></i><i class="shadow left-eye"></i><i class="shadow right-eye"></i></figure>`
+  : pic('retro-look'+draft,'model',wardrobe[draft]);
  return `<section class="book dressing"><div class="screen vanity-scene">${pic('vanity-night','room')}${preview}</div><div class="paper">${crumb(s.page==='dress'&&!overlay?['','Пятница · Встреча в кафе','','','','Суббота · На матч','Суббота · Вечер','','Воскресенье · Вечеринка'][s.phase]:'Квартира Мары','Выбери наряд')}
  <small class="fitHint">Нажми на образ для примерки. Косметика по желанию.</small><div class="tabs vanity-tabs">${btn('outfits','Наряды',makeup?'':'on','aria-pressed="'+!makeup+'"')}${btn('makeup','Косметика',makeup?'on':'','aria-pressed="'+makeup+'"')}</div>
- ${makeup?beautyChoices():`<div class="looks">${wardrobe.map((v,i)=>btn('fit'+i,pic('look'+i,'',v)+'<small>'+v.split(' · ')[0]+'</small>',draft===i?'on':'','aria-pressed="'+(draft===i)+'"')).join('')}</div><p class="selected">${wardrobe[draft]}</p>`}
+ ${makeup?beautyChoices():`<div class="looks">${wardrobe.map((v,i)=>btn('fit'+i,pic('retro-look'+i,'',v)+'<small>'+v.split(' · ')[0]+'</small>',draft===i?'on':'','aria-pressed="'+(draft===i)+'"')).join('')}</div><p class="selected">${wardrobe[draft]}</p>`}
  ${link('wear',overlay?'Надеть и вернуться':'Надеть и выйти')}</div></section>`
 }
 function beautyChoices(){
@@ -337,7 +337,7 @@ function street(){
  const reason=['','Узнай у Зои, откуда взялась шутка Беа.','Забери список, чтобы найти свидетелей съёмки.','Поговори со всеми в любом порядке. В дневнике уже '+s.leads.length+' из 3 подсказок.','Найди тот самый снимок на ноутбуке Мары.','Забери билеты в кафе. Оттуда вы вместе поедете на матч.',goal(),'Реши, что делать с рекламой.','Узнай, чем закончилась история с рекламой.'][s.phase];
  return `<section class="book street"><div class="window"><div class="strip">${pic('city','city')}${pic('night','city')}
  ${locations.map((v,i)=>btn('go'+i,(main.includes(i)?'◆ ':'')+v,'address'+(main.includes(i)?' active':''),'tabindex="-1" style="left:'+((i+.5)/6*100)+'%"')).join('')}
- <div class="walker">${pic('look'+s.look,'stand')}<div class="feet" style="background-image:url(${src('walk'+s.look)})"></div></div></div></div>
+ <div class="walker">${pic('retro-look'+s.look,'stand')}<div class="feet" style="background-image:url(${src('retro-walk'+s.look)})"></div></div></div></div>
  <div class="paper citymenu">${crumb('Сейчас · '+locations[nearest()],plan)}<p>${reason}</p>
  <div class="destinations">${main.map(i=>link('go'+i,destination(i))).join('')}</div>
  ${btn('stopTrip','Остановиться','primary','hidden')}
@@ -528,7 +528,7 @@ function castGuide(){
  const [shot,role,copy]=bios[selectedPerson];
  return `<div class="eyebrow">После шести</div><h2>Кто есть кто</h2>
   <div class="portraitList">${[6,2,0,1,3,4,5].map(i=>btn('person'+i,avatar(i)+namesRu[i],'','aria-pressed="'+(selectedPerson===i)+'"')).join('')}</div>
-  <div class="personInfo" aria-live="polite">${pic('ny-'+shot,'',shots[shot])}
+  <div class="personInfo" aria-live="polite">${pic('retro-'+shot,'',shots[shot])}
   <h3>${namesRu[selectedPerson]} <small>· ${role}</small></h3><p>${copy}</p></div>
   ${btn('exit',icon('back')+(cover?'На обложку':'К игре'),'soft')}`
 }
@@ -603,16 +603,16 @@ function render(top=true){
  }
  if(!cover&&s.page==='street')resume();
  if(!cover&&s.page==='opening'&&s.i===0)app.querySelector('.thread')?.setAttribute('aria-label','Переписка с Беа');
- if(cover)warmAssets(['iphone18','taxi','ny-face6','ny-face0','ny-face1','ny-face2']);
- if(!cover&&s.page==='opening')warmAssets(['taxi','bryant','iphone18','ny-call']);
+ if(cover)warmAssets(['iphone18','taxi','retro-face6','retro-face0','retro-face1','retro-face2']);
+ if(!cover&&s.page==='opening')warmAssets(['taxi','bryant','iphone18','retro-call']);
  if(s.page==='pin')warmAssets(['negative']);
- if(!cover&&s.page==='dress')warmAssets(['ny-cafe','city','night','walk'+draft]);
- if(!cover&&s.page==='intro')warmAssets(['vanity-night','iphone18','look0','look1','look2','look3']);
- if(!cover&&s.page==='street')warmAssets([...targets().map(i=>places[i]),'ny-face3','ny-face4','ny-face5']);
- if(!cover&&s.page==='street'&&targets().includes(3))warmAssets([s.phase===6?'ny-felix-window':'ny-felix-desk']);
- if(!cover&&s.page==='date'&&s.meet===5)warmAssets(['ny-felix-coffee']);
- if(!cover&&s.page==='felix')warmAssets(['ny-felix-shelf']);
- if(!cover&&s.page==='party')warmAssets(['ny-felix-river','ny-kit-river','ny-adrian-river','ny-friends']);
+ if(!cover&&s.page==='dress')warmAssets(['retro-cafe','city','night','retro-walk'+draft]);
+ if(!cover&&s.page==='intro')warmAssets(['vanity-night','iphone18','retro-look0','retro-look1','retro-look2','retro-look3']);
+ if(!cover&&s.page==='street')warmAssets([...targets().map(i=>places[i]),'retro-face3','retro-face4','retro-face5']);
+ if(!cover&&s.page==='street'&&targets().includes(3))warmAssets([s.phase===6?'retro-felix-window':'retro-felix-desk']);
+ if(!cover&&s.page==='date'&&s.meet===5)warmAssets(['retro-felix-coffee']);
+ if(!cover&&s.page==='felix')warmAssets(['retro-felix-shelf']);
+ if(!cover&&s.page==='party')warmAssets(['retro-felix-river','retro-kit-river','retro-adrian-river','retro-friends']);
  bridge()
 }
 function page(next){

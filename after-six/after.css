@@ -881,3 +881,51 @@ header>.square{justify-self:start}
 .panorama.take-cafe{--top:26%}
 .panorama.take-kit-date,.panorama.take-adrian-date,.panorama.take-mara{--top:13%}
 .panorama.take-proof{--top:10%}
+
+/* Retro character set. Align close-ups to each shot's eyeline. */
+.panorama.take-kit,.panorama.take-adrian,.panorama.take-liv,.panorama.take-late,.panorama.take-felix-shelf{--x:50%;--aim:50%;--top:3%}
+.panorama.take-bea,.panorama.take-mara{--x:53%;--aim:57%;--top:12%}
+.panorama.take-felix-desk{--x:50%;--aim:50%;--top:9%}
+.panorama .glow{mix-blend-mode:soft-light}
+.panorama.take-cafe .glow{background:radial-gradient(ellipse at 82% 16%,#ffbf6b42,transparent 45%);animation-duration:9s}
+.sidePortrait img.room{object-position:55% 0}
+.panorama:is(.take-felix-desk,.take-felix-window) .rainGlass{left:auto;right:0;width:25%;height:50%}
+.title .poster>img{object-position:50% 32%}
+.beauty-mirror .lips{clip-path:polygon(43.6% 66.1%,45.4% 65.6%,47.5% 64.1%,49.1% 63.6%,51.1% 64.1%,53.1% 63.6%,54.6% 64.1%,56.9% 65.6%,58.1% 66.1%,56.3% 68.2%,54.1% 69.5%,51.2% 70%,48.6% 69.6%,46.8% 68.8%,45.5% 67.7%);opacity:.94}
+.beauty-mirror .shadow{top:37.5%;width:14%;height:4.7%;opacity:.94}
+.beauty-mirror .left-eye{left:33%}
+.beauty-mirror .right-eye{left:55%}
+.panorama.take-call{--x:56%;--aim:60%;--top:7%}
+.panorama.take-call .rainGlass{width:24%;height:60%}
+.panorama.take-cafe,.panorama.take-supper{--bea:0%;--zoe:50%;--liv:100%;--top:17%}
+.panorama.take-proof{--top:16%}
+@media(max-width:860px) and (min-height:561px){
+ .title .poster{aspect-ratio:1.26}
+ .title .mast{font-size:clamp(48px,15vw,80px);padding-bottom:1%}
+ .title .stamp{padding:9px 0 42px;font-size:9px}
+}
+@media(max-width:599px) and (max-height:760px){
+ .title .poster{aspect-ratio:1.42}
+ .title .mast{font-size:clamp(38px,12vw,55px);padding-bottom:0}
+ .title .stamp{display:none}
+}
+.panorama:is(.take-felix-river,.take-kit-river,.take-adrian-river){--x:50%;--aim:50%;--top:2%}
+.panorama.take-felix-book{--x:44%;--aim:40%}
+.panorama.take-stadium,.panorama.take-friends,.panorama.take-party,.panorama.take-sofa{--top:10%}
+@media(max-width:600px) and (min-height:561px){
+ .conversation .screen.panorama:is(.take-stadium,.take-party,.take-friends,.take-sofa){aspect-ratio:1.75!important}
+ .dressing:has(.beauty-mirror) .vanity-scene{height:clamp(148px,26dvh,245px)}
+ .dressing .beauty-set{margin:8px 0}
+ .dressing .swatches button{min-height:49px}
+ .dressing .vanity-tabs{margin:9px 0}
+ .dressing .beauty-set legend{margin-bottom:3px}
+}
+.panorama:is(.take-felix-window,.take-kit-date,.take-adrian-date,.take-felix-coffee){--x:53%;--aim:58%;--top:7%}
+.panorama.take-terrace{--liv:100%;--bea:0%;--top:17%}
+.panorama.take-proof{--top:22%}
+.panorama.take-call{--top:14%}
+.panorama.take-late{--top:9%;--x:47%;--aim:44%}
+@media(min-width:861px){
+ .title .poster{min-height:0;align-self:center;aspect-ratio:1;width:100%}
+ .title .mast{font-size:clamp(74px,10.6vw,120px)}
+}
