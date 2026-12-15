@@ -31,9 +31,9 @@ const beauty = {
  ]}
 };
 const beaTexts = [
- "I’m by the bookshop. I can see the ad from here. How long has it been up?|Я у книжного. Отсюда видно рекламу. Она давно там висит?",
- ["Since six. I just found out too.|С шести. Я сама только что увидела.","Okay. I’ll hear Zoe out. But you’re sitting next to me.|Ладно. Я выслушаю Зои. Только ты садись рядом со мной."],
- ["Want me to come get you?|За тобой приехать?","I’m two blocks from the café. I’ll save us the booth.|Я в двух кварталах от кафе. Займу наш столик."]
+ "I can see the ad from the bookshop. How long has it been up?|Рекламу даже от книжного видно. Она давно там висит?",
+ ["Since six. I just found out too.|С шести. Я сама только что увидела.","Six? That’s when my sister gets off work. Great.|С шести? Как раз в это время сестра с работы выходит. Отлично."],
+ ["Want me to come get you?|За тобой приехать?","I’m two blocks from the café. I can walk.|Я в двух кварталах от кафе. Дойду пешком."]
 ];
 const styleLine=[
  "The red dress is doing all the talking. I’ll try to get a word in.|Красное платье уже всё сказало за тебя. Попробую вставить хоть слово.",
@@ -63,30 +63,36 @@ const invitations={
  5:["Two coffees, one bookshop, no customers. Is that a date?|Два кофе, один книжный и ни одного покупателя. Это свидание?","I’m putting up the CLOSED sign. First time I’ve enjoyed doing it.|Вешаю табличку «Закрыто». Впервые с удовольствием."]
 };
 const pick=(label,next,key,val)=>[label,next,key,val];
+const callChoices=[
+ ["No, Bea. What did your sister say?|Нет, Беа. Что сестра сказала?",
+ "She sent me a link to a moving company. I haven’t called her back yet.|Прислала ссылку на сайт грузчиков. Я ей пока не перезвонила."],
+ ["No. I just forwarded you the email. Look at the time.|Нет. Я переслала тебе письмо. Посмотри на время.",
+ "Eight o’clock. I hadn’t even sent you the joke yet. Okay. Then how did it get there?|Восемь ровно. Я вам тогда ещё даже не написала. Ладно. А как она туда попала?"]
+];
 function scenes(s){
  const {flags:f,look,meet:m,partner:r}=s, warm=i=>f['text'+i]==='warm',first=i=>i===m;
  const scene=(bg,lines,opts=[],actors=[])=>({bg,lines,opts,actors}),
  say=(person,t)=>[person,t], you=t=>[6,t], nar=t=>[7,t];
  const g={
  intro:scene('laptop',[
-  say(2,"Mara, please tell me you didn’t send the hotel a screenshot. That bit about the doorman was for you girls.|Мар, скажи, что ты не отправляла в отель скрин нашего чата. Я про швейцара только вам, девочкам, написала."),
-  you("Bea, I sent Zoe the photo at eight. You hadn’t even texted us yet. I can show you the email.|Беа, я отправила Зои снимок в восемь. Ты тогда ещё даже не написала нам. Я тебе письмо покажу."),
-  say(2,"Dan’s doorman sent my sister a picture of the ad. They work together. Now she knows I’m still seeing him.|Швейцар Дэна прислал моей сестре фото рекламы. Они вместе работают. Теперь она знает, что я всё ещё встречаюсь с Дэном."),
-  you("Meet me at our café. I’ll call Zoe. She put the ad together for the hotel. Let’s find out where she got the words.|Встретимся в нашем кафе. Я позвоню Зои. Она собирала макет для отеля. Спросим, откуда у неё текст.")
- ],[pick('Get dressed and meet Bea|Собраться и поехать к Беа','dress1')]),
+  say(2,"I’m standing under your photo, Mara. People are taking pictures of it. Did you give the hotel my joke?|Мар, я стою под твоей фотографией. Люди уже на телефоны снимают. Это ты отдала мою шутку в отель?"),
+  say(2,callChoices[f.call??0][1]),
+  you(f.call===1?"I don’t know. Zoe put the ad together. She was in the chat too.|Не знаю. Макет делала Зои. Она тоже была в чате.":"Bea, I sent Zoe the photo before you wrote to us. I’m forwarding you the email now.|Беа, я отправила Зои фото до того, как ты нам написала. Сейчас перешлю тебе письмо."),
+  say(2,"Get Zoe and Liv. I’ll be at our café. And Mara? Please don’t put this in the group chat.|Позови Зои и Лив. Я буду в нашем кафе. И Мар… только давай без общего чата.")
+ ],[pick('Open my wardrobe|Открыть гардероб','dress1')]),
  cafe:scene('cafe',[
   say(1,"Bea, have some toast. You’ve been stirring that coffee for ten minutes.|Беа, возьми тост. Ты уже десять минут помешиваешь кофе."),
-  you("Zoe, did you put that line in the ad?|Зои, это ты добавила фразу в рекламу?"),
-  say(0,"Yes. It was in the hotel’s photo folder. Bea, I thought you’d read it out loud. I should’ve asked.|Да. Я нашла её в папке отеля со снимками. Беа, я думала, ты прочитала это со сцены. Надо было у тебя спросить."),
+  you("Zoe, you’re in our chat. Didn’t you see what Bea said about her sister?|Зои, ты же в нашем чате. Ты не видела, что Беа написала про сестру?"),
+  say(0,"I only caught up on the chat this morning. I got the line from a photo of the reading. Bea, I thought you’d read it on stage.|Я только утром прочитала чат. А строчку взяла с фотографии из книжного. Беа, я думала, ты это со сцены прочитала."),
   say(2,"I skipped that part. Half the front row had their phones out. I didn’t want my sister to see it online.|Я пропустила этот кусок. Половина первого ряда снимала на телефон. Не хотела, чтобы сестра увидела запись в сети."),
   say(0,"Oh, Bea. I’ll call the hotel. The same ad goes on the screens in cabs on Sunday at eight.|Беа, господи. Я сейчас позвоню в отель. В воскресенье в восемь вечера эту же рекламу запустят в такси.")
- ],[pick("Bea, what did your sister say?|Беа, что тебе написала сестра?","cafe2","bea","listen"),pick("Who else had a copy of your story?|У кого ещё был твой текст?","cafe2","bea","ask")],[2,0,1]),
+ ],[pick("Bea, have you talked to your sister yet?|Беа, ты уже поговорила с сестрой?","cafe2","bea","listen"),pick("Who else had a copy of your story?|У кого ещё был твой текст?","cafe2","bea","ask")],[2,0,1]),
  cafe2:scene('cafe',[
-  say(2,f.bea==='listen'?"“Do I need to rent that van again?” She spent a whole Saturday carrying my boxes down five flights of stairs.|«Мне опять арендовать фургон?» Она тогда всю субботу таскала мои коробки с шестого этажа.":"Felix, the owner of the bookshop. I sent him the latest draft right before the reading.|У Феликса, хозяина книжного. Я прислала ему последнюю версию прямо перед выступлением."),
+  say(2,f.bea==='listen'?"“Next time, hire movers.” I can’t blame her. We got the sofa stuck on the third floor.|«В следующий раз найми грузчиков». Я её понимаю. Мы с этим диваном на третьем этаже застряли.":"Felix, the owner of the bookshop. I sent him the latest draft right before the reading.|У Феликса, хозяина книжного. Я прислала ему последнюю версию прямо перед выступлением."),
   say(2,"For about five minutes I thought it would make a great ending. I added it to my notes. Felix put the file on the little screen by the microphone. I’ll ask him to check the video.|Мне на минуту показалось, что это отличный финал колонки. Я вписала шутку в заметки. Феликс вывел их на экран рядом с микрофоном. Попрошу его посмотреть видео."),
   you("Wait. If someone took a photo of that screen, the words would be in the folder. Who had a camera near the stage?|Погоди. Если кто-то снял экран, понятно, как текст попал в папку. Кто был с камерой у сцены?"),
   say(1,"I have the crew list at my flower shop. The hotel sent it with the order for the roses. Let’s go get it.|У меня в цветочной есть список тех, кто работал в зале. Отель прислал его вместе с заказом на розы. Пойдём за ним.")
- ],[pick("Check one more thing before we leave.|Кое-что проверить перед уходом.","pov")],[2,0,1]),
+ ],[pick("Choose whose story to follow|Выбрать героиню для следующей сцены","pov")],[2,0,1]),
  flowers:scene('flowers',[
   say(1,"Found the list. And look what came in under it. They want roses for Sunday. A hundred of them.|Нашла список. А вот и новый заказ. Им на воскресенье нужны розы. Сто штук."),
   you("Did they ever pay you for Thursday?|Они хоть за четверг заплатили?"),

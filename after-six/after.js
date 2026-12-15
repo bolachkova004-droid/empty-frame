@@ -87,7 +87,9 @@ function notify(i,t,quiet=false){
 }
 function goal(){
  const m=s.meet;
+ if(s.page==='intro')return 'Договориться о встрече с Беа и Зои';
  if(s.page==='inspect')return 'Выяснить, кто снимал экран';
+ if(s.page==='invites')return 'Выбрать, с кем провести вечер';
  if(s.page==='truth')return 'Решить, как рассказать Беа о снимке';
  if(s.page==='night')return 'Отправить доказательства Эдриану';
  if(s.page==='column')return 'Решить, что делать с рекламой';
@@ -97,66 +99,103 @@ function goal(){
 function targets(){
  return s.phase===3?[5,3,4].filter(i=>!s.leads.includes(i)).map(i=>manPlace[i]):[[0],[1],[2],[],[0],[1],[manPlace[s.meet]],[0],[5],[]][s.phase]
 }
+function sceneName(){
+ const p=s.page.replace(/2$/,'');
+ return ({opening:'Вступление',intro:'Звонок Беа',dress:'Гардероб',street:'Манхэттен',cafe:'Кафе',pov:'Подруги',side:'История подруги',flowers:'Цветочная',kit:'Джаз-клуб',felix:'Книжный',adrian:'Отель',sofa:'У Мары',pin:'Архив',inspect:'Снимок',truth:'Разгадка',night:'Ночной разговор',stadium:'Матч',invites:'Приглашения',date:'Вечер',afterdate:'Вечер',column:'Решение',roof:'Терраса',party:'Вечеринка',finale:'Рассвет',credits:'Финал'})[p]||'История';
+}
+function guidance(){
+ const p=s.page;
+ const list={
+  opening:['Открой вчерашнюю переписку и найди фразу с рекламы.','Проверь, что Мара отправила Зои до сообщения Беа.','Ответь Беа. В разговоре ты сможешь выбрать первую реплику.'][s.i],
+  intro:s.i===0?'Выбери, что ответить Беа. От этого зависит её реакция.':'Закончи разговор с Беа. Затем открой гардероб для встречи в кафе.',
+  street:'Золотая кнопка ведёт к следующей сцене. Мара сама дойдёт и войдёт. На карте можно сразу взять такси.',
+  dress:'Нажми на наряд, чтобы примерить. Когда будешь готова, нажми «Надеть и выйти». Макияж по желанию.',
+  pov:'Можно сыграть короткий эпизод за одну из подруг или остаться с Марой. Дальше все идут в цветочную.',
+  side:'Прочитай записи, выбери ответ на вопрос и прими решение за подругу. Затем вернись к Маре.',
+  pin:'Сопоставь три подсказки, набери четыре цифры времени на камере и нажми «Найти кадр».',
+  inspect:'Рассмотри снимок и выбери деталь, которая выдаёт фотографа.',
+  invites:'Открой сообщение и прими приглашение или проведи вечер с подругами. Стрелка в чате вернёт тебя к списку.',
+  credits:'Здесь можно прочитать, что стало с героями, и выбрать другой финал.'
+ };
+ return (list[p]||'Читай реплики по порядку. Когда появится несколько ответов, выбери один. Игра запомнит твой выбор.');
+}
+function guide(){
+ return `${crumb('Сейчас · '+sceneName(),'Что делать дальше?')}
+ <p class="tip">${guidance()}</p>
+ ${s.page==='street'?'<p>'+goal()+'</p>':''}
+ <p>Золотая кнопка продолжает историю. Бирюзовые варианты с цифрами означают, что выбор за тобой.</p>
+ <p>В английской версии нажми «Перевод» рядом с текстом. Звёздочка сохраняет реплику в дневнике.</p>
+ <p>Уведомления о сообщениях можно открыть позже. Чтобы вернуться к сцене, закрой чат крестиком.</p>
+ ${link('exit','Вернуться к игре')}`
+}
 function header(){
- return `<header>${btn('menu',icon('menu'),'square','aria-label="Меню"')}<div><em>After Six</em><small>Манхэттен · ${s.page==='opening'?openingTimes[s.i]:['pov','side'].includes(s.page)?'Пт · 18:20':s.page==='night'?'Сб · 02:00':s.page==='party'?'Вс · 23:50':s.page==='finale'?'Пн · 06:10':times[s.phase]}</small></div>${btn('lang',s.lang==='ru'?'RU / en':'EN / ру','soft')}</header>`
+ return `<header>${btn('menu',icon('menu'),'square','aria-label="Меню"')}<div><em>${sceneName()}</em><small> ${s.page==='opening'?openingTimes[s.i]:s.page==='intro'?'Пт · 18:03':['pov','side'].includes(s.page)?'Пт · 18:20':s.page==='night'?'Сб · 02:00':s.page==='party'?'Вс · 23:50':s.page==='finale'?'Пн · 06:10':times[s.phase]}</small></div><div class="quick">${btn('lang',s.lang==='ru'?'RU':'EN','soft','aria-label="Сменить язык"')}${btn('guide','?','soft','aria-label="Что делать дальше?"')}</div></header>`
 }
 function footer(){
- if(['side','pov','opening'].includes(s.page))return '';
+ if(['side','pov','opening','dress','invites','credits'].includes(s.page))return '';
  return `<nav>${btn('inbox',icon('phone')+'Сообщения'+(s.unread.length?'<b>'+s.unread.length+'</b>':''))}${btn('closet',icon('coat')+'Гардероб')}${btn('notes',icon('notes')+'Дневник')}</nav>`
 }
 function title(){
+ const resume=s.started&&s.page!=='credits';
  return `<section class="title"><div class="poster">${pic('cover','','Мара с Лив, Зои и Беа на крыше отеля')}<div class="stamp">IRIS SCHOOL <span>◆</span> NEW YORK</div><div class="mast">After <i>Six</i></div></div>
- <div class="intro">${crumb('После шести　·　Английский A2+ / B1')}
+ <div class="intro">${crumb('Нью-Йорк　·　Интерактивная история')}
  <h1>Мисс Четверг</h1>
- <p>Ты — Мара. Ты снимаешь Нью-Йорк для отеля. Твоя лучшая подруга Беа пишет о свиданиях. В четверг вечером Беа признаётся подругам, что всё ещё видится с бывшим.</p>
- <p>К пятнице её шутка о нём красуется на весь Манхэттен. А внизу стоит твоё имя.</p>
- ${btn('peek',avatar(2)+'<span><b>Девочки</b><small>Беа · Только сестре моей не говорите…</small></span>'+icon('arrow'),'peek')}
-  <div class="tabs">${btn('en','English <small>+ перевод</small>',s.lang==='en'?'on':'')}${btn('ru','Русский',s.lang==='ru'?'on':'')}</div>
- ${link('play',s.started?(s.page==='credits'?'Мой финал':'Продолжить'):'Начать историю')}
- ${s.started?btn('recap','Посмотреть пролог без сброса игры','soft')+btn('reset','Начать заново','soft'):''}${gamelinks()}</div></section>`
+ <p>Ты — Мара, фотограф из Нью-Йорка. Сегодня в Сохо впервые покажут рекламу отеля с твоим снимком.</p>
+ <p>Вместо поздравлений твоя лучшая подруга Беа присылает фото рекламы и одно короткое сообщение.</p>
+ <div class="coverNote">${avatar(2)}<div><b>Беа</b> <small>18:01</small><p>Мар, ты им наш чат показала?</p></div></div>
+ <div class="tabs" role="group" aria-label="Язык истории">${btn('en','English <small>+ перевод</small>',s.lang==='en'?'on':'','aria-pressed="'+(s.lang==='en')+'"')}${btn('ru','Русский',s.lang==='ru'?'on':'','aria-pressed="'+(s.lang==='ru')+'"')}</div>
+ ${link('play',s.started?(resume?'Продолжить · '+sceneName():'Мой финал'):'Прочитать сообщение Беа')}
+ ${s.started?btn('recap','Прочитать начало без потери прогресса','soft'):''}
+ </div></section>`
 }
-const openingTimes=['Чт · 19:45','Чт · 20:34','Пт · 18:01'];
-let recapStep=0,original=false;
-function photograph(type){
+const openingTimes=['Пт · 18:01','Чт · 20:34','Пт · 18:02'];
+let recapStep=0;
+function photograph(type,read=tr){
  const monitor=type==='negative',ad=type==='billboard';
  return `<div class="exhibit ${type}">${pic(monitor?'negative':'taxi','',tr(monitor?'A camera reflected in the screen|Отражение фотоаппарата в экране':'A taxi outside the bookshop|Такси у книжного магазина'))}
- ${ad?'<div class="adcopy"><small>THE MERCER VALE HOTEL</small><strong>'+tr(quote)+'</strong></div><div class="byline">AFTER SIX　 /　 '+tr('Photo by Mara|Фото Мары')+'</div>':''}
+ ${ad?'<div class="adcopy"><small>THE MERCER VALE HOTEL</small><strong>'+read(quote)+'</strong></div><div class="byline">AFTER SIX　 /　 '+read('Photo by Mara|Фото Мары')+'</div>':''}
  ${type==='approved'?'<div class="adcopy"><small>THE MERCER VALE HOTEL</small><strong>'+tr('“Thursday is mine.”|«Четверг принадлежит мне».')+'</strong></div><div class="byline">'+tr('Words by Bea　 /　 Photo by Mara|Текст Беа　 /　 Фото Мары')+'</div>':''}
  ${monitor?'<div class="teletext">'+tr(quote)+'</div><div class="byline">RAW　 /　 20:56　 /　 50 mm</div>':''}
  </div>`
 }
 function opening(recap=false){
  const step=recap?recapStep:s.i;
- const nameplate=(id,desc)=>`<div class="castLine">${avatar(id)}<div><b>${name(id)}</b><p>${both(desc)}</p></div></div>`;
- const ad=step===2&&!original;
- const frame=step===1?'':`<div class="evidenceFrame ${ad?'streetAd':''}"><span>${tr(ad?'Friday · Hotel ad on Houston Street|Пятница · Реклама на Хьюстон-стрит':step===0?"Mara’s camera · Thursday|Камера Мары · Четверг":"Sent to Zoe · 8 pm|Отправлено Зои · 20:00")}</span>${photograph(ad?'billboard':'original')}</div>`;
- const pages=[
-  ()=>`${crumb(tr('Thursday · 7:45 pm|Четверг · 19:45'),tr('My first big job|Мой первый большой заказ'))}
-  ${nameplate(6,'You’re Mara, a photographer in New York.|Ты играешь за Мару, фотографа из Нью-Йорка.')}
-  <p>${both('Tomorrow my photo goes up on a huge screen on Houston Street. I’ve already told Mom where to stand to get a good picture of it.|Завтра мою фотографию покажут на огромном экране на Хьюстон-стрит. Я уже объяснила маме, где встать, чтобы снять её целиком.')}</p>
-  <p>${both('The Mercer Vale Hotel wants a picture of New York after work. Outside the bookshop, a cab pulls up and a red umbrella opens. That’s my shot.|Отель Mercer Vale заказал мне снимок вечернего Нью-Йорка. У книжного останавливается такси, над дверцей раскрывается красный зонт. Есть кадр!')}</p>
-  <p>${both('My friend Zoe is designing the ad. She needs my photo by eight. She’ll add the words later.|Моя подруга Зои делает рекламу для отеля. Она ждёт снимок к восьми. Текст добавит позже.')}</p>`,
-  ()=>`${crumb(tr('Photo sent at 8 pm · 34 minutes later|Снимок отправлен в 20:00 · Через 34 минуты'),tr('Just between us|Только между нами'))}
-  <p>${both('Inside the bookshop, my best friend Bea is about to read her column about dating. I’m in the front row when my phone buzzes.|В книжном моя лучшая подруга Беа скоро выйдет к микрофону. Она будет читать свою колонку о свиданиях. Я сажусь в первый ряд, и тут у меня вибрирует телефон.')}</p>
-  <p>${both('It’s our group chat. Just Bea, Zoe, Liv and me. We all helped Bea pack when she left Dan.|Беа пишет в наш чат. Там только мы четверо — Беа, Зои, Лив и я. Когда Беа рассталась с Дэном, мы все помогали ей собирать вещи.')}</p>
-  </div><div class="table-scene">${phone(`<div class="phone-top">${avatar(2)}<strong>${tr("Girls|Девочки")}</strong><small>${tr("4 people|4 участницы")}</small></div><div class="thread"><time>${tr("Thursday|Четверг")} · 20:34</time><small>${name(2)}</small>
-  <p>${both('Okay, I still go to Dan’s every Thursday. To walk the dog. And, um, stay for dinner.|Девочки, я всё ещё хожу к Дэну по четвергам. Собаку выгулять. Ну и на ужин остаюсь.')}</p>
-  <p>${both('Even the doorman knows my day now.|Меня уже даже швейцар по четвергам ждёт.')}</p>
-  <p>${both(quote)}</p>
-  <p>${both('Please don’t tell my sister. She helped me move out.|Только сестре моей не говорите. Она же помогала мне от него съехать.')}</p></div>`,false,"20:34")}</div><div class="paper turnPage">`,
-  ()=>`${crumb(tr('Friday · 6:01 pm|Пятница · 18:01'),tr('Mom sends a photo|Фото от мамы'))}
-  <p>${both('“That’s my daughter!” Mom texts me from Houston Street. She’s taken a picture of the hotel ad on the big screen.|«Это моя дочь сняла!» Мама присылает с Хьюстон-стрит фото экрана. На нём уже крутится реклама отеля.')}</p>
-  <p>${both('There’s my yellow cab. Right above it is Bea’s joke about Dan. I read it twice. Every word matches last night’s message.|Узнаю своё жёлтое такси. А над ним — шутка Беа про Дэна. Открываю наш вчерашний чат. Слово в слово.')}</p>
-  ${btn('compare',tr(original?'See the ad again|Вернуться к рекламе':'What did I send Zoe?|Что я отправила Зои?'),'choice','aria-pressed="'+original+'"')}
-  <p class="tip">${both('My name is under the photo. Bea’s calling. How do I explain that I have no idea where Zoe got those words?|Под фотографией моё имя. Звонит Беа. Как ей объяснить, что я сама понятия не имею, откуда у Зои эта фраза?')}</p>
-  ${recap?'':nameplate(2,'Incoming call|Входящий звонок')}`
- ];
- const next=[tr('Send Zoe the photo|Отправить снимок Зои'),tr('Friday · Open Mom’s photo|Пятница · Открыть фото от мамы'),recap?(cover?'К началу игры':'Вернуться в игру'):tr('Answer Bea|Ответить на звонок Беа')][step];
- return `<section class="book opening chapter step${step}">${frame}<div class="paper">
- <div class="tools chapterHead"><small>${tr('Prologue|Пролог')}　${step+1} / 3</small>${chip()}</div>
- ${pages[step]()}
- ${link(step<2?'forward':recap?'exit':'begin',next)}
- ${step?btn('previous',icon('back')+tr('Back|Назад'),'soft'):''}
+ const read=t=>trans&&s.lang==='en'?t.split('|')[1]||tr(t):tr(t);
+ const texts=[
+  ['Пятница · 18:01','That’s my photo|Это мой снимок',
+   'I took the photo. Bea wrote the line above it.|Снимок мой. А шутка про швейцара?',
+   'She sent that joke to our private chat last night.|Беа написала её вчера в нашем закрытом чате.',
+   'Открыть чат подруг'],
+  ['Накануне · Четверг','Miss Thursday|Мисс Четверг',
+   'We all helped Bea move out of Dan’s place in May. Then she sent us this.|В мае мы помогли Беа съехать от Дэна. Вчера она призналась, что видится с ним.',
+   'My friend Zoe made the ad. What did I send her?|Рекламу делала наша подруга Зои. Что я ей отправила?',
+   'Открыть моё письмо'],
+  ['Пятница · 18:02','The time on my email|Время отправки',
+   'My email only had the photo. Bea wrote the joke 34 minutes later.|В письме только снимок. Беа написала шутку через 34 минуты.',
+   'Bea’s calling. How do I get her to believe me?|Беа звонит. Как убедить её, что я не пересылала наш чат?',
+   'Ответить на звонок Беа']
+ ][step];
+ const device=(group,body)=>phone(`<div class="phone-top">${avatar(2)}<strong>${group?tr('Girls|Девочки'):name(2)}</strong><small>${group?tr('Mara, Bea, Zoe, Liv|Мара, Беа, Зои, Лив'):tr('Best friend|Лучшая подруга')}</small></div><div class="thread">${body}</div>`,false,'18:01');
+ const frame=step===0?device(false,`<time>${read('Today|Сегодня')} · 18:01</time>${photograph('billboard',read)}
+ <p>${read('Mara, did you show them our chat?|Мар, ты им наш чат показала?')}</p>
+ <p>${read('That’s my joke on a billboard. My sister just called.|Моя шутка на рекламном щите. Мне уже сестра позвонила.')}</p>`):
+ step===1?device(true,`<time>${read('Yesterday|Вчера')} · 20:34</time><small>${name(2)}</small>
+ <p>${read('Okay, I still go to Dan’s on Thursdays. To walk the dog.|Ладно, я всё ещё хожу к Дэну по четвергам. Собаку выгулять.')}</p>
+ <p>${read('And sometimes I stay for dinner.|И иногда остаюсь на ужин.')}</p>
+ <p class="match">${read(quote)}</p>
+ <p>${read('Please don’t tell my sister. She carried my sofa down five flights of stairs.|Только сестре моей не говорите. Она мой диван с пятого этажа на себе тащила.')}</p>`):
+ `<article class="mail"><div class="mailHead">${read('Sent mail|Отправленные')}<time>${read('Thursday|Четверг')} · 20:00</time></div>
+ <div class="mailTo">${avatar(6)}<div><b>${name(6)} → ${name(0)}</b><small>Mercer Vale Hotel · After Six</small></div></div>
+ <p>${read('Zoe, here’s the shot for tomorrow. The one with the red umbrella. — M|Зои, вот снимок на завтра. Тот, с красным зонтом. М.')}</p>
+ ${photograph('original')}<small>IMG_0431.JPG　·　1 ${read('attachment|вложение')}</small></article>`;
+ const finish=recap?(cover?'play':'exit'):'begin';
+ return `<section class="book lead lead${step}"><div class="leadVisual">${frame}</div><div class="paper">
+ <div class="leadBar"><span>${texts[0]}</span>${s.lang==='en'?btn('tr',trans?'Оригинал':'Перевод','soft'):''}</div>
+ <h2>${read(texts[1])}</h2><p>${read(texts[2])} ${read(texts[3])}</p>
+ ${step===2?'<div class="timeline"><span>20:00 · Письмо</span><b>→</b><span>20:34 · Шутка Беа</span></div>':''}
+ <div class="leadButtons">${step?btn('previous',icon('back'),'square','aria-label="Назад"'):''}
+ ${link(step<2?'forward':finish,step===2&&recap?(cover?'Продолжить игру':'Вернуться в игру'):texts[4])}</div>
+ <div class="steps" aria-label="Вступление, шаг ${step+1} из 3">${['Реклама','Чат','Письмо'].map((l,i)=>'<span class="'+(step===i?'current':step>i?'done':'')+'">'+(i<step?'✓':i+1)+' '+l+'</span>').join('')}</div>
  </div></section>`
 }
 function inspectPhoto(){
@@ -198,7 +237,7 @@ function areaMap(){
  const pins=[[54,32],[30,61],[32,46],[60,72],[34,77],[73,21]];
  return `<div class="eyebrow">Манхэттен · ${times[s.phase]}</div><h2>${goal()}</h2>
  <div class="atlas">${pins.map(([x,y],i)=>btn('taxi'+i,locations[i],targets().includes(i)?'pin active':'pin',`style="left:${x}%;top:${y}%"`)).join('')}</div>
- <small>Нажмите на адрес, чтобы доехать на такси. Золотом отмечена цель.</small>`
+ <small>Нажми на адрес для поездки на такси. Золотом отмечена цель.</small>`
 }
 // Preserve the same actors, lights and their animation timelines between lines.
 function updateConversation(body){
@@ -209,7 +248,7 @@ function updateConversation(body){
  if(old.dataset.cast!==next.dataset.cast)return false;
  const screen=old.querySelector('.screen'), replacement=next.querySelector('.screen');
  if(replacement.dataset.speaker)screen.dataset.speaker=replacement.dataset.speaker;
- screen.toggleAttribute('data-advance',replacement.hasAttribute('data-advance'));
+ 
  const actors=replacement.querySelectorAll('.actor');
  screen.querySelectorAll('.actor').forEach((el,j)=>el.classList.toggle('active',actors[j].classList.contains('active')));
  old.querySelector('.paper').replaceWith(next.querySelector('.paper'));
@@ -230,13 +269,20 @@ function sceneArt(bg,actors=[],talk=-1,attrs=''){
  ${bg==='cafe'&&actors.includes(2)&&s.contacts[2]?btn('chat2',icon('phone')+'<span>Чат с Беа</span>','device-prop'):''}
  ${where[bg]?'<span class="place">'+icon('pin')+where[bg]+'</span>':''}</div>`
 }
+function callArt(){
+ return `<div class="screen caller">${pic('laptop','room','У окна в квартире Мары')}
+ <div class="callStrip">${avatar(2)}<span><small>Телефонный разговор</small><strong>${name(2)}</strong></span><i class="voice" aria-hidden="true">${[10,20,14,25,11,17,8].map((v,j)=>'<i style="height:'+v+'px;animation-delay:-'+j*.21+'s"></i>').join('')}</i></div></div>`
+}
 function dialogue(){
  const c=scenes(s),[p,t]=c.lines[s.i],last=s.i===c.lines.length-1,opts=last?c.opts:[];
- const saveBtn=btn('phrase',icon('star')+(s.saved.includes(t)?'В дневнике':'Записать'),'soft');
- return `<section class="book conversation" data-cast="${c.bg}-${c.actors.join('-')}">${sceneArt(c.bg,c.actors,p,last?'':'data-advance')}
- <section class="paper"><div class="who"><h2>${name(p)}${p===6?' <span class="youTag">'+tr('You|Вы')+'</span>':''}</h2><small>${s.i+1} / ${c.lines.length}</small></div><p class="talk" aria-live="polite">${both(t)}</p>
+ const reply=s.page==='intro'&&s.i===0;
+ const options=reply?callChoices.map(([text],j)=>btn('answer'+j,'<b class="num">'+(j+1)+'</b><span>'+both(text)+'</span>','choice')).join(''):
+ last?opts.map(([text],i)=>btn('pick'+i,(opts.length>1?'<b class="num">'+(i+1)+'</b>':'')+'<span>'+both(text)+'</span>'+icon('arrow'),opts.length===1?'primary':'choice')).join(''):link('next',s.page==='intro'?'Продолжить разговор':'Дальше');
+ const saveBtn=btn('phrase',icon('star')+(s.saved.includes(t)?'В дневнике':'Сохранить фразу'),'soft');
+ return `<section class="book conversation" data-cast="${c.bg}-${c.actors.join('-')}">${s.page==='intro'?callArt():sceneArt(c.bg,c.actors,p)}
+ <section class="paper"><div class="who">${p<7?avatar(p):''}<h2>${name(p)}${p===6?' <span class="youTag">'+tr('You|Вы')+'</span>':''}</h2><small>${s.i+1} / ${c.lines.length}</small></div><p class="talk" aria-live="polite">${both(t)}</p>
  <div class="tools">${chip()}${saveBtn}</div>
- <div class="decisions">${last?opts.map(([text],i)=>btn('pick'+i,'<span>'+both(text)+'</span>'+icon('arrow'),opts.length===1?'primary':'choice')).join(''):link('next','Дальше')}</div></section></section>`
+ <div class="decisions">${reply||opts.length>1?'<div class="pickPrompt">'+(reply?'Что сказать Беа?':'Выбери один вариант')+'</div>':''}${options}</div></section></section>`
 }
 function wardrobePage(){
  const makeup=closetTab==='beauty';
@@ -244,24 +290,36 @@ function wardrobePage(){
  const preview=makeup
   ? `<figure class="beauty-mirror" style="${colors}">${pic('mara-mirror','','Мара у зеркала')}<i class="lips"></i><i class="shadow left-eye"></i><i class="shadow right-eye"></i></figure>`
   : pic('look'+draft,'model',wardrobe[draft]);
- return `<section class="book dressing"><div class="screen vanity-scene">${pic('vanity-night','room')}${preview}</div><div class="paper">${crumb(s.page==='dress'&&!overlay?['','Пятница · Встреча в кафе','','','','Суббота · На матч','Суббота · Вечер','','Воскресенье · Вечеринка'][s.phase]:'Квартира Мары','Образ Мары')}
- <div class="tabs vanity-tabs">${btn('outfits','Наряды',makeup?'':'on','aria-pressed="'+!makeup+'"')}${btn('makeup','Косметика',makeup?'on':'','aria-pressed="'+makeup+'"')}</div>
+ return `<section class="book dressing"><div class="screen vanity-scene">${pic('vanity-night','room')}${preview}</div><div class="paper">${crumb(s.page==='dress'&&!overlay?['','Пятница · Встреча в кафе','','','','Суббота · На матч','Суббота · Вечер','','Воскресенье · Вечеринка'][s.phase]:'Квартира Мары','Выбери наряд')}
+ <small class="fitHint">Нажми на образ для примерки. Косметика по желанию.</small><div class="tabs vanity-tabs">${btn('outfits','Наряды',makeup?'':'on','aria-pressed="'+!makeup+'"')}${btn('makeup','Косметика',makeup?'on':'','aria-pressed="'+makeup+'"')}</div>
  ${makeup?beautyChoices():`<div class="looks">${wardrobe.map((v,i)=>btn('fit'+i,pic('look'+i,'',v)+'<small>'+v.split(' · ')[0]+'</small>',draft===i?'on':'','aria-pressed="'+(draft===i)+'"')).join('')}</div><p class="selected">${wardrobe[draft]}</p>`}
- ${link('wear',overlay?'Надеть':'Надеть и выйти')}</div></section>`
+ ${link('wear',overlay?'Надеть и вернуться':'Надеть и выйти')}</div></section>`
 }
 function beautyChoices(){
  return Object.entries(beauty).map(([key,{label,options}])=>`<fieldset class="beauty-set"><legend>${label}</legend><div class="swatches">
  ${options.map(({name,color,note},i)=>btn('beauty-'+key+'-'+i,`<i class="sample sample-${key}" style="--sample:${color}"></i><span>${name}</span>`,beautyDraft[key]===i?'on':'','aria-pressed="'+(beautyDraft[key]===i)+'"'+(note?' title="'+note+'"':''))).join('')}
  </div>${key==='scent'?'<small class="scent-note">'+options[beautyDraft[key]].note+'</small>':''}</fieldset>`).join('');
 }
+function destination(i){
+ if(s.phase===3)return ['','','','К Феликсу в книжный','К Киту в джаз-клуб','К Эдриану в отель'][i];
+ return ['Домой','В кафе к подругам','В цветочную к Лив','','Домой за ноутбуком','В кафе за билетами',s.meet===6?'В кафе к подругам':'На встречу · '+locations[i],'Домой проверить почту','На крышу отеля'][s.phase]
+}
 function street(){
+ const main=targets();
+ const plan=['','Подруги ждут в кафе','У Лив список участников вечера','Собери три подсказки','Пора проверить архив','Встреть подруг перед матчем','Планы на вечер','Проверь письмо отеля','Вечеринка на крыше'][s.phase];
+ const reason=['','Узнай у Зои, откуда взялась шутка Беа.','Забери список, чтобы найти свидетелей съёмки.','Поговори со всеми в любом порядке. В дневнике уже '+s.leads.length+' из 3 подсказок.','Найди тот самый снимок на ноутбуке Мары.','Забери билеты в кафе. Оттуда вы вместе поедете на матч.',goal(),'Реши, что делать с рекламой.','Узнай, чем закончилась история с рекламой.'][s.phase];
  return `<section class="book street"><div class="window"><div class="strip">${pic('city','city')}${pic('night','city')}
- ${locations.map((v,i)=>btn('go'+i,(targets().includes(i)?'◆ ':'')+v,'address'+(targets().includes(i)?' active':''),'tabindex="-1" style="left:'+((i+.5)/6*100)+'%"')).join('')}
+ ${locations.map((v,i)=>btn('go'+i,(main.includes(i)?'◆ ':'')+v,'address'+(main.includes(i)?' active':''),'tabindex="-1" style="left:'+((i+.5)/6*100)+'%"')).join('')}
  <div class="walker">${pic('look'+s.look,'stand')}<div class="feet" style="background-image:url(${src('walk'+s.look)})"></div></div></div></div>
- <div class="paper citymenu">${crumb('Манхэттен · маршрут',goal())}${btn('map',icon('pin')+'Карта и такси','soft map-link')}
- <div class="route">${locations.map((v,i)=>btn('go'+i,(targets().includes(i)?'◆ ':'')+v,targets().includes(i)?'on':'')).join('')}</div>
- <div class="drive">${btn('left',icon('back'),'square','aria-label="Идти влево"')}${btn('enter','Войти','primary')}${btn('right',icon('arrow'),'square','aria-label="Идти вправо"')}</div>
- <small>Нажмите на место или удерживайте стрелку. Знаком ◆ отмечена цель.</small></div></section>`
+ <div class="paper citymenu">${crumb('Сейчас · '+locations[nearest()],plan)}<p>${reason}</p>
+ <div class="destinations">${main.map(i=>link('go'+i,destination(i))).join('')}</div>
+ ${btn('stopTrip','Остановиться','primary','hidden')}
+ <p class="tripNote" role="status">Нажми на золотую кнопку — Мара сама дойдёт и войдёт.</p>
+ <div class="roadTools">${btn('map',icon('pin')+'Карта и такси','soft')}${btn('explore','Другие места','soft','aria-expanded="false"')}</div>
+ <div class="freeWalk" hidden>
+ <div class="route">${locations.map((v,i)=>btn('go'+i,(main.includes(i)?'◆ ':'')+v,main.includes(i)?'on':'')).join('')}</div>
+ <div class="drive">${btn('left',icon('back'),'square','aria-label="Идти влево"')}${btn('enter','Войти','soft')}${btn('right',icon('arrow'),'square','aria-label="Идти вправо"')}</div>
+ <small>Удерживай стрелку, чтобы идти. Можно сразу выбрать место в списке.</small></div></div></section>`
 }
 const pos=i=>i+.5, nearest=()=>Math.min(5,Math.max(0,Math.floor(s.x)));
 function animate(t){
@@ -287,6 +345,13 @@ function animate(t){
  $('.feet').style.backgroundPosition=(Math.floor(dist*9)%6)*20+'% 0%';
  if(run&&Math.floor(dist*3)!==Math.floor((dist-Math.abs(dx))*3))sound('step');
  const i=nearest(),at=Math.abs(pos(i)-s.x)<.21;
+ const moving=door!==null&&dest!==null;
+ $('.destinations').hidden=moving;
+ $('[data-a=stopTrip]').hidden=!moving;
+ const note=$('.tripNote'),status=moving?'Идём · '+locations[door]:'Нажми на золотую кнопку — Мара сама дойдёт и войдёт.';
+ if(note.textContent!==status)note.textContent=status;
+ const here=$('.citymenu .eyebrow'),whereNow=moving?'По пути · '+locations[door]:'Сейчас · '+locations[i];
+ if(here.textContent!==whereNow)here.textContent=whereNow;
  const enter=$('[data-a=enter]');const label=dest!==null?'Остановиться':at?'Войти · '+locations[i]:'К цели →';if(enter.textContent!==label)enter.textContent=label;
  if(door!==null&&dest===null&&!dir){const id=door;door=null;enterPlace(id);return}
  if(dir||dest!==null)raf=requestAnimationFrame(animate);
@@ -397,10 +462,12 @@ function replyButton(action,v){
 }
 function caseNotes(){
  const notes=[
+ ['Чт · 20:00','I email Zoe one photo of a cab.|Я отправляю Зои письмо с одним снимком такси.'],
  ['Чт · 20:34','Bea sends the joke to our private chat.|Беа пишет шутку в закрытый чат.'],
- ['Пт · 18:00','Her exact words appear above my taxi photo. The ad is due on taxi screens on Sunday at 8 pm.|Над моим снимком такси дословно повторили шутку. В воскресенье в 20:00 реклама должна появиться в такси.']
+ ['Пт · 18:00','The hotel uses Bea’s joke above my photo.|В рекламе отеля над моим снимком появилась шутка Беа.']
  ];
- if(s.phase>=2)notes.splice(1,0,['Чт · 20:41','Bea sends her notes to Felix for one reading. She cuts the joke, but it stays on the screen.|Беа отправляет Феликсу текст только для чтений. Шутку она пропускает, но та остаётся на экране.']);
+ if(!s.flags.door&&(s.phase>=2||s.page==='cafe2'||s.page==='cafe'&&s.i>=4))notes.push(['Вс · 20:00','The ad is due on taxi screens.|Запланирован показ рекламы в такси.']);
+ if(s.phase>=2)notes.splice(2,0,['Чт · 20:41','Bea sends her notes to Felix for one reading. She cuts the joke, but it stays on the screen.|Беа отправляет Феликсу текст только для чтений. Шутку она пропускает, но та остаётся на экране.']);
  if(s.phase>=3&&s.phase<=4)notes.push(['Пт','Kit has the audio. Felix has the stage video. Adrian can check the camera clock.|У Кита запись звука, у Феликса видео сцены, Эдриан может сверить часы камеры.']);
  if(s.phase>=5||s.page==='night')notes.push(['Чт · 20:49','My test photo catches the words. The hotel gallery syncs it. Zoe copies the line into the ad.|На моём пробном кадре виден текст. Кадр автоматически попадает в папку отеля. Зои берёт оттуда фразу.']);
  if(s.flags.door)notes.push(['Сб','The ad is on hold. We can replace it or cancel it.|Показ приостановлен. Можно заменить рекламу или отказаться от неё.']);
@@ -414,7 +481,7 @@ function journal(){
  </details>
  <h3>Дела на выходные · ${resolvedCount()} из 4</h3>${arcCards()}
  <h3>Время съёмки</h3><div class="clues">${evidence()||'<p>Здесь появятся подсказки для поиска снимка.</p>'}</div>
- <h3>Мои фразы · ${s.saved.length}</h3>${s.saved.map((t,i)=>'<div class="phrase">'+t.split('|')[0]+'<small>'+t.split('|')[1]+'</small>'+btn('delete'+i,'Убрать','soft')+'</div>').join('')||'<p>Во время разговора нажмите «Записать». Здесь останутся фраза и её перевод.</p>'}
+ <h3>Мои фразы · ${s.saved.length}</h3>${s.saved.map((t,i)=>'<div class="phrase">'+t.split('|')[0]+'<small>'+t.split('|')[1]+'</small>'+btn('delete'+i,'Убрать','soft')+'</div>').join('')||'<p>Во время разговора нажми «Сохранить фразу». Здесь останутся фраза и её перевод.</p>'}
  <h3>Мои ответы</h3>${s.history.map(t=>'<p class="phrase">'+both(t)+'</p>').join('')||'<p>Записей пока нет.</p>'}`
 }
 function canJoin(){
@@ -437,11 +504,13 @@ function topic(slot){
 function show(k,keep=false){
  if(!keep)trans=false;
  if(k==='closet'&&!keep)startDressing();
+ if(s.page==='street'){dest=null;door=null}
  if(k==='chat'){s.unread=s.unread.filter(i=>i!==friend);save()}
  overlay=k;dir=0;cancelAnimationFrame(raf);
  panel.hidden=false;app.inert=true;document.body.classList.add('overlay');
  let content='';
  switch(k){
+ case 'guide':content=guide();break;
  case 'recap':content=opening(true);break;
  case 'map':content=areaMap();break;
  case 'menu':content=menu();break;
@@ -477,10 +546,19 @@ function render(top=true){
  document.documentElement.classList.toggle('still',s.still);cancelAnimationFrame(raf);
  let body=cover?title():s.page==='opening'?opening():s.page==='inspect'?inspectPhoto():s.page==='pov'?pickFriend():s.page==='side'?friendScene():s.page==='street'?street():s.page==='dress'?wardrobePage():s.page==='pin'?archive():s.page==='credits'?credits():s.page==='invites'?'<section class="book">'+sceneArt('stadium')+'<div class="paper">'+inbox()+'</div></section>':dialogue();
  if(cover||!updateConversation(body))app.innerHTML=cover?body:header()+body+footer();
- if(top)window.scrollTo(0,0);
+ if(top){
+  window.scrollTo(0,0);
+  const controls=app.querySelector('.decisions,.destinations');
+  if(controls&&innerWidth<=860){
+   const b=controls.getBoundingClientRect(),bottom=app.querySelector('nav')?.getBoundingClientRect().top??innerHeight;
+   const anchor=app.querySelector('.conversation .who,.lead .paper,.citymenu');
+   if(b.bottom>bottom-10&&anchor)window.scrollBy(0,Math.max(0,Math.min(anchor.getBoundingClientRect().top-6,b.bottom-bottom+12)))
+  }
+ }
  if(!cover&&s.page==='street')resume();
- if(cover)warmAssets(['taxi','mara-mirror','p0','p1','p2']);
- if(!cover&&s.page==='opening')warmAssets(['books','taxi','laptop','iphone18']);
+ if(!cover&&s.page==='opening'&&s.i===0)app.querySelector('.thread')?.setAttribute('aria-label','Переписка с Беа');
+ if(cover)warmAssets(['iphone18','taxi','mara-mirror','p0','p1','p2']);
+ if(!cover&&s.page==='opening')warmAssets(['taxi','bryant','iphone18','p2']);
  if(s.page==='pin')warmAssets(['negative']);
  if(!cover&&s.page==='dress')warmAssets(['thursday-cafe','city','night','walk'+draft]);
  if(!cover&&s.page==='intro')warmAssets(['vanity-night','iphone18','look0','look1','look2','look3']);
@@ -553,28 +631,39 @@ function interact(a){
  switch(a){
   case 'en':case 'ru':s.lang=a;trans=false;return change();
   case 'lang':s.lang=s.lang==='en'?'ru':'en';trans=false;return change();
-  case 'tr':trans=!trans;return change();
+  case 'tr':{
+   trans=!trans;change();
+   if(s.page==='opening'&&!overlay)window.scrollTo(0,0);
+   return
+  }
   case 'begin':if(!s.contacts[2])notify(2,beaTexts[0],true);return page('intro');
-  case 'peek':recapStep=1;original=false;return show('recap');
-  case 'recap':recapStep=0;original=false;return show('recap');
-  case 'compare':original=!original;return change();
+  
+  case 'recap':recapStep=0;return show('recap');
+  
   case 'previous':case 'forward':{
-   const d=a==='forward'?1:-1;original=false;trans=false;
+   const d=a==='forward'?1:-1;trans=false;
    if(overlay==='recap'){recapStep+=d;return show('recap',true)}
    s.i+=d;save();if(s.i>0)sound('sms');return render()
   }
+  case 'explore':{
+   const block=$('.freeWalk'),trigger=$('[data-a=explore]');
+   block.hidden=!block.hidden;trigger.setAttribute('aria-expanded',!block.hidden);trigger.textContent=block.hidden?'Другие места':'Свернуть';
+   if(!block.hidden)block.scrollIntoView({block:'nearest'});
+   return
+  }
+  case 'stopTrip':return stop();
   case 'map':return show('map');
   case 'catchup':if(canJoin()){s.returnTo={page:s.page,i:s.i};hide();page('pov')}return;
   case 'skip':case 'returnMara':return toMara();
-  case 'play':cover=false;s.started=true;startDressing();
+  case 'play':if(overlay)hide();cover=false;s.started=true;startDressing();
    if(s.page!=='opening'&&!s.contacts[2])notify(2,beaTexts[0],true);
    save();sound('go');render();if(!stored)toast('Сохранение на этом устройстве недоступно');return;
   case 'home':hide();return rewind();
-  case 'menu':case 'notes':case 'inbox':case 'closet':case 'reset':return show(a);
+  case 'guide':case 'menu':case 'notes':case 'inbox':case 'closet':case 'reset':return show(a);
   case 'exit':return hide();
   case 'mute':s.mute=!s.mute;return change();
   case 'still':s.still=!s.still;return change();
-  case 'confirm':s={...fresh(),started:true,lang:s.lang,mute:s.mute,still:s.still,saved:s.saved};cover=false;startDressing();original=false;save();hide();window.scrollTo(0,0);return;
+  case 'confirm':s={...fresh(),started:true,lang:s.lang,mute:s.mute,still:s.still,saved:s.saved};cover=false;startDressing();save();hide();window.scrollTo(0,0);return;
   case 'retry':if(s.partner<6&&s.contacts[s.partner].at(-1)?.[0]===6)s.contacts[s.partner].pop();s.phase=8;s.history.pop();page('party');s.i=1;return change();
   case 'next':s.i++;trans=false;save();return render();
   case 'phrase':case 'extra':{
@@ -586,7 +675,7 @@ function interact(a){
    return phase(s.phase);
   case 'outfits':case 'makeup':
    closetTab=a==='makeup'?'beauty':'outfit';return refreshDressing(a);
-  case 'enter':if(dest!==null)return stop();if(Math.abs(pos(nearest())-s.x)<.21)return enterPlace(nearest());return walkTo(targets()[0]);
+  case 'enter':if(dest!==null)return stop();if($('.freeWalk').hidden)return walkTo(targets()[0]);if(Math.abs(pos(nearest())-s.x)<.21)return enterPlace(nearest());return walkTo(targets()[0]);
   case 'hint':s.help=s.help%3+1;return change();
   case 'unlock':if(s.code==='2056'){$('#toast').hidden=true;sound('go');page('inspect');return}
    sound('wrong');toast('В эту минуту снимков нет. Проверьте часы камеры.');s.code='';return change();
@@ -612,7 +701,7 @@ function interact(a){
  if(a.startsWith('more')){
   const {tag,data}=topic(friend);s.memo[tag]=n;s.history.push(data[n][0]);return change();
  }
- if(a.startsWith('fit')){draft=n;return change()}
+ if(a.startsWith('fit')){draft=n;return refreshDressing(a)}
  if(a.startsWith('beauty-')){
   const [,key]=a.split('-');beautyDraft[key]=n;return refreshDressing(a);
  }
@@ -631,6 +720,9 @@ function interact(a){
   if(n!==6){s.contacts[n].push([6,"Yes. See you at seven thirty.|Да. Увидимся в половине восьмого.",6],[n,invitations[n][1],6]);toast(namesRu[n]+' · '+tr(invitations[n][1]))}
   if(overlay)hide();return act('dress6')
  }
+ if(a.startsWith('answer')&&s.page==='intro'&&s.i===0){
+  s.flags.call=n;s.history.push(callChoices[n][0]);s.i=1;trans=false;save();return render()
+ }
  if(a.startsWith('pick')){
   const options=scenes(s).opts,[text,next,k,v]=options[n];
   if(k)s.flags[k]=v;if(options.length>1)s.history.push(text);
@@ -643,7 +735,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');
  if(b){if(['left','right'].includes(b.dataset.a)&&!e.detail){dest=Math.min(5.88,Math.max(.12,s.x+(b.dataset.a==='left'?-.34:.34)));door=null;resume();return}return interact(b.dataset.a)}
  if(e.target===panel)return hide();
- if(e.target.closest('[data-advance]'))return interact('next');
+ 
  const w=e.target.closest('.window');
  if(w&&!overlay){
  const r=$('.strip').getBoundingClientRect();
@@ -661,6 +753,10 @@ addEventListener('pointerup',release);addEventListener('pointercancel',release);
 addEventListener('keydown',e=>{
  if(e.key==='Escape'){rewind();return}
  if(overlay||cover)return;
+ if((e.key==='Enter'||e.key===' ')&&!e.repeat&&document.activeElement===document.body){
+  const next=app.querySelector('.decisions .primary,.leadButtons .primary');
+  if(next){e.preventDefault();next.click();return}
+ }
  if(s.page==='street'){
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();if(!e.repeat)drive(e.key==='ArrowRight'?1:-1)}
   if(e.key==='Enter'&&document.activeElement===document.body)interact('enter')
@@ -678,9 +774,10 @@ function bridge(){
  if(tg?.BackButton)cover&&!overlay?tg.BackButton.hide():tg.BackButton.show()
  }catch{}
 }
+// Existing bookmarks resume at the same point in the new conversation.
 $('#tgbridge').addEventListener('load',bridge);
 render()
-if(new URLSearchParams(location.search).get('prologue')==='7'){
+if(new URLSearchParams(location.search).has('prologue')){
  if(s.started)interact('recap');
  else interact('play');
 }
