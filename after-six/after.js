@@ -5,7 +5,7 @@ const fresh=()=>({page:'opening',started:false,phase:0,i:0,x:0.16,look:0,flags:{
 let s=fresh(),cover=true,overlay='',draft=0,friend=null,trans=false,clock,tg,ctx,raf,prevTime=0,dest=null,dir=0,heading=1,dist=0,walking=false,door=null,token=null,stored=true;
 try{Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'))}catch{stored=false}
 // Old chat exports described the previous case. Keep the player's reply selection.
-if(s.contacts[2]?.[0]?.[1]?.includes("can you call me?"))s.contacts[2][0][1]=beaTexts[0];
+if(s.contacts[2]?.[0]?.[1]?.includes('Have you seen what’s on the billboard?')||s.contacts[2]?.[0]?.[1]?.includes("can you call me?"))s.contacts[2][0][1]=beaTexts[0];
 if(s.contacts[4])for(const message of s.contacts[4])if(message[1].startsWith('The archive code'))message[1]=clues[4];
 if(s.contacts[2]?.[0]?.[1]?.includes("green-and-pink")){
  const previous=s.flags.text2==='warm'?1:2;
@@ -108,9 +108,10 @@ function title(){
  return `<section class="title"><div class="poster">${pic('cover','','Мара с Лив, Зои и Беа на крыше отеля')}<div class="stamp">IRIS SCHOOL <span>◆</span> NEW YORK</div><div class="mast">After <i>Six</i></div></div>
  <div class="intro">${crumb('После шести　·　Английский A2+ / B1')}
  <h1>Мисс Четверг</h1>
- <p>Ты — Мара, фотограф из Нью-Йорка. На твоём первом билборде появилась фраза из закрытого чата подруг. Теперь лучшая подруга думает, что ты продала её секрет.</p>
- <p>У тебя есть выходные, чтобы выяснить, как всё случилось, и вернуть её доверие.</p>
- <div class="tabs">${btn('en','English <small>+ перевод</small>',s.lang==='en'?'on':'')}${btn('ru','Русский',s.lang==='ru'?'on':'')}</div>
+ <p>Ты — Мара. Ты снимаешь Нью-Йорк для отеля. Твоя лучшая подруга Беа пишет о свиданиях. В четверг вечером Беа признаётся подругам, что всё ещё видится с бывшим.</p>
+ <p>К пятнице её шутка о нём красуется на весь Манхэттен. А внизу стоит твоё имя.</p>
+ ${btn('peek',avatar(2)+'<span><b>Девочки</b><small>Беа · Только сестре моей не говорите…</small></span>'+icon('arrow'),'peek')}
+  <div class="tabs">${btn('en','English <small>+ перевод</small>',s.lang==='en'?'on':'')}${btn('ru','Русский',s.lang==='ru'?'on':'')}</div>
  ${link('play',s.started?(s.page==='credits'?'Мой финал':'Продолжить'):'Начать историю')}
  ${s.started?btn('recap','Посмотреть пролог без сброса игры','soft')+btn('reset','Начать заново','soft'):''}${gamelinks()}</div></section>`
 }
@@ -127,25 +128,30 @@ function photograph(type){
 function opening(recap=false){
  const step=recap?recapStep:s.i;
  const nameplate=(id,desc)=>`<div class="castLine">${avatar(id)}<div><b>${name(id)}</b><p>${both(desc)}</p></div></div>`;
- const frame=step===0?photograph('original'):step===1?'':photograph(original?'original':'billboard');
+ const ad=step===2&&!original;
+ const frame=step===1?'':`<div class="evidenceFrame ${ad?'streetAd':''}"><span>${tr(ad?'Friday · Hotel ad on Houston Street|Пятница · Реклама на Хьюстон-стрит':step===0?"Mara’s camera · Thursday|Камера Мары · Четверг":"Sent to Zoe · 8 pm|Отправлено Зои · 20:00")}</span>${photograph(ad?'billboard':'original')}</div>`;
  const pages=[
-  ()=>`${crumb(tr('Thursday · West Village|Четверг · Вест-Виллидж'),tr('The red umbrella|Красный зонт'))}
-  ${nameplate(6,'You play as Mara, a photographer in New York.|Ты играешь за Мару, фотографа из Нью-Йорка.')}
-  <p>${both('A hotel has hired you for its new ad, After Six. They want one photo of New York after work. Tomorrow it goes up on Houston Street.|Отель заказал тебе снимок для рекламы «После шести». Нужно показать Нью-Йорк после рабочего дня. Уже завтра твоя фотография появится на Хьюстон-стрит.')}</p>
-  <p>${both('Tonight the hotel is hosting a reading at a bookshop. A yellow cab stops outside. Just as you lift your camera, a red umbrella opens.|Сегодня отель проводит литературный вечер в книжном. У входа тормозит жёлтое такси. Ты поднимаешь камеру, и в этот момент раскрывается красный зонт.')}</p>`,
-  ()=>`${crumb(tr('Thursday · 8:34 pm|Четверг · 20:34'),tr('A message from Bea|Сообщение от Беа'))}
-  <p>${both('Your best friend Bea is about to read her dating column. Her message goes to your private group. Only you, Zoe, the organizer, and Liv, the florist, can see it.|Твоя лучшая подруга Беа сейчас будет читать свою колонку о свиданиях. Она пишет в закрытый чат, где кроме вас только Зои, организатор вечера, и Лив, хозяйка цветочной.')}</p>
+  ()=>`${crumb(tr('Thursday · 7:45 pm|Четверг · 19:45'),tr('My first big job|Мой первый большой заказ'))}
+  ${nameplate(6,'You’re Mara, a photographer in New York.|Ты играешь за Мару, фотографа из Нью-Йорка.')}
+  <p>${both('Tomorrow my photo goes up on a huge screen on Houston Street. I’ve already told Mom where to stand to get a good picture of it.|Завтра мою фотографию покажут на огромном экране на Хьюстон-стрит. Я уже объяснила маме, где встать, чтобы снять её целиком.')}</p>
+  <p>${both('The Mercer Vale Hotel wants a picture of New York after work. Outside the bookshop, a cab pulls up and a red umbrella opens. That’s my shot.|Отель Mercer Vale заказал мне снимок вечернего Нью-Йорка. У книжного останавливается такси, над дверцей раскрывается красный зонт. Есть кадр!')}</p>
+  <p>${both('My friend Zoe is designing the ad. She needs my photo by eight. She’ll add the words later.|Моя подруга Зои делает рекламу для отеля. Она ждёт снимок к восьми. Текст добавит позже.')}</p>`,
+  ()=>`${crumb(tr('Photo sent at 8 pm · 34 minutes later|Снимок отправлен в 20:00 · Через 34 минуты'),tr('Just between us|Только между нами'))}
+  <p>${both('Inside the bookshop, my best friend Bea is about to read her column about dating. I’m in the front row when my phone buzzes.|В книжном моя лучшая подруга Беа скоро выйдет к микрофону. Она будет читать свою колонку о свиданиях. Я сажусь в первый ряд, и тут у меня вибрирует телефон.')}</p>
+  <p>${both('It’s our group chat. Just Bea, Zoe, Liv and me. We all helped Bea pack when she left Dan.|Беа пишет в наш чат. Там только мы четверо — Беа, Зои, Лив и я. Когда Беа рассталась с Дэном, мы все помогали ей собирать вещи.')}</p>
   </div><div class="table-scene">${phone(`<div class="phone-top">${avatar(2)}<strong>${tr("Girls|Девочки")}</strong><small>${tr("4 people|4 участницы")}</small></div><div class="thread"><time>${tr("Thursday|Четверг")} · 20:34</time><small>${name(2)}</small>
-  <p>${both('Remember how I said I’d stopped seeing Dan? Well… I go over every Thursday to walk our dog. And I stay for dinner.|Помните, я говорила, что мы с Дэном расстались? В общем… каждый четверг я хожу к нему выгулять нашу собаку. И остаюсь на ужин.')}</p>
+  <p>${both('Okay, I still go to Dan’s every Thursday. To walk the dog. And, um, stay for dinner.|Девочки, я всё ещё хожу к Дэну по четвергам. Собаку выгулять. Ну и на ужин остаюсь.')}</p>
+  <p>${both('Even the doorman knows my day now.|Меня уже даже швейцар по четвергам ждёт.')}</p>
   <p>${both(quote)}</p>
   <p>${both('Please don’t tell my sister. She helped me move out.|Только сестре моей не говорите. Она же помогала мне от него съехать.')}</p></div>`,false,"20:34")}</div><div class="paper turnPage">`,
-  ()=>`${crumb(tr('Friday · Houston Street|Пятница · Хьюстон-стрит'),tr('That’s Bea’s line.|Это же слова Беа.'))}
-  <p>${both('At six, your mom sends a photo of the billboard. There’s the cab. The umbrella. And a line you’ve seen only once, in last night’s chat.|В шесть мама присылает фото билборда. Вот такси. Вот зонт. А над ним фраза, которую ты видела только во вчерашнем чате.')}</p>
-  ${btn('compare',tr(original?'Show the billboard|Показать рекламу':'Compare with my photo|Сравнить с моим снимком'),'choice','aria-pressed="'+original+'"')}
-  <p class="tip">${both('You approved the photograph. Who gave the hotel Bea’s words?|Ты разрешила отелю использовать фотографию. Кто передал им слова Беа?')}</p>
+  ()=>`${crumb(tr('Friday · 6:01 pm|Пятница · 18:01'),tr('Mom sends a photo|Фото от мамы'))}
+  <p>${both('“That’s my daughter!” Mom texts me from Houston Street. She’s taken a picture of the hotel ad on the big screen.|«Это моя дочь сняла!» Мама присылает с Хьюстон-стрит фото экрана. На нём уже крутится реклама отеля.')}</p>
+  <p>${both('There’s my yellow cab. Right above it is Bea’s joke about Dan. I read it twice. Every word matches last night’s message.|Узнаю своё жёлтое такси. А над ним — шутка Беа про Дэна. Открываю наш вчерашний чат. Слово в слово.')}</p>
+  ${btn('compare',tr(original?'See the ad again|Вернуться к рекламе':'What did I send Zoe?|Что я отправила Зои?'),'choice','aria-pressed="'+original+'"')}
+  <p class="tip">${both('My name is under the photo. Bea’s calling. How do I explain that I have no idea where Zoe got those words?|Под фотографией моё имя. Звонит Беа. Как ей объяснить, что я сама понятия не имею, откуда у Зои эта фраза?')}</p>
   ${recap?'':nameplate(2,'Incoming call|Входящий звонок')}`
  ];
- const next=[tr('Read the group chat|Открыть чат подруг'),tr('See the billboard on Friday|Пятница · Посмотреть рекламу'),recap?'Вернуться в игру':tr('Answer Bea|Ответить Беа')][step];
+ const next=[tr('Send Zoe the photo|Отправить снимок Зои'),tr('Friday · Open Mom’s photo|Пятница · Открыть фото от мамы'),recap?(cover?'К началу игры':'Вернуться в игру'):tr('Answer Bea|Ответить на звонок Беа')][step];
  return `<section class="book opening chapter step${step}">${frame}<div class="paper">
  <div class="tools chapterHead"><small>${tr('Prologue|Пролог')}　${step+1} / 3</small>${chip()}</div>
  ${pages[step]()}
@@ -202,6 +208,7 @@ function updateConversation(body){
  const next=template.content.firstElementChild;
  if(old.dataset.cast!==next.dataset.cast)return false;
  const screen=old.querySelector('.screen'), replacement=next.querySelector('.screen');
+ if(replacement.dataset.speaker)screen.dataset.speaker=replacement.dataset.speaker;
  screen.toggleAttribute('data-advance',replacement.hasAttribute('data-advance'));
  const actors=replacement.querySelectorAll('.actor');
  screen.querySelectorAll('.actor').forEach((el,j)=>el.classList.toggle('active',actors[j].classList.contains('active')));
@@ -212,8 +219,15 @@ function updateConversation(body){
 }
 
 function sceneArt(bg,actors=[],talk=-1,attrs=''){
+ if(bg==='cafe'&&actors.length===3){
+  return `<div class="screen booth" data-speaker="${talk}" ${attrs}>
+  ${pic('thursday-cafe','room','Беа, Зои и Лив за столиком в кафе')}
+  <i class="candle"></i><i class="steam"></i><i class="rainGlass"></i>
+  <span class="place">${where.cafe}</span>${s.contacts[2]?btn('chat2',icon('phone')+'Чат с Беа','device-prop'):''}
+  </div>`
+ }
  return `<div class="screen ${actors.length?"occupied":""} scene-${bg} ${['sofa','party','stadium'].includes(bg)?'group':''}" ${attrs}>${pic(bg,'room',where[bg]||'')}<i class="light"></i><div class="cast num${actors.length}">${actors.map((id,j)=>`<div class="actor ${id===talk?'active':''}" data-person="${id}" style="--j:${j}">${pic('p'+id,'poses',namesRu[id])}${id<3?'<i class="eyes e'+id+'" style="background-image:url('+src('p'+id)+')"></i>':''}</div>`).join('')}</div>
- ${bg==='cafe'&&actors.includes(2)&&s.contacts[2]?btn('chat2',pic('iphone18','','')+'<span>Телефон Беа</span>','device-prop'):''}
+ ${bg==='cafe'&&actors.includes(2)&&s.contacts[2]?btn('chat2',icon('phone')+'<span>Чат с Беа</span>','device-prop'):''}
  ${where[bg]?'<span class="place">'+icon('pin')+where[bg]+'</span>':''}</div>`
 }
 function dialogue(){
@@ -376,8 +390,6 @@ function chat(){
  ${bea&&s.phase>=2?`<details class="chat-evidence"><summary>Вложение · Скрин закрытого чата</summary>
  <small>Четверг · 20:34 · Чат подруг</small><p><b>${name(2)}</b><br>${both(quote)}</p>
  <p>${both("Please don’t tell my sister. She helped me move out.|Только сестре моей не говорите. Она же помогала мне от него съехать.")}</p></details>`:''}
- ${bea?`<details class="device-details"><summary class="phone-attachment">${pic('iphone18','','')}<span>iPhone 18 · ${name(2)}</span><span class="device-expand" aria-hidden="true">＋</span></summary>
- ${pic('iphone18','device-full','iPhone 18 Беа на столике в кафе')}</details>`:''}
  </div><div class="ios-actions"><div class="ios-label ${replies?"":"quiet"}">${replies?'Выберите ответ':'iMessage'}${chip()}</div>${replies}</div>`,bea);
 }
 function replyButton(action,v){
@@ -470,7 +482,7 @@ function render(top=true){
  if(cover)warmAssets(['taxi','mara-mirror','p0','p1','p2']);
  if(!cover&&s.page==='opening')warmAssets(['books','taxi','laptop','iphone18']);
  if(s.page==='pin')warmAssets(['negative']);
- if(!cover&&s.page==='dress')warmAssets(['city','night','walk'+draft]);
+ if(!cover&&s.page==='dress')warmAssets(['thursday-cafe','city','night','walk'+draft]);
  if(!cover&&s.page==='intro')warmAssets(['vanity-night','iphone18','look0','look1','look2','look3']);
  if(!cover&&s.page==='street')warmAssets([...targets().map(i=>places[i]),'p0','p1','p2','p3','p4','p5']);
  bridge()
@@ -543,6 +555,7 @@ function interact(a){
   case 'lang':s.lang=s.lang==='en'?'ru':'en';trans=false;return change();
   case 'tr':trans=!trans;return change();
   case 'begin':if(!s.contacts[2])notify(2,beaTexts[0],true);return page('intro');
+  case 'peek':recapStep=1;original=false;return show('recap');
   case 'recap':recapStep=0;original=false;return show('recap');
   case 'compare':original=!original;return change();
   case 'previous':case 'forward':{
@@ -667,4 +680,8 @@ function bridge(){
 }
 $('#tgbridge').addEventListener('load',bridge);
 render()
+if(new URLSearchParams(location.search).get('prologue')==='7'){
+ if(s.started)interact('recap');
+ else interact('play');
+}
 })();
