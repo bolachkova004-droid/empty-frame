@@ -929,3 +929,13 @@ header>.square{justify-self:start}
  .title .poster{min-height:0;align-self:center;aspect-ratio:1;width:100%}
  .title .mast{font-size:clamp(74px,10.6vw,120px)}
 }
+
+/* The overlay and the underlying plate share the same camera and crop. */
+.castImage{position:relative}
+.castImage img{display:block}
+canvas.expression{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.castImage .expression{border:1px solid transparent}
+.panorama .expression{object-position:var(--x) 0}
+.title .poster .expression{object-position:50% 32%}
+.sidePortrait .expression{object-position:55% 0}
+.beaView .sidePortrait .expression{object-position:51% 20%}

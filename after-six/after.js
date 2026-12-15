@@ -528,7 +528,7 @@ function castGuide(){
  const [shot,role,copy]=bios[selectedPerson];
  return `<div class="eyebrow">После шести</div><h2>Кто есть кто</h2>
   <div class="portraitList">${[6,2,0,1,3,4,5].map(i=>btn('person'+i,avatar(i)+namesRu[i],'','aria-pressed="'+(selectedPerson===i)+'"')).join('')}</div>
-  <div class="personInfo" aria-live="polite">${pic('retro-'+shot,'',shots[shot])}
+  <div class="personInfo" aria-live="polite"><div class="castImage">${pic('retro-'+shot,'',shots[shot])}</div>
   <h3>${namesRu[selectedPerson]} <small>· ${role}</small></h3><p>${copy}</p></div>
   ${btn('exit',icon('back')+(cover?'На обложку':'К игре'),'soft')}`
 }
@@ -579,6 +579,7 @@ function show(k,keep=false){
  panel.innerHTML=`<section class="sheet ${k}" role="dialog" aria-modal="true" aria-label="Игровая панель">${btn('exit',icon('close'),'square x','aria-label="Закрыть"')}${content}</section>`;
  panel.scrollTop=0;if(k==='chat'||k==='inbox')panel.querySelector('.handset-glass').append(panel.querySelector('.x'));panel.querySelector('.x').focus({preventScroll:true});
  if(k==='chat'){const el=panel.querySelector('.thread');el.scrollTop=el.scrollHeight}
+ if(typeof expressionRig!=="undefined")expressionRig.sync(panel,s.still,k,false);
  bridge()
 }
 function hide(){
@@ -610,6 +611,7 @@ function render(top=true){
  if(!cover&&s.page==='intro')warmAssets(['vanity-night','iphone18','retro-look0','retro-look1','retro-look2','retro-look3']);
  if(!cover&&s.page==='street')warmAssets([...targets().map(i=>places[i]),'retro-face3','retro-face4','retro-face5']);
  if(!cover&&s.page==='street'&&targets().includes(3))warmAssets([s.phase===6?'retro-felix-window':'retro-felix-desk']);
+ if(typeof expressionRig!=="undefined")expressionRig.sync(app,s.still,s.page+"-"+s.i,["night","column","party","finale"].includes(s.page)&&app.querySelector(".panorama")?.dataset.speaker==="6");
  if(!cover&&s.page==='date'&&s.meet===5)warmAssets(['retro-felix-coffee']);
  if(!cover&&s.page==='felix')warmAssets(['retro-felix-shelf']);
  if(!cover&&s.page==='party')warmAssets(['retro-felix-river','retro-kit-river','retro-adrian-river','retro-friends']);
