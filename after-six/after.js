@@ -29,6 +29,7 @@ const name=i=>(s.lang==='ru'?namesRu:names)[i],src=k=>'art/'+(modernArt[k]||k)+'
 const pic=(k,c='',alt='')=>`<img draggable="false" alt="${alt}" src="${src(k)}" class="${c}">`;
 const both=t=>`${tr(t)}${trans&&s.lang!=='ru'&&t?.includes('|')?'<span class="ru">'+t.split('|')[1]+'</span>':''}`;
 const symbols={
+ zoom:'M16 16l5 5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M6 10h8M10 6v8',
  phone:'M7 6h10v13H7z M9 6V3h6v3 M7 9h10M10 15h4M8 19v2h8v-2',
  notes:'M6 3h13v18H6z M3 6h5M3 10h5M3 14h5M3 18h5M11 8h5M11 12h5',
  coat:'M10 5a2 2 0 1 1 3 2q-1 1-1 3L2 17v2h20v-2l-10-7',
@@ -41,7 +42,7 @@ const symbols={
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${symbols[k]}"/></svg>`;
 const btn=(a,t,c='',extra='')=>`<button data-a="${a}" class="${c}" ${extra}>${t}</button>`;
 const link=(a,t)=>btn(a,t+icon('arrow'),'primary');
-const avatar=i=>`<i class="avatar ${i===6?'mara':''}" style="background-image:url(${src(i===6?'mara-mirror':'p'+i)})"></i>`;
+const avatar=i=>`<i class="avatar ${i===6?'mara':i===5?'felixFace':''}" style="background-image:url(${src('ny-face'+i)})"></i>`;
 const crumb=(title,desc='')=>`<div class="eyebrow">${title}</div>${desc?'<h2>'+desc+'</h2>':''}`;
 const chip=()=>s.lang==='en'?btn('tr',trans?'Скрыть перевод':'Перевод','soft'):'';
 const gamelinks=()=>'<div class="links"><a href="../">The Empty Frame</a><i>◆</i><a href="../../frostwood-k7q2/">Frostwood</a></div>';
@@ -145,6 +146,7 @@ function title(){
  <div class="coverNote">${avatar(2)}<div><b>Беа</b> <small>18:01</small><p>Мар, ты им наш чат показала?</p></div></div>
  <div class="tabs" role="group" aria-label="Язык истории">${btn('en','English <small>+ перевод</small>',s.lang==='en'?'on':'','aria-pressed="'+(s.lang==='en')+'"')}${btn('ru','Русский',s.lang==='ru'?'on':'','aria-pressed="'+(s.lang==='ru')+'"')}</div>
  ${link('play',s.started?(resume?'Продолжить · '+sceneName():'Мой финал'):'Прочитать сообщение Беа')}
+ ${btn('people','Кто есть кто','castLink soft')}
  ${s.started?btn('recap','Прочитать начало без потери прогресса','soft'):''}
  </div></section>`
 }
@@ -216,7 +218,7 @@ function pickFriend(){
 function friendScene(){
  const id=s.flags.pov,x=accounts[id],done=s.flags.side!==undefined,step=s.checked,bea=id===2;
  const options=step?x.choices:x.answers;
- return `<section class="book viewpoint ${bea?'beaView':''}"><div class="screen">${bea&&!step?phone(`<div class="phone-top">${avatar(2)}<strong>${name(2)}</strong><small>${tr('Sent · Thursday|Отправлено в четверг')}</small></div><div class="thread">${x.files.map(([n,v])=>`<time>${n}</time><p class="out">${both(v)}</p>`).join('')}</div>`,true,'20:41'):pic(bea?'iphone18':id?'flowers':'hotel','room')}
+ return `<section class="book viewpoint ${bea?'beaView':''}"><div class="screen sidePortrait">${bea&&!step?phone(`<div class="phone-top">${avatar(2)}<strong>${name(2)}</strong><small>${tr('Sent · Thursday|Отправлено в четверг')}</small></div><div class="thread">${x.files.map(([n,v])=>`<time>${n}</time><p class="out">${both(v)}</p>`).join('')}</div>`,true,'20:41'):pic(['ny-zoe','ny-liv','ny-bea'][id],'room')}
  <div class="identity" ${bea&&!step?"hidden":""}>${avatar(id)}<div>${tr('Playing as|Вы играете за')}<h2>${name(id)}</h2></div></div>
  </div><div class="paper">${crumb(bea?'iPhone 18 · '+name(id):name(id)+' · '+tr('Friday|Пятница'),tr(x.hook))}
  <p class="talk" aria-live="polite">${both(done?x.reply[s.flags.side]:step?x.prompt:x.lead)}</p>
@@ -249,29 +251,54 @@ function updateConversation(body){
  const screen=old.querySelector('.screen'), replacement=next.querySelector('.screen');
  if(replacement.dataset.speaker)screen.dataset.speaker=replacement.dataset.speaker;
  
- const actors=replacement.querySelectorAll('.actor');
- screen.querySelectorAll('.actor').forEach((el,j)=>el.classList.toggle('active',actors[j].classList.contains('active')));
  old.querySelector('.paper').replaceWith(next.querySelector('.paper'));
  app.querySelector('header').outerHTML=header();
  app.querySelector('nav').outerHTML=footer();
  return true
 }
 
-function sceneArt(bg,actors=[],talk=-1,attrs=''){
- if(bg==='cafe'&&actors.length===3){
-  return `<div class="screen booth" data-speaker="${talk}" ${attrs}>
-  ${pic('thursday-cafe','room','Беа, Зои и Лив за столиком в кафе')}
-  <i class="candle"></i><i class="steam"></i><i class="rainGlass"></i>
-  <span class="place">${where.cafe}</span>${s.contacts[2]?btn('chat2',icon('phone')+'Чат с Беа','device-prop'):''}
-  </div>`
- }
- return `<div class="screen ${actors.length?"occupied":""} scene-${bg} ${['sofa','party','stadium'].includes(bg)?'group':''}" ${attrs}>${pic(bg,'room',where[bg]||'')}<i class="light"></i><div class="cast num${actors.length}">${actors.map((id,j)=>`<div class="actor ${id===talk?'active':''}" data-person="${id}" style="--j:${j}">${pic('p'+id,'poses',namesRu[id])}${id<3?'<i class="eyes e'+id+'" style="background-image:url('+src('p'+id)+')"></i>':''}</div>`).join('')}</div>
- ${bg==='cafe'&&actors.includes(2)&&s.contacts[2]?btn('chat2',icon('phone')+'<span>Чат с Беа</span>','device-prop'):''}
- ${where[bg]?'<span class="place">'+icon('pin')+where[bg]+'</span>':''}</div>`
+// Each encounter is drawn in its own location. The same set stays mounted
+// through the dialogue so the camera only moves when the speaker changes.
+function shotFor(bg,actors){
+ const id=actors[0];
+ if(bg==='bridge')return ['kit-river','adrian-river','felix-river'][id-3]||'friends';
+ if(['sofa','stadium','party'].includes(bg))return bg;
+ if(bg==='laptop')return ({intro:'call',truth:'proof',night:'mara',column:'mara'})[s.page];
+ if(!actors.length)return;
+ if(actors.length>1)return bg==='roof'?'terrace':id===0?'supper':'cafe';
+ if(id===5)return ({felix:'felix-desk',felix2:'felix-shelf',date:'felix-window',afterdate:'felix-coffee'})[s.page]||'felix-book';
+ if(id===4)return bg==='roof'?'adrian-date':'adrian';
+ if(id===3)return ['date','afterdate'].includes(s.page)?'kit-date':'kit';
+ return ['zoe','liv','bea'][id]
 }
-function callArt(){
- return `<div class="screen caller">${pic('laptop','room','У окна в квартире Мары')}
- <div class="callStrip">${avatar(2)}<span><small>Телефонный разговор</small><strong>${name(2)}</strong></span><i class="voice" aria-hidden="true">${[10,20,14,25,11,17,8].map((v,j)=>'<i style="height:'+v+'px;animation-delay:-'+j*.21+'s"></i>').join('')}</i></div></div>`
+const shots={
+ 'felix-window':'Феликс смотрит в окно книжного','felix-book':'Феликс достаёт книгу с полки',
+ 'felix-desk':'Феликс за прилавком книжного магазина','felix-shelf':'Феликс у стеллажа с книгами',
+ 'felix-coffee':'Феликс за кофе после закрытия','felix-river':'Феликс на набережной',
+ kit:'Кит у рояля','kit-date':'Вечер с Китом в джаз-клубе','kit-river':'Кит у Бруклинского моста',
+ adrian:'Эдриан в холле отеля','adrian-date':'Эдриан за ужином на террасе','adrian-river':'Эдриан на рассвете',
+ call:'Беа звонит Маре с улицы в Сохо',bea:'Беа у окна в кафе',zoe:'Зои в отеле',liv:'Лив в мастерской',
+ proof:'Зои проверяет фотографии на ноутбуке',mara:'Мара за своим столом',
+ cafe:'Беа, Зои и Лив в кафе',supper:'Вечер с подругами',sofa:'Подруги рассматривают фотографии',
+ stadium:'Девушки на бейсбольном матче',terrace:'Подруги на террасе отеля',
+ party:'Общий снимок на вечеринке',friends:'Утро с подругами у моста'
+};
+function sceneArt(bg,actors=[],talk=-1){
+ const shot=shotFor(bg,actors);
+ if(!shot)return `<div class="screen scene-${bg}">${pic(bg,'room',where[bg]||'')}<i class="light"></i>${where[bg]?'<span class="place">'+icon('pin')+where[bg]+'</span>':''}</div>`;
+ const group=['cafe','supper','sofa','stadium','terrace','party','friends'].includes(shot);
+ const booth=shot==='cafe'||shot==='supper';
+ const call=shot==='call';
+ const location=call?'Сохо · Звонок Беа':where[bg];
+ return `<div class="screen panorama take-${shot}${group?' ensemble':''}${booth?' booth':''}" data-speaker="${talk}">
+  <div class="view">${pic('ny-'+shot,'room',shots[shot])}
+   <i class="glow" aria-hidden="true"></i>
+   ${['bea','cafe','felix-window','felix-desk','felix-book','felix-coffee','proof'].includes(shot)?'<i class="rainGlass" aria-hidden="true"></i>':''}
+  </div>
+  ${bg==='cafe'&&actors.includes(2)&&s.contacts[2]?'':'<span class="place">'+icon(call?'phone':'pin')+location+'</span>'}
+  ${btn('focusShot',icon('zoom')+'<span>Крупнее</span>','zoomShot','aria-pressed="false"')}
+  ${bg==='cafe'&&actors.includes(2)&&s.contacts[2]?btn('chat2',icon('phone')+'Чат с Беа','device-prop'):''}
+ </div>`
 }
 function dialogue(){
  const c=scenes(s),[p,t]=c.lines[s.i],last=s.i===c.lines.length-1,opts=last?c.opts:[];
@@ -279,7 +306,7 @@ function dialogue(){
  const options=reply?callChoices.map(([text],j)=>btn('answer'+j,'<b class="num">'+(j+1)+'</b><span>'+both(text)+'</span>','choice')).join(''):
  last?opts.map(([text],i)=>btn('pick'+i,(opts.length>1?'<b class="num">'+(i+1)+'</b>':'')+'<span>'+both(text)+'</span>'+icon('arrow'),opts.length===1?'primary':'choice')).join(''):link('next',s.page==='intro'?'Продолжить разговор':'Дальше');
  const saveBtn=btn('phrase',icon('star')+(s.saved.includes(t)?'В дневнике':'Сохранить фразу'),'soft');
- return `<section class="book conversation" data-cast="${c.bg}-${c.actors.join('-')}">${s.page==='intro'?callArt():sceneArt(c.bg,c.actors,p)}
+ return `<section class="book conversation" data-cast="${c.bg}-${c.actors.join('-')}${shotFor(c.bg,c.actors)||''}">${sceneArt(c.bg,c.actors,p)}
  <section class="paper"><div class="who">${p<7?avatar(p):''}<h2>${name(p)}${p===6?' <span class="youTag">'+tr('You|Вы')+'</span>':''}</h2><small>${s.i+1} / ${c.lines.length}</small></div><p class="talk" aria-live="polite">${both(t)}</p>
  <div class="tools">${chip()}${saveBtn}</div>
  <div class="decisions">${reply||opts.length>1?'<div class="pickPrompt">'+(reply?'Что сказать Беа?':'Выбери один вариант')+'</div>':''}${options}</div></section></section>`
@@ -487,9 +514,27 @@ function journal(){
 function canJoin(){
  return s.started&&s.flags.side===undefined&&s.phase>=2&&s.phase<7&&!['pov','side','invites','dress'].includes(s.page)
 }
+let selectedPerson=6;
+const bios=[
+ ['zoe','Куратор','Зои устроила чтения в книжном и собрала макет для отеля. У неё на рабочем столе пять файлов с названием «финал».'],
+ ['liv','Флорист','Лив украсила зал для чтений. Отель до сих пор должен ей шестьсот долларов и уже прислал новый заказ.'],
+ ['bea','Колумнистка','Беа пишет об отношениях. Вчера в чате она пошутила про бывшего. Сегодня эту шутку читает весь Сохо.'],
+ ['kit','Пианист','Кит играет в джаз-клубе. На чтениях он сидел за пультом и записывал звук. С Марой они всё никак не выберут вечер для свидания.'],
+ ['adrian','Арт-директор','Эдриан отвечает за рекламу отеля. Когда-то они с Марой жили вместе. У неё до сих пор лежат его вещи.'],
+ ['felix-shelf','Владелец книжного','Феликс отодвинул стеллажи, расставил стулья и сам снял чтения на видео. После закрытия здесь можно выпить с ним кофе.'],
+ ['mara','Фотограф','Ты играешь за Мару. Отель купил твой снимок жёлтого такси. Ты впервые видишь рекламу и сразу узнаёшь подпись под фото.']
+];
+function castGuide(){
+ const [shot,role,copy]=bios[selectedPerson];
+ return `<div class="eyebrow">После шести</div><h2>Кто есть кто</h2>
+  <div class="portraitList">${[6,2,0,1,3,4,5].map(i=>btn('person'+i,avatar(i)+namesRu[i],'','aria-pressed="'+(selectedPerson===i)+'"')).join('')}</div>
+  <div class="personInfo" aria-live="polite">${pic('ny-'+shot,'',shots[shot])}
+  <h3>${namesRu[selectedPerson]} <small>· ${role}</small></h3><p>${copy}</p></div>
+  ${btn('exit',icon('back')+(cover?'На обложку':'К игре'),'soft')}`
+}
 function menu(){
  return `${crumb('IRIS SCHOOL','После шести')}<p>${stored?'Игра автоматически сохраняется на этом устройстве.':'В этом окне недоступно сохранение. Не закрывайте игру до финала.'}</p>
- ${btn('recap','Посмотреть пролог','choice')}
+ ${btn('recap','Посмотреть пролог','choice')}${btn('people','Кто есть кто','choice')}
  ${canJoin()?btn('catchup','Сыграть эпизод за подругу','choice'):''}
  ${btn('mute','Звуки · '+(s.mute?'выкл':'вкл'),'choice')}${btn('still','Анимация · '+(s.still?'выкл':'вкл'),'choice')}${btn('lang','Язык диалогов · '+(s.lang==='ru'?'Русский':'English'),'choice')}
  ${btn('home','На обложку','choice')}${btn('reset','Начать заново','soft')}${gamelinks()}`
@@ -510,6 +555,7 @@ function show(k,keep=false){
  panel.hidden=false;app.inert=true;document.body.classList.add('overlay');
  let content='';
  switch(k){
+ case 'people':content=castGuide();break;
  case 'guide':content=guide();break;
  case 'recap':content=opening(true);break;
  case 'map':content=areaMap();break;
@@ -557,12 +603,16 @@ function render(top=true){
  }
  if(!cover&&s.page==='street')resume();
  if(!cover&&s.page==='opening'&&s.i===0)app.querySelector('.thread')?.setAttribute('aria-label','Переписка с Беа');
- if(cover)warmAssets(['iphone18','taxi','mara-mirror','p0','p1','p2']);
- if(!cover&&s.page==='opening')warmAssets(['taxi','bryant','iphone18','p2']);
+ if(cover)warmAssets(['iphone18','taxi','ny-face6','ny-face0','ny-face1','ny-face2']);
+ if(!cover&&s.page==='opening')warmAssets(['taxi','bryant','iphone18','ny-call']);
  if(s.page==='pin')warmAssets(['negative']);
- if(!cover&&s.page==='dress')warmAssets(['thursday-cafe','city','night','walk'+draft]);
+ if(!cover&&s.page==='dress')warmAssets(['ny-cafe','city','night','walk'+draft]);
  if(!cover&&s.page==='intro')warmAssets(['vanity-night','iphone18','look0','look1','look2','look3']);
- if(!cover&&s.page==='street')warmAssets([...targets().map(i=>places[i]),'p0','p1','p2','p3','p4','p5']);
+ if(!cover&&s.page==='street')warmAssets([...targets().map(i=>places[i]),'ny-face3','ny-face4','ny-face5']);
+ if(!cover&&s.page==='street'&&targets().includes(3))warmAssets([s.phase===6?'ny-felix-window':'ny-felix-desk']);
+ if(!cover&&s.page==='date'&&s.meet===5)warmAssets(['ny-felix-coffee']);
+ if(!cover&&s.page==='felix')warmAssets(['ny-felix-shelf']);
+ if(!cover&&s.page==='party')warmAssets(['ny-felix-river','ny-kit-river','ny-adrian-river','ny-friends']);
  bridge()
 }
 function page(next){
@@ -628,8 +678,23 @@ function rewind(){
 function interact(a){
  sound('tap');
  const n=Number(a.slice(-1));
+ if(a.startsWith('person')){
+  selectedPerson=n;
+  show('people');
+  panel.querySelector('[data-a='+a+']').focus({preventScroll:true});
+  return
+ }
  switch(a){
   case 'en':case 'ru':s.lang=a;trans=false;return change();
+  case 'people':return show('people');
+  case 'focusShot':{
+   const camera=(overlay?panel:app).querySelector('.panorama');
+   if(!camera)return;
+   const close=camera.classList.toggle('closeup'),b=camera.querySelector('.zoomShot');
+   b.setAttribute('aria-pressed',String(close));
+   b.innerHTML=icon(close?'back':'zoom')+'<span>'+(close?'Общий план':'Крупнее')+'</span>';
+   return
+  }
   case 'lang':s.lang=s.lang==='en'?'ru':'en';trans=false;return change();
   case 'tr':{
    trans=!trans;change();
