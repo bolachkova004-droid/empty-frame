@@ -63,6 +63,44 @@ function prepare(img,key){
 }
 
 // Upper lid tracks a longer arc than the lower lid. A narrow edge carries the lashes.
+// Glances in close shots. The iris rotates behind the lashes. The lids
+// mask the pupil, so makeup, glasses and the rest of the plate stay fixed.
+function glance(c,eye,id,dx,weight){
+ const {x,y,w,h,a,skin}=eye;
+ c.save();c.translate(x,y);c.rotate(a);
+ c.globalAlpha=weight;
+ const r=w*.465;
+ c.beginPath();c.moveTo(-r,0);c.bezierCurveTo(-r*.53,-h*.64,r*.6,-h*.64,r,0);
+ c.bezierCurveTo(r*.52,h*.61,-r*.55,h*.61,-r,0);c.closePath();c.clip();
+ const white=c.createLinearGradient(0,-h*.46,0,h*.46);
+ const v=Math.max(95,Math.min(177,skin[0]*.91+15));
+ const sclera=[v,v*.94,v*.85];
+ white.addColorStop(0,rgb(sclera,.26));white.addColorStop(.7,rgb(sclera));white.addColorStop(1,rgb(sclera,.65));
+ c.fillStyle=white;c.fill();
+ const iris=w*.215;
+ c.translate(dx*w,-.08*h);
+ const hue=['#75624d','#4c3227','#626441','#462f26','#635545','#55382a','#513428'][id];
+ const colour=c.createRadialGradient(0,iris*.42,.4,0,0,iris);
+ colour.addColorStop(0,hue);colour.addColorStop(.66,hue);colour.addColorStop(1,'#21191a');
+ function disc(x,y,r,fill){c.fillStyle=fill;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+ disc(0,0,iris,colour);disc(0,0,iris*.52,'#120d0c');disc(-iris*.3,-iris*.18,iris*.14,'#dbc9aeb3');
+ c.translate(-dx*w,.08*h);c.fillStyle='#160c0d60';c.fillRect(-r,-h*.6,w,h*.48);
+ c.restore()
+}
+const glancePlates=new Set(['cafe','bea','zoe','liv','kit','adrian','felix-shelf','felix-coffee','call','mara','cover']);
+function attention(actor,now,c){
+ const age=now-actor.lookAt;
+ if(age<0)return actor.lookAt;
+ if(age>actor.hold){
+  actor.lookAt=now+4300+Math.random()*4900;
+  if(live.key!=='cafe')actor.turn*=-1;
+  return actor.lookAt
+ }
+ const blend=ease(Math.min(1,age/160,(actor.hold-age)/230));
+ for(const eye of actor.eyes)glance(c,eye,actor.id,actor.turn,blend*.94);
+ return age>160&&age<actor.hold-230?actor.lookAt+actor.hold-230:now
+}
+
 function eyelid(c,{x,y,w,h,a,shade,skin},amount){
  c.save();c.translate(x,y);c.rotate(a);
  c.globalAlpha=Math.min(1,amount*5);
@@ -138,6 +176,7 @@ function tick(){
  ctx.clearRect(0,0,canvas.width,canvas.height);
  let due=Infinity;
  for(const p of cast){
+  if(glancePlates.has(live.key))due=Math.min(due,attention(p,now,ctx));
   const age=now-p.next;
   if(age>=p.span){
    p.next=now+3800+Math.random()*3700;
@@ -188,6 +227,15 @@ function start(){
  const time=saved?.line===line?saved.time:performance.now();
  lastLine.set(img,{line,time});
  live.events=live.f.cast.some(p=>p.id===speaker&&p.mouth.w)?cadence(live.text,speaker,time):[];
+ if(glancePlates.has(key)){
+  const order=[2,0,1],cue=order.indexOf(speaker);
+  live.f.cast.forEach((p,i)=>{
+   const listener=key==='cafe'&&cue!==-1&&p.id!==speaker;
+   p.hold=listener?1640:950;
+   p.lookAt=time+(listener?310+i*290:1500+1130*i)+Math.random()*240;
+   p.turn=listener?Math.sign(cue-i)*.202:((i+p.id)%2?-.135:.135);
+  });
+ }
  cancel();tick()
 }
 function sync(root,still,part,silent){

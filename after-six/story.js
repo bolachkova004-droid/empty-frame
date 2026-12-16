@@ -12,7 +12,7 @@ const locations=['Квартира','Кафе','Цветочная','Книжн�
 const places=['home','cafe','flowers','books','jazz','hotel'];
 const manPlace={3:4,4:5,5:3,6:1};
 const times=['Пт · 18:01','Пт · 18:20','Пт · 19:10','Пт · 20:05','Пт · 23:40','Сб · 13:15','Сб · 19:30','Сб · 23:25','Вс · 19:45','Пн · 06:10'];
-const wardrobe=['Scarlet · Красное платье','SoHo · Костюм с кедами','Downtown · Джинсы и водолазка','Noir · Шёлк и кожаная куртка'];
+const wardrobe=['Scarlet · Красное платье','SoHo · Костюм с кедами','Downtown · Джинсы и водолазка','Noir · Шёлк и кожаная куртка','Taxi · Тренч и ботильоны','Varsity · Бомбер и кеды','Jade · Атласное платье','Ivy · Свитер и тартан'];
 const beauty = {
  lip: {label:'Помада', options:[
   {name:'Чайная роза', color:'#b77e73'},
@@ -39,7 +39,11 @@ const styleLine=[
  "The red dress is doing all the talking. I’ll try to get a word in.|Красное платье уже всё сказало за тебя. Попробую вставить хоть слово.",
  "A suit and sneakers. Are we signing a deal or running away?|Костюм и кеды. Мы заключаем сделку или сбегаем?",
  "Jeans. Good. I know a fire escape with a better view than the hotel.|Джинсы. Отлично. Я знаю пожарную лестницу, откуда вид лучше, чем из отеля.",
- "Silk and leather. I can’t tell if you’re here to dance or steal my car.|Шёлк и кожа. Ты пришла танцевать или угнать мою машину."
+ "Silk and leather. I can’t tell if you’re here to dance or steal my car.|Шёлк и кожа. Ты пришла танцевать или угнать мою машину?",
+ "I spotted that coat three blocks away. For a second I thought my cab was here.|Твой плащ за три квартала видно. Издалека прямо как жёлтое такси.",
+ "Wait, is that my old school jacket? Check the left pocket for gum.|Погоди, это же бомбер моей школы! Проверь, в левом кармане может быть жвачка.",
+ "You got the green one! We walked past that window four times.|Всё-таки купила зелёное! Мы же четыре раза мимо той витрины прошли.",
+ "Those boots are perfect. Fancy a walk through the park after this?|В таких сапогах можно весь парк обойти. Прогуляемся потом?"
 ];
 const clues={
  3:"The reading started at 8:40 pm. The third speaker came on 15 minutes later.|Чтения начались в 20:40. Третья участница вышла через 15 минут.",
@@ -178,7 +182,11 @@ function scenes(s){
    5:"Then let’s start small. One chapter. I’ll read the odd pages.|Давай начнём с малого. Одна глава. Я читаю нечётные страницы.",
    6:"First one to check her phone buys breakfast. Mara, the camera counts too.|Кто первой проверит телефон, оплачивает завтрак. Мара, камера тоже считается."
   })[m]),
-  nar(["A street photographer takes my picture. For once, I ask to see it before I say yes.|Уличный фотограф снимает меня. Впервые прошу показать кадр, прежде чем дать согласие.","On the walk back, I run up the station steps and catch the last train. The sneakers have paid for themselves.|На обратном пути взбегаю по ступенькам и успеваю на последнюю электричку. Кеды себя окупили.","We end up sitting on the fire escape, counting yellow cabs. At forty, I lose count.|Сидим на пожарной лестнице и считаем жёлтые такси. На сорока я сбиваюсь.","In my jacket pocket I find an old ticket from the reading. On the back is a tiny sketch of all four of us.|В кармане куртки нахожу билет с тех чтений. На обороте крошечный рисунок нас четверых."][s.dateLook??look]),
+  nar(["A street photographer takes my picture. For once, I ask to see it before I say yes.|Уличный фотограф снимает меня. Впервые прошу показать кадр, прежде чем дать согласие.","On the walk back, I run up the station steps and catch the last train. The sneakers have paid for themselves.|На обратном пути взбегаю по ступенькам и успеваю на последнюю электричку. Кеды себя окупили.","We end up sitting on the fire escape, counting yellow cabs. At forty, I lose count.|Сидим на пожарной лестнице и считаем жёлтые такси. На сорока я сбиваюсь.","In my jacket pocket I find an old ticket from the reading. On the back is a tiny sketch of all four of us.|В кармане куртки нахожу билет с тех чтений. На обороте крошечный рисунок нас четверых.",
+   "It starts to pour. I pull my collar up and we share a paper bag of hot chestnuts under an awning.|Льёт как из ведра. Я поднимаю воротник, и мы вдвоём едим горячие каштаны под навесом.",
+   "There really is gum in the pocket. Also a ticket for a Knicks game from 2009.|В кармане и правда жвачка. А ещё билет на матч «Никс» за 2009 год.",
+   "The dress catches the light in a shop window. I ask for a picture of the two of us.|В витрине так красиво отражается зелёный атлас, что я прошу нас сфотографировать.",
+   "We walk all the way to the reservoir. By the time we get there I know every dog on our block.|Мы доходим до водохранилища. По дороге я успеваю выучить клички всех собак в нашем квартале."][s.dateLook??look]),
   ...(s.dateBeauty ? [nar([
    "Back in the taxi, the scent of iris is still on my scarf.|В такси я всё ещё чувствую запах ириса на шарфе.",
    "My scarf smells of amber and vanilla. I tuck it closer to my neck.|От шарфа пахнет амброй и ванилью. Я поправляю его у шеи.",
