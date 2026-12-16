@@ -155,7 +155,7 @@ function scene(id,spots,alt) {
     const done=S.opened.includes(s.id);
     return `<button class="hs${done?' done':''}" style="left:${s.xy[0]}%;top:${s.xy[1]}%;--n:${i}" data-spot="${id}:${s.id}" aria-label="${esc(lbl(s))}" title="${esc(lbl(s))}"><i>${done?icon('check',15):i+1}</i></button>`;
   }).join('');
-  return `<div class="scene${npc?' closeup':''}" data-scene="${room}" ${p?`data-actor="${p.id}"`:''}><img class="plate" alt="${esc(alt||'')}" src="art/${npc?'portrait-'+npc.id:actorArt(room)}.webp" draggable="false" fetchpriority="high">${npc?'':sceneFigure(p,false)}<canvas class="life" aria-hidden="true"></canvas>${npc?'<button class="focus" data-zoom aria-pressed="false">'+icon('zoom',17)+'Крупнее</button>':''}${points}${spots?'<canvas class="lens" hidden aria-hidden="true"></canvas>':''}</div>`;
+  return `<div class="scene${npc?' closeup':''}" data-scene="${room}" ${p?`data-actor="${p.id}"`:''}><img class="plate${spots&&p?' room-plate':''}" alt="${esc(alt||'')}" src="art/${npc?'portrait-'+npc.id:actorArt(room)}.webp" draggable="false" fetchpriority="high">${npc?'':sceneFigure(p,false)}<canvas class="life" aria-hidden="true"></canvas>${npc?'<button class="focus" data-zoom aria-pressed="false">'+icon('zoom',17)+'Крупнее</button>':''}${points}${spots?'<canvas class="lens" hidden aria-hidden="true"></canvas>':''}</div>`;
 }
 function cover(){
   const label=S.done?"Посмотреть финал":S.started?"Продолжить дело":"Открыть дело";
@@ -193,7 +193,7 @@ function focusShot(b){
 }
 function tipLine(){
   const n=D.accuse.min-S.found.length;
-  return `${puzzleLink()}<div class="guide">${icon(n>0?'search':'accuse',19)}<span>${n>0?`Найдите ещё ${n} ${n===1?'улику':n<5?'улики':'улик'}, чтобы назвать виновного.`:'Улик достаточно. Откройте раздел «Виновный» и выберите три доказательства.'}</span></div>`;
+  return `${thread()}${puzzleLink()}<div class="guide">${icon(n>0?'search':'accuse',19)}<span>${n>0?`Найдите ещё ${n} ${n===1?'улику':n<5?'улики':'улик'}, чтобы назвать виновного.`:'Улик достаточно. Откройте раздел «Виновный» и выберите три доказательства.'}</span></div>`;
 }
 function places(){
   const complete=D.places.filter(l=>l.spots.every(s=>S.opened.includes(s.id))).length;
@@ -248,7 +248,7 @@ const countLabel=n=>n===1?'1 новая тема':n<5?n+' новые темы':n
 const questionCount=n=>n===1?'1 вопрос':n<5?n+' вопроса':n+' вопросов';
 const badge=n=>n?`<span class="fresh" aria-label="${countLabel(n)}">+${n}</span>`:'';
 let speaking=null,session=null;
-const actorArt=id=>id==='cafe'?'cafe-room':id;
+const actorArt=id=>resident(id)?'room-'+id:id;
 const dialogueIcon=(size=18)=>icon('say',size);
 icons.say='<path d="M4 3.5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4v-4H4a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2Z"/><path d="M7 10.5h.2m4.7 0h.2m4.7 0h.2" stroke-width="2.6"/>';
 icons.fast='<path d="m3 5 8 7-8 7m10-14 8 7-8 7"/>';
@@ -272,7 +272,7 @@ function roomCast(l){
 function sceneFigure(p,portrait){
   if(!p)return '';
   const count=openedTopics(p);
-  return `<img class="atlas" hidden src="art/${p.id}-poses.webp" alt="" draggable="false" fetchpriority="high">${portrait?'':`<button class="actor-hit" data-person="${p.id}" style="--at:${p.anchor}%;--high:${p.height}%" aria-label="Поговорить · ${esc(displayName(p))}" title="${esc(displayName(p))}"><span class="speech-mark${count?' live':''}">${dialogueIcon(18)}</span></button>`}`;
+  return `<button class="actor-hit" data-person="${p.id}" style="--at:${p.anchor}%;--high:${p.height}%;bottom:calc(var(--high) - 42%);height:42%;width:21%" aria-label="Поговорить · ${esc(displayName(p))}" title="${esc(displayName(p))}"><span style="top:-12%;right:-21%" class="speech-mark${count?' live':''}">${dialogueIcon(18)}</span></button>`;
 }
 function greet(p){
   if(!p)return '';
@@ -402,7 +402,7 @@ function ask(pid,k){
   if(!q||!canAsk(p,q))return;
   const before=availableKeys(),item=q.opens&&spotBy(q.opens),ev=q.ev||item?.ev;
   if(item&&!inspected(item.id))S.opened.push(item.id);
-  S.asked.push(pid+k);tick(D.clock?.ask);
+  S.asked.push(pid+k);tick(q.short?0:D.clock?.ask);
   const clue=ev&&!has(ev.id)?ev:null;
   if(clue)S.found.push(clue.id);
   save();snd('tap');
@@ -425,9 +425,20 @@ function ask(pid,k){
   },paused()?0:q.beat?620:390);
 }
 
+function thread(){
+ if(S.done)return '';
+ const i=D.trail.findIndex(k=>!talked(k));
+ if(i===0&&!inspected(D.clock?'notes':'ticket'))return '';
+ const title=`<div class="kicker" style="margin:14px 0 7px">${esc(D.trailName)} · ${i<0?5:i} / 5</div>`;
+ if(i<0)return title+'<div class="guide">Все ответы получены. В финале вы узнаете, чем закончилась эта история.</div>';
+ const k=D.trail[i],p=D.people.find(o=>o.qs.some(q=>o.id+q.k===k));
+ const q=p.qs.find(o=>p.id+o.k===k),ready=canAsk(p,q);
+ const next=!ready&&D.clock&&i===2?'data-place="office"':`data-person="${p.id}" data-topic="${k}"`;
+ return title+`<button class="choice follow" style="width:100%" ${next}>${picture('face-'+p.id)}<span><small>${ready?esc(displayName(p)):'Следующий шаг'}</small>${esc(ready?qLabel(q):D.hints[i])}</span>${icon('right',16)}</button>`
+}
 function notes(){
   const entries=Object.entries(S.words);
-  return header()+(S.done?back('end','К финалу'):'')+heading('Блокнот')+puzzleLink()+`<div class="notebook"><section>
+  return header()+(S.done?back('end','К финалу'):'')+heading('Блокнот')+thread()+puzzleLink()+`<div class="notebook"><section>
     <h2>Улики <small>${S.found.length} / ${all}</small></h2>
     ${S.found.map((id,i)=>`<button data-review="${id}" class="entry"><b>${pad(i+1)}</b><span>${esc(evTitle(id))}</span>${icon('right',17)}</button>`).join('')||'<p class="hint-line">Осмотрите комнаты и поговорите с героями. Здесь появятся ваши находки.</p>'}
     </section>
@@ -465,6 +476,14 @@ function judge(){
   if(mismatch)return fail('Подозреваемый выбран верно. Улика «'+evTitle(mismatch)+'» не доказывает его вину. Замените её.',true);
   S.done=true;save();go("end");snd('win');haptic('success');
 }
+function coda(){
+ const story=x=>block(x.en,x.ru);
+ const extra=D.trail.every(talked);
+ const timing=!D.clock?'':late()?block('The clock has already struck twelve. The guests are still in the lobby. Ben is asleep upstairs.','Полночь уже пробила. Гости всё ещё в холле. Бен спит наверху.'):block('It’s '+clockStr()+'. The star is back in Holly’s hands. Upstairs, Ben has fallen asleep.','На часах '+clockStr()+'. Звезда снова в руках Холли. Наверху уснул Бен.');
+ return timing+story(D.epilogue)+story(extra?D.extra:D.normal)+
+ (D.outcomes[S.decision]?story(D.outcomes[S.decision]):
+ `<div class="choices"><div class="kicker">Последний выбор</div>${D.choice.map((x,i)=>`<button class="choice" data-decision="${i}"><span>${esc(RU()?x.ru:x.en)}</span>${icon('right',16)}</button>`).join('')}</div>`);
+}
 function end(){
   const stars=Math.max(1,3-Math.floor(S.mistakes/2)-(late()?1:0));
   return masthead()+`<section class="book finale"><div class="cover-art">
@@ -472,7 +491,7 @@ function end(){
     <div class="cover-name"><div class="stars" aria-label="${stars} из 3">${[0,1,2].map(n=>`<span style="--n:${n}">${n<stars?'★':'☆'}</span>`).join('')}</div>
     <h1>Дело закрыто</h1></div></div><div class="reading">
     ${D.clock?`<div class="kicker">${late()?'После полуночи':'Успели до полуночи'}</div>`:''}
-    <div class="intro">${block(D.epilogue.en,D.epilogue.ru)}</div>
+    <div class="intro">${coda()}</div>
     <div class="stats"><span>Задачи <b>${challengeCount()}/${challengeTotal}</b></span><span>Улики <b>${S.found.length}/${all}</b></span><span>Ошибки <b>${S.mistakes}</b></span>${RU()?'':`<span>Слова <b>${words()}</b></span>`}</div>
     <a class="cta" href="${BOT}" data-bot>${esc(D.ctaText)} ${icon('right')}</a>
     <div class="end-actions"><button class="reset" data-go="notes">${icon('notes',17)} Блокнот</button>
@@ -635,6 +654,9 @@ document.addEventListener('click',e=>{
   const b=e.target.closest("button,a");
   if(!b||b.disabled||(modal&&!modal.contains(b)))return;
   const d=b.dataset;
+  if('decision' in d&&S.done&&view.name==='end'&&S.decision==null){
+    S.decision=+d.decision;save();snd('open');b.closest('.intro').innerHTML=coda();return
+  }
   if('cast' in d)return peek(+d.cast);
   if('zoom' in d)return focusShot(b);
   if("close" in d)return closeModal();
@@ -1163,34 +1185,29 @@ const animation=(()=>{
   function illustrate(id){
     if(id==='title')street();
     if(id==='gallery'){
-      clipped([603,33,656,51,668,0,768,0,768,280,603,268],()=>rain(604,0,164,285,78));
-      glow(383,21,139,gold,.19+.08*sin(t*1.6));
-      dust(273,12,241,383,44);
-      glint(454,282,20,.43);glint(319,79,14,.32,.24);
-      drip(429,367,28,.76);
+      clipped([577,26,643,51,655,0,768,0,768,280,576,268],()=>rain(577,0,191,285,78));
+      glow(370,21,139,gold,.19+.08*sin(t*1.6));
+      dust(273,12,171,350,44);glint(359,282,20,.43);glint(319,79,14,.32,.24);
+      drip(403,293,100,.76);
     }
     if(id==='office'){
-      [[146,154,112,88],[300,154,107,88],[446,153,100,86]].forEach((a,i)=>screen(...a,i*.307));
+      [[128,146,96,78],[259,146,81,78],[499,145,56,36]].forEach((a,i)=>screen(...a,i*.307));
       for(let i=0;i<3;i++)if(loop(t*.94+i*.34)>.32){
-        const x=[262,410,550][i];dot(x,265,2.4,'247,173,39',1);glow(x,265,12,gold,.8);
+        const x=[220,335,554][i];dot(x,243,2.4,'247,173,39',1);glow(x,243,12,gold,.8);
       }
-      lamps([[648,197]],132,.32);dust(553,197,173,176,19);glint(651,465,9);
+      lamps([[652,182]],132,.32);dust(584,197,138,176,19);glint(651,465,9);
     }
-    if(id==='cafe'||id==='waiter'){
-      const atCafe=id==='cafe';
-      if(atCafe){
-        clipped([156,0,372,0,386,255,124,286,124,110],()=>rain(118,0,260,282,115));
-        lamps([[453,68],[698,115],[162,154]],89,.36);dust(326,82,216,240,30);
-        glint(325,465,12);glint(266,352,11,.5);glow(154,214,56,ice,.1+.08*cos(4*t));
-      }else{
-        rain(10,12,41,287,18);rain(146,3,78,246,29);lamps([[134,55],[559,26],[620,26]],88,.29);
-      }
+    if(id==='cafe'){
+      clipped([156,0,372,0,386,255,124,278,124,110],()=>rain(118,0,270,282,115));
+      lamps([[453,68],[698,115],[162,154]],89,.36);dust(326,82,136,240,30);
+      glint(325,465,12);glint(266,352,11,.5);glow(154,214,56,ice,.1+.08*cos(4*t));
     }
     if(id==='workshop'){
-      rain(29,0,42,147,19);rain(245,13,35,142,15);
-      glow(157,82,165,gold,.22+.06*sin(2*t));dust(12,89,287,267,59);
-      glint(142,385,13,.4);glint(691,351,15,.55,.24);glint(716,101,10,0,.3);
+      rain(29,0,42,147,19);rain(245,13,28,142,15);
+      glow(148,96,165,gold,.22+.06*sin(2*t));dust(12,89,287,267,59);
+      glint(142,385,13,.4);glint(691,351,15,.55,.24);glint(727,101,10,0,.3);
     }
+
     if(id==='switch'){drip(524,430,89,.54);glint(213,249,21);glint(518,224,12,.54);dust(20,0,233,355,16);}
     if(id==='bag'){dust(235,37,406,395,76);lamps([[565,68]],150,.4);glint(316,218,10,.37);glint(531,347,22,.95);}
     if(id==='end'){
@@ -1210,7 +1227,7 @@ const animation=(()=>{
     // Anatomical landmarks in local 390x573 cel coordinates.
   // Rest, attention and gesture are three independently rendered poses.
 const portraits=(()=>{
-const shots={
+const shots={...{"roomgrey": [[2, 406, 167, 13, 6, -8, 433, 164, 13, 6, -6, 413, 196, 438, 192, 1, 0]], "roomtom": [[0, 478, 153, 7, 3, -8, 491, 150, 7, 3, -8, 483, 169, 496, 165, 1, 1]], "roomwaiter": [[3, 526, 99, 8, 4, -6, 541, 97, 8, 4, -4, 532, 116, 545, 115, 1, 1]], "roompark": [[1, 435, 130, 10, 4, 3, 453, 130, 10, 4, -7, 440, 151, 452, 151, 1, 0]]},
 grey:[[2,365,121,22,9,-10,412,113,23,9,-6,377,174,421,168,1,0]],
 park:[[1,364,143,24,10,5,411,142,25,10,-9,373,195,407,194,1,0]],
 tom:[[0,380,112,22,9,-6,423,105,20,9,-9,397,159,432,149,1,2]],
@@ -1337,101 +1354,23 @@ function paint(c,actor,time){
 }
 return {paint,prepare}
 })();
-  const faces={
-    tom:    [[158,105,200,98,188,144],[160,104,202,95,190,145],15,3.8],
-    grey:   [[181,85,225,93,193,137],[187,87,233,97,197,141],16,2.4],
-    park:   [[164,134,211,128,195,178],[171,136,216,128,203,181],13,3.4],
-    waiter: [[158,100,203,92,190,140],[155,102,199,90,190,140],15,2.6],
-    holly:  [[150,111,194,100,185,152],[157,109,202,96,194,151],14,3.2],
-    nick:   [[172,151,217,150,198,198],[180,149,225,143,211,193],16,3.5],
-    oscar:  [[158,93,198,85,186,130],[152,92,191,82,184,129],13,2.7],
-    ivy:    [[162,120,206,111,192,163],[169,119,211,108,204,163],13,3.1]
-  };
   let star=null;
   function castScene(host){
     const p=witness(host.dataset.actor);
     if(!p)return;
-    const sheet=host.querySelector('.atlas'),close=host.classList.contains('closeup');
-    const me=star={p,host,sheet,close,since:t,hover:false,offset:p.id.charCodeAt(1)*.52};
-    const redraw=()=>{if(me===star)draw();};
-    if(close){
-      const plate=host.querySelector('.plate');
-      const load=()=>{
-        if(me!==star||!plate.naturalWidth)return;
-        try{me.face=portraits.prepare(plate,p.id).cast[0]}catch{}
-        redraw()
-      };
-      if(plate.complete)load();else plate.addEventListener('load',load,{once:true});
-      return
-    }
-    const hit=host.querySelector('.actor-hit');
-    if(hit){
-      for(const type of ['pointerenter','focus'])hit.addEventListener(type,()=>{me.hover=true;redraw();});
-      for(const type of ['pointerleave','blur'])hit.addEventListener(type,()=>{me.hover=false;redraw();});
-    }
-    sheet.addEventListener('load',redraw,{once:true});
-    sheet.addEventListener('error',()=>{
-      if(me!==star)return;
-      if(close)host.querySelector('.plate').src='art/'+p.id+'-idle.webp';
-      else host.classList.add('no-sprite');
-    },{once:true});
-  }
-  function eyelid(x,y,angle,progress){
-    // Pivot a small shaded lid down over each eye, following its own head angle.
-    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
-    const depth=10*progress;
-    const tone=ctx.createLinearGradient(0,-6,0,6);
-    tone.addColorStop(0,'#80503c');tone.addColorStop(.68,'#b67a5e');tone.addColorStop(1,'#774335');
-    ctx.fillStyle=tone;ctx.beginPath();
-    ctx.moveTo(-10,0);ctx.quadraticCurveTo(0,-10,10,0);
-    ctx.quadraticCurveTo(0,-9+depth*1.72,-10,0);ctx.fill();
-    ctx.strokeStyle='#39201b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-10,0);
-    ctx.quadraticCurveTo(0,-9+depth*1.72,10,0);ctx.stroke();ctx.restore();
-  }
-  function actFace(p,cel,sec,voice){
-    const f=faces[p.id], [a,b,c,d,x,y]=f[cel-1],axis=Math.atan2(d-b,c-a);
-    const moment=(sec+star.offset%1.8)%4.18,blink=Math.max(0,1-Math.abs(moment-2.14)/.098,1-Math.abs(moment-.164)/.073);
-    if(blink>0){
-      eyelid(a,b,axis,Math.min(blink*1.65,1));eyelid(c,d,axis,Math.min(blink*1.65,1));
-    }
-    if(!voice||cel!==2)return;
-    // The talking cel already has an open mouth. Close it on rests and consonants,
-    // leaving the individual lip shape and highlights intact between them.
-    const gap=f[3],w=f[2];
-    const sound=sin(26*sec+star.offset)+.46*sin(13.2*sec)+.41*sin(37.8*sec);
-    const closed=Math.max(0,Math.min(1,.24-sound*.85));
-    if(closed<.05)return;
-    ctx.save();ctx.translate(x,y);ctx.rotate(axis);
-    ctx.globalAlpha=closed;
-    const lip=ctx.createLinearGradient(0,-gap-1,0,gap+2);
-    lip.addColorStop(0,'#784033');lip.addColorStop(.38,'#4e251c');
-    lip.addColorStop(.55,'#54251d');lip.addColorStop(.78,'#ac6250');lip.addColorStop(1,'#9b5b4b');
-    ctx.fillStyle=lip;ctx.beginPath();
-    ctx.moveTo(-w,0);ctx.bezierCurveTo(-w*.54,-gap*1.6,-4,-gap,0,-gap);
-    ctx.quadraticCurveTo(w*.37,-gap*1.5,w,0);
-    ctx.quadraticCurveTo(0,gap*2.7,-w,0);ctx.fill();
-    line(-w+1,0,w-1,0,'43,17,14',.8,1.3);
-    ctx.restore();
+    const close=host.classList.contains('closeup');
+    const me=star={p,host,close,since:t};
+    const plate=host.querySelector('.plate');
+    const load=()=>{
+      if(me!==star||!plate.naturalWidth)return;
+      try{me.face=portraits.prepare(plate,close?p.id:'room'+p.id).cast[0]}catch{}
+      draw();
+    };
+    if(plate.complete)load();else plate.addEventListener('load',load,{once:true});
   }
   function perform(){
-    const {host,p,sheet,close,since,hover}=star;
-    const elapsed=t-since,still=paused(),phase=elapsed%(8.5+star.offset%2.1);
-    if(close){if(!still)portraits.paint(ctx,star,elapsed);return}
-    if(!sheet.naturalWidth||!sheet.complete||host.classList.contains('examining'))return;
-    const cel=still||hover?1:phase<1.05||phase>7.23?0:elapsed>1.63&&elapsed<3.87?2:1;
-    const height=p.height*5.12,center=p.anchor*7.68,top=512-height+14;
-    const scale=height/573;
-    ctx.save();
-    // Gentle vertical displacement from breathing, with a fixed unscaled silhouette.
-    const breath=still?0:1.55*sin(elapsed*1.94+star.offset)+.29*sin(4*elapsed);
-    ctx.translate(center-195*scale,top+breath);ctx.scale(scale,scale);
-    ctx.shadowColor='rgba(18,8,6,.42)';ctx.shadowBlur=9;ctx.shadowOffsetX=4;
-    ctx.drawImage(sheet,cel*390,0,390,573,0,0,390,573);
-    ctx.shadowColor='transparent';
-    if(!still&&cel>0)actFace(p,cel,elapsed,false);
-    ctx.restore();
+    if(!paused())portraits.paint(ctx,star,t-star.since)
   }
-
   function draw(){
     if(!surface||!surface.isConnected)return;
     ctx.setTransform(surface.width/768,0,0,surface.height/512,0,0);

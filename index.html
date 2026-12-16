@@ -8,7 +8,7 @@
 <link rel="preload" as="image" href="art/title.webp">
 <link rel="preload" as="font" type="font/woff" crossorigin href="art/cormorant.woff">
 <link rel="stylesheet" href="story.css?v=5dc57e91e6">
-<link rel="stylesheet" href="noir.css?v=ch14">
+<link rel="stylesheet" href="noir.css?v=ch15">
 <script async src="https://telegram.org/js/telegram-web-app.js" id="tgbridge"></script>
 </head>
 <body>
@@ -24,8 +24,8 @@
   "level": "English A1–A2",
   "length": "≈ 15 минут",
   "intro": {
-    "en": "Friday, 6 p.m. It is raining in Bellwood. Someone took the painting «The Blue Bird» from the town {museum|музей}. Now the {frame|рама} is empty. Inspector Hale is {sick|болеет} today, so the case is yours. Look for {clues|улики}, talk to people and find the {thief|вор}.",
-    "ru": "Пятница, 18:00. В Беллвуде идёт дождь. Кто-то украл картину «Синяя птица» из городского музея. Теперь рама пуста. Инспектор Хейл сегодня болеет, так что дело — ваше. Ищите улики, говорите с людьми и найдите вора."
+    "en": "At six, Tom calls you from Bellwood Museum. “I just came in to clean the floor. The {frame|рама} is here. The Blue Bird is gone.” The guard has locked the doors. Start in the gallery. Tom found a {ticket|билет} on the floor.",
+    "ru": "В шесть вечера вам звонит Том из музея Беллвуда. «Зашёл помыть пол. Рама на месте, а „Синей птицы“ нет». Охранник уже запер двери. Начните с галереи. На полу Том заметил билет."
   },
   "places": [
     {
@@ -38,14 +38,14 @@
         {
           "id": "frame",
           "label": "Look at the empty frame",
-          "text": "Someone {cut|вырезал} the painting out with a knife. Under the frame there is a little blue {paint|краска} on the floor. You touch it. It is still {wet|мокрая}!",
-          "ru": "Кто-то вырезал картину ножом. Под рамой на полу немного синей краски. Вы трогаете её — она ещё мокрая!",
+          "text": "Someone cut the canvas out of its frame. A line of blue paint runs down to the floor. The paint is still {wet|мокрая}.",
+          "ru": "Холст вырезали из рамы. На пол с нижней планки стекает синяя краска. Она ещё не высохла.",
           "ev": {
             "id": "paint",
             "t": "Мокрая синяя краска под рамой"
           },
           "xy": [
-            50,
+            47,
             37
           ],
           "labelRu": "Осмотреть пустую раму"
@@ -60,19 +60,19 @@
             "t": "Окно открыли для отвода глаз"
           },
           "xy": [
-            90,
-            28
+            86,
+            30
           ],
           "labelRu": "Осмотреть открытое окно"
         },
         {
           "id": "ticket",
           "label": "Check the floor",
-          "text": "You find a small {ticket|билет}: «Bellwood Museum — Friday — 17:05». Many visitors have tickets like this. Nothing special.",
-          "ru": "Вы находите маленький билет: «Музей Беллвуда — пятница — 17:05». Такие билеты у многих посетителей. Ничего особенного.",
+          "text": "Bellwood Museum · Friday · 17:05. Someone wrote “47” in pencil next to the photo. The paper is dry. Ask Tom about the number.",
+          "ru": "Музей Беллвуда · пятница · 17:05. Рядом с фотографией кто-то вывел карандашом «47». Бумага сухая. Спросите Тома про номер.",
           "xy": [
-            18,
-            89
+            19,
+            90
           ],
           "labelRu": "Проверить пол"
         }
@@ -95,7 +95,7 @@
             "t": "Полная холодная чашка охранника"
           },
           "xy": [
-            12,
+            11,
             75
           ],
           "labelRu": "Посмотреть на чашку чая"
@@ -110,8 +110,8 @@
             "t": "Камеру в галерее выключили с 17:30 до 17:45"
           },
           "xy": [
-            46,
-            38
+            39,
+            36
           ],
           "labelRu": "Посмотреть запись с камер"
         },
@@ -145,8 +145,8 @@
             "t": "Лили Парк не отметила уход в журнале"
           },
           "xy": [
-            87,
-            87
+            85,
+            88
           ],
           "labelRu": "Открыть ящик стола"
         }
@@ -170,7 +170,7 @@
           },
           "xy": [
             32,
-            85
+            86
           ],
           "labelRu": "Посмотреть чеки"
         },
@@ -209,8 +209,8 @@
             "t": "Эта краска высыхает за час"
           },
           "xy": [
-            13,
-            69
+            14,
+            70
           ],
           "labelRu": "Прочитать этикетку на тюбике"
         },
@@ -224,8 +224,8 @@
             "t": "Свежая синяя краска на рукаве пальто Лили"
           },
           "xy": [
-            50,
-            55
+            45,
+            57
           ],
           "labelRu": "Осмотреть пальто"
         },
@@ -239,7 +239,7 @@
             "t": "Синий отпечаток пальца у выключателя камер"
           },
           "xy": [
-            92,
+            94,
             21
           ],
           "labelRu": "Осмотреть выключатель камер"
@@ -267,15 +267,15 @@
               "hint": "Вспомните, что написано на тюбике: «сохнет за один час»."
             }
           },
-          "text": "Inside the bag there is a long {tube|тубус}. And in the tube — «The Blue Bird»! The painting is {rolled up|свёрнута}. Someone wanted to take it out of the museum.",
-          "ru": "В сумке длинный тубус. А в тубусе — «Синяя птица»! Картина свёрнута. Кто-то хотел вынести её из музея.",
+          "text": "A long tube lies inside the bag. You open it. A blue wing, then a line of trees… It’s The Blue Bird. There is a fresh cut along the {edge|край} of the canvas.",
+          "ru": "В сумке лежит тубус. Разворачиваете край холста. Синее крыло, ряд деревьев… «Синяя птица». Вдоль края тянется свежий надрез.",
           "ev": {
             "id": "painting",
             "t": "«Синяя птица» в чёрной сумке в мастерской"
           },
           "xy": [
-            88,
-            77
+            90,
+            72
           ],
           "labelRu": "Открыть чёрную сумку"
         }
@@ -386,12 +386,32 @@
           "needs": [
             "book"
           ]
+        },
+        {
+          "k": "8",
+          "q": "Can I see photo 47?",
+          "qRu": "Можно посмотреть фотографию № 47?",
+          "a": "Here. That’s Lily’s grandfather in the gallery. Look at his hand. He’s giving the mayor an {envelope|конверт}. I took the photo. I was nineteen.",
+          "ru": "Вот. Это дед Лили в галерее. Видите, что у него в руке? Он передаёт мэру конверт. Я сам снимал. Мне тогда девятнадцать было.",
+          "after": [
+            "tom7"
+          ]
+        },
+        {
+          "k": "9",
+          "q": "Who ordered a new frame?",
+          "qRu": "Кто заказал новую раму?",
+          "a": "I did. The old one was loose. The director still wants to sell the picture, but the man in the café had nothing to do with it. Wait. Let me turn the photo over…",
+          "ru": "Я. Старая рама расшаталась. Директор и правда хочет продать картину, но тот парень из кафе тут ни при чём. Погодите. Дайте переверну снимок…",
+          "after": [
+            "waiter5"
+          ]
         }
       ],
       "room": "office",
       "nameRu": "Мистер Грей",
-      "anchor": 71,
-      "height": 85,
+      "anchor": 55,
+      "height": 79,
       "cues": [
         [
           "?6",
@@ -475,8 +495,8 @@
           "needs": [
             "painting"
           ],
-          "a": "Okay. Yes, I took it. The museum wants to {sell|продать} it to a rich man in another country. My grandfather painted it for Bellwood! I only wanted to keep it here…",
-          "ru": "Ладно. Да, я её взяла. Музей хочет продать её богачу из другой страны. Дедушка писал её для Беллвуда! Я лишь хотела, чтобы она осталась здесь…",
+          "a": "Yes. I took it. They want to sell it to a collector abroad. I thought the van would come tonight. Grandpa painted it for Bellwood.",
+          "ru": "Да, это я. Музей хочет продать её за границу, частному коллекционеру. Я думала, за ней уже сегодня приедут. А дед писал её для Беллвуда.",
           "qRu": "Мы нашли картину в вашей сумке.",
           "after": [
             "park1",
@@ -546,12 +566,23 @@
           "after": [
             "park4"
           ]
+        },
+        {
+          "k": "9",
+          "q": "Did you find the envelope in photo 47?",
+          "qRu": "Удалось найти конверт со снимка № 47?",
+          "a": "No. Grandpa wrote “For the people of Bellwood” on it. I looked in every drawer. Then the café called. A man wanted to know how big the painting was.",
+          "ru": "Нет. Дед написал на нём «Жителям Беллвуда». Я перерыла все ящики. А тут звонят из кафе. Какой-то мужчина спрашивает размеры картины.",
+          "after": [
+            "grey8",
+            "park1"
+          ]
         }
       ],
       "room": "workshop",
       "nameRu": "Лили Парк",
-      "anchor": 68,
-      "height": 82,
+      "anchor": 58,
+      "height": 86,
       "cues": [
         [
           "+park4",
@@ -653,12 +684,22 @@
             "tom3",
             "grey6"
           ]
+        },
+        {
+          "k": "7",
+          "q": "What does 47 mean on this ticket?",
+          "qRu": "Что за цифры на билете?",
+          "a": "Forty-seven? I gave that ticket to Lily. She needed paper. She was on the phone with Mr. Grey, asking about an old photo.",
+          "ru": "Сорок семь? Это я дал Лили билет. Ей надо было что-то записать. Она тогда звонила Грею насчёт старой фотографии.",
+          "items": [
+            "ticket"
+          ]
         }
       ],
       "room": "gallery",
       "nameRu": "Том Бейкер",
-      "anchor": 73,
-      "height": 79,
+      "anchor": 63,
+      "height": 78,
       "cues": [
         [
           "?6",
@@ -748,11 +789,21 @@
           "needs": [
             "receipt"
           ]
+        },
+        {
+          "k": "5",
+          "q": "Who asked about the size of the painting?",
+          "qRu": "Кто спрашивал про размеры картины?",
+          "a": "A man with a tape measure. He left his card under the sugar bowl. Here it is. “West Street Frames.” Oh. Was that why Lily ran out?",
+          "ru": "Мужчина с рулеткой. Визитку под сахарницей оставил. Сейчас… Вот. «Багетная мастерская на Уэст-стрит». Так вот почему Лили выбежала?",
+          "after": [
+            "park9"
+          ]
         }
       ],
       "room": "cafe",
-      "anchor": 79,
-      "height": 83,
+      "anchor": 70,
+      "height": 89,
       "cues": [
         [
           "?3",
@@ -801,13 +852,56 @@
     }
   },
   "epilogue": {
-    "en": "Lily Park took «The Blue Bird» because the museum wanted to sell it. The {mayor|мэр} of Bellwood listened to her story. Now the painting stays in Bellwood forever — and Lily repairs paintings for the museum. Case closed, detective!",
-    "ru": "Лили Парк взяла «Синюю птицу», потому что музей хотел её продать. Мэр Беллвуда выслушал её историю. Теперь картина навсегда останется в Беллвуде, а Лили реставрирует картины для музея. Дело закрыто, детектив!"
+    "en": "Lily took The Blue Bird to stop the sale. She puts the canvas on the worktable. “I can fix the cut,” she says. Mr. Grey brings a chair and sits down to watch.",
+    "ru": "Лили спрятала «Синюю птицу», чтобы сорвать продажу. Она раскладывает холст на столе. «Разрез я зашью». Грей придвигает стул и садится рядом."
   },
   "ctaText": "Ещё дела и уроки",
-  "kickerRu": "Музей Беллвуда · Дело 01"
+  "kickerRu": "Музей Беллвуда · Дело 01",
+  "extra": {
+    "en": "On the back of photo 47, Mr. Grey finds a tiny print of the letter. The town owns the painting. The mayor calls off the {sale|продажа}.",
+    "ru": "На обороте снимка № 47 Грей находит маленькую фотокопию письма. Картина принадлежит городу. Мэр отменяет продажу."
+  },
+  "choice": [
+    {
+      "en": "Take the case to the town hall",
+      "ru": "Отнести материалы в мэрию"
+    },
+    {
+      "en": "Stay with Lily in the workshop",
+      "ru": "Остаться с Лили в мастерской"
+    }
+  ],
+  "outcomes": [
+    {
+      "en": "The mayor reads your report aloud. Tom waits at the door with the mop. “Can I wash the floor now?”",
+      "ru": "Мэр читает ваш отчёт вслух. В дверях с шваброй мнётся Том. «А пол-то уже можно мыть?»"
+    },
+    {
+      "en": "By morning the tear is almost gone. Lily leaves one blue thread on the table. “For your notebook,” she says.",
+      "ru": "К утру разрез почти незаметен. Лили оставляет на столе синюю нитку. «Вам в блокнот», — говорит она."
+    }
+  ],
+  "normal": {
+    "en": "The mayor puts the sale on hold. The museum has a week to find out who owns the painting.",
+    "ru": "Мэр откладывает продажу на неделю. За это время музею предстоит выяснить, кому принадлежит полотно."
+  },
+  "trail": [
+    "tom7",
+    "grey8",
+    "park9",
+    "waiter5",
+    "grey9"
+  ],
+  "trailName": "Снимок № 47",
+  "hints": [
+    "Осмотрите билет на полу галереи.",
+    "Спросите охранника про снимок.",
+    "Узнайте у Лили, чем она занимается.",
+    "Зайдите в кафе.",
+    "Покажите визитку Грею."
+  ]
 }
 </script>
-<script src="game.js?v=ch14"></script>
+<script src="game.js?v=ch15"></script>
 </body>
 </html>
