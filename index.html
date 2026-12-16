@@ -8,7 +8,7 @@
 <link rel="preload" as="image" href="art/title.webp">
 <link rel="preload" as="font" type="font/woff" crossorigin href="art/cormorant.woff">
 <link rel="stylesheet" href="story.css?v=5dc57e91e6">
-<link rel="stylesheet" href="noir.css?v=ch15">
+<link rel="stylesheet" href="noir.css?v=ch16">
 <script async src="https://telegram.org/js/telegram-web-app.js" id="tgbridge"></script>
 </head>
 <body>
@@ -24,8 +24,8 @@
   "level": "English A1–A2",
   "length": "≈ 15 минут",
   "intro": {
-    "en": "At six, Tom calls you from Bellwood Museum. “I just came in to clean the floor. The {frame|рама} is here. The Blue Bird is gone.” The guard has locked the doors. Start in the gallery. Tom found a {ticket|билет} on the floor.",
-    "ru": "В шесть вечера вам звонит Том из музея Беллвуда. «Зашёл помыть пол. Рама на месте, а „Синей птицы“ нет». Охранник уже запер двери. Начните с галереи. На полу Том заметил билет."
+    "en": "“Can you still see the bird from the bridge?” Tom asks on the phone. You turn towards Bellwood Museum. The gold {frame|рама} is empty. “Grey locked the doors,” he says. “Then I heard someone in the basement.” Start with the ticket on the gallery floor.",
+    "ru": "«С моста ещё видно птицу?» — спрашивает Том по телефону. В освещённом окне музея Беллвуда вы видите пустую золотую раму. «Грей запер двери. А потом я услышал шаги в подвале». Начните с билета на полу галереи."
   },
   "places": [
     {
@@ -391,8 +391,8 @@
           "k": "8",
           "q": "Can I see photo 47?",
           "qRu": "Можно посмотреть фотографию № 47?",
-          "a": "Here. That’s Lily’s grandfather in the gallery. Look at his hand. He’s giving the mayor an {envelope|конверт}. I took the photo. I was nineteen.",
-          "ru": "Вот. Это дед Лили в галерее. Видите, что у него в руке? Он передаёт мэру конверт. Я сам снимал. Мне тогда девятнадцать было.",
+          "a": "That’s Lily’s grandfather handing an envelope to the mayor. The print is mine. Someone took the negatives out of my drawer. Try the basement archive. Here’s the key.",
+          "ru": "Это дед Лили передаёт мэру конверт. Печатал я сам. Кто-то забрал негативы из ящика. Загляните в архив в подвале. Вот ключ.",
           "after": [
             "tom7"
           ]
@@ -401,8 +401,8 @@
           "k": "9",
           "q": "Who ordered a new frame?",
           "qRu": "Кто заказал новую раму?",
-          "a": "I did. The old one was loose. The director still wants to sell the picture, but the man in the café had nothing to do with it. Wait. Let me turn the photo over…",
-          "ru": "Я. Старая рама расшаталась. Директор и правда хочет продать картину, но тот парень из кафе тут ни при чём. Погодите. Дайте переверну снимок…",
+          "a": "I ordered the frame. The director wants to sell the painting, but the man from West Street was here for me. I found a date on the back of photo 47. Friday, February 26th.",
+          "ru": "Раму заказал я. Директор и правда хочет продать картину, но мастер с Уэст-стрит приходил ко мне. А на обороте снимка № 47 нашлась дата. Пятница, 26 февраля.",
           "after": [
             "waiter5"
           ]
@@ -467,7 +467,12 @@
           "qRu": "Где вы были в 17:45?",
           "unless": [
             "park4"
-          ]
+          ],
+          "alternate": {
+            "when": "parkX",
+            "a": "You mean before I went downstairs? I was in the workshop. Well… most of the time.",
+            "ru": "Это до того, как я спустилась в подвал? В мастерской. Ну… почти всё время."
+          }
         },
         {
           "k": "3",
@@ -571,11 +576,28 @@
           "k": "9",
           "q": "Did you find the envelope in photo 47?",
           "qRu": "Удалось найти конверт со снимка № 47?",
-          "a": "No. Grandpa wrote “For the people of Bellwood” on it. I looked in every drawer. Then the café called. A man wanted to know how big the painting was.",
-          "ru": "Нет. Дед написал на нём «Жителям Беллвуда». Я перерыла все ящики. А тут звонят из кафе. Какой-то мужчина спрашивает размеры картины.",
+          "a": "I couldn’t find it. I searched the basement before I went upstairs. Grandpa wrote “For the people of Bellwood” on it. Then a man in the café called about the size of the painting.",
+          "ru": "Не нашла. Обыскала весь подвал, прежде чем подняться сюда. Дед написал на конверте «Жителям Беллвуда». А тут звонок из кафе. Кто-то спрашивает размеры картины.",
           "after": [
             "grey8",
             "park1"
+          ],
+          "alternate": {
+            "when": "parkX",
+            "a": "You found it before I did. That day I searched every drawer. Then someone from the café called about the size of the painting.",
+            "ru": "Вы меня опередили. Я в тот день перерыла все ящики. Тут позвонили из кафе насчёт размеров картины."
+          }
+        },
+        {
+          "k": "X",
+          "q": "Lily, I found this feather in the archive. Was it you downstairs?",
+          "qRu": "Лили, в конверте было перо. Это вы ходили в подвал?",
+          "a": "I ran downstairs for the negatives after Grey locked up. I put the wet print by the window. Then I heard Tom. I wanted him to think I’d gone that way. That feather… I put it in the letter when I was six.",
+          "ru": "Когда Грей запер двери, я сбегала вниз за негативами. Положила мокрый лист у окна. Услышала Тома и распахнула раму. Хотела, чтобы он подумал, что я выбралась через окно. А перо… Я сама вложила его в письмо. Мне было шесть.",
+          "chapter": true,
+          "short": true,
+          "after": [
+            "grey8"
           ]
         }
       ],
@@ -852,33 +874,33 @@
     }
   },
   "epilogue": {
-    "en": "Lily took The Blue Bird to stop the sale. She puts the canvas on the worktable. “I can fix the cut,” she says. Mr. Grey brings a chair and sits down to watch.",
-    "ru": "Лили спрятала «Синюю птицу», чтобы сорвать продажу. Она раскладывает холст на столе. «Разрез я зашью». Грей придвигает стул и садится рядом."
+    "en": "Lily lays the canvas on the table. “I heard they were selling it. I thought I could get it out tonight.” Grey brings her a lamp. “I heard you looking for the letter downstairs. Why didn’t you ask me?”",
+    "ru": "Лили раскладывает холст на столе. «Я услышала про продажу. Думала, успею вынести картину сегодня». Грей придвигает лампу. «Я слышал, как ты внизу искала письмо. Почему меня не позвала?»"
   },
   "ctaText": "Ещё дела и уроки",
   "kickerRu": "Музей Беллвуда · Дело 01",
   "extra": {
-    "en": "On the back of photo 47, Mr. Grey finds a tiny print of the letter. The town owns the painting. The mayor calls off the {sale|продажа}.",
-    "ru": "На обороте снимка № 47 Грей находит маленькую фотокопию письма. Картина принадлежит городу. Мэр отменяет продажу."
+    "en": "Photo 47 gives the mayor a date to check. She stops the sale until the archive staff find the original letter.",
+    "ru": "Благодаря снимку № 47 мэр знает, за какое число проверить опись. Она приостанавливает продажу до тех пор, пока в архиве не найдут оригинал письма."
   },
   "choice": [
     {
-      "en": "Take the case to the town hall",
-      "ru": "Отнести материалы в мэрию"
+      "en": "Go to the public meeting",
+      "ru": "Пойти на заседание в ратушу"
     },
     {
-      "en": "Stay with Lily in the workshop",
-      "ru": "Остаться с Лили в мастерской"
+      "en": "Stay and help Lily",
+      "ru": "Остаться помочь Лили"
     }
   ],
   "outcomes": [
     {
-      "en": "The mayor reads your report aloud. Tom waits at the door with the mop. “Can I wash the floor now?”",
-      "ru": "Мэр читает ваш отчёт вслух. В дверях с шваброй мнётся Том. «А пол-то уже можно мыть?»"
+      "en": "Tom puts the empty frame on the mayor’s desk. “We could use a little help with the repairs.” By noon the town has agreed to pay for a new frame.",
+      "ru": "Том ставит пустую раму на стол мэра. «Нам бы немного денег на ремонт». К полудню город выделяет средства на новую раму."
     },
     {
-      "en": "By morning the tear is almost gone. Lily leaves one blue thread on the table. “For your notebook,” she says.",
-      "ru": "К утру разрез почти незаметен. Лили оставляет на столе синюю нитку. «Вам в блокнот», — говорит она."
+      "en": "You hold the lamp while Lily works. At dawn she hands you a blue thread. “Keep it. You’ll know which side I mended.” Only you can spot the join.",
+      "ru": "Вы держите лампу, пока Лили работает. На рассвете она протягивает синюю нитку. «Оставьте себе. Будете знать, с какой стороны я зашивала». Кроме вас, шва никто не замечает."
     }
   ],
   "normal": {
@@ -899,9 +921,173 @@
     "Узнайте у Лили, чем она занимается.",
     "Зайдите в кафе.",
     "Покажите визитку Грею."
-  ]
+  ],
+  "chapter": {
+    "title": [
+      "The photo archive",
+      "Фотоархив музея"
+    ],
+    "district": [
+      "Bellwood · Riverside",
+      "Беллвуд · Набережная"
+    ],
+    "titleShort": "Конверт на снимке",
+    "opening": [
+      "A strip of paper is stuck to the wet glass. Inside, the floor is dry. Someone leaned out of this window. Why?",
+      "К мокрому стеклу прилипла полоска бумаги. Внутри пол сухой. Кто-то высовывался из окна. Зачем?"
+    ],
+    "panorama": [
+      "A scrap of paper flaps against the outside of the window. You pull it free. It smells of photo chemicals. Two words are still clear. “{Contact sheet|контактный лист}.” Tom points downstairs.",
+      "Снаружи к стеклу прилип обрывок бумаги. От него пахнет проявителем. Дождь размыл всё, кроме двух слов. «Контактный лист». Том кивает в сторону подвала."
+    ],
+    "ready": [
+      "Grey gives you the key. “The river {flooded|затопила} the archive in ’92. A lot of the labels came off. Check the pictures before you take anything upstairs.”",
+      "Грей протягивает ключ. «В девяносто втором река затопила подвал. Половина этикеток отклеилась. Проверьте снимки, прежде чем что-то оттуда забирать»."
+    ],
+    "link": "Спуститься в архив",
+    "gate": "grey8",
+    "start": "ticket",
+    "lead": "Обрывок за стеклом",
+    "place": "gallery",
+    "help": [
+      "В галерее осмотрите билет с пола.",
+      "Спросите Тома, что значит номер на билете.",
+      "Попросите Грея показать фотографию."
+    ],
+    "prompt": [
+      "One of these envelopes belongs with photo 47. Which one?",
+      "Какой из конвертов в описи относится к снимку № 47?"
+    ],
+    "traces": [
+      [
+        [
+          "Photo 47",
+          "Снимок № 47"
+        ],
+        [
+          "The two men are shaking hands. The mayor is holding the envelope. Behind them, the river is still frozen. A calendar on the wall says February.",
+          "Мужчины пожимают друг другу руки. Конверт уже у мэра. За ними замёрзшая река. На настенном календаре февраль."
+        ]
+      ],
+      [
+        [
+          "Negative",
+          "Негатив"
+        ],
+        [
+          "You turn the strip over so the lettering reads the right way round. On the envelope you can make out a small bird above the {seal|печать}.",
+          "Вы переворачиваете плёнку, чтобы буквы читались правильно. На конверте над печатью проступает маленькая птица."
+        ]
+      ],
+      [
+        [
+          "Register",
+          "Опись"
+        ],
+        [
+          "“Mayor’s office. All {gifts|дары} received on Friday were entered the following Monday.” Grey pencilled in “Photo 47, Friday 26th”. February had 28 days that year.",
+          "«Канцелярия мэра. Пятничные дары вносили в опись в следующий понедельник». Карандашом Грей приписал «Снимок 47, пятница, 26-е». В феврале того года было 28 дней."
+        ]
+      ]
+    ],
+    "options": [
+      [
+        "26 February · bird",
+        "26 февраля · птица"
+      ],
+      [
+        "1 March · bridge",
+        "1 марта · мост"
+      ],
+      [
+        "1 March · bird",
+        "1 марта · птица"
+      ],
+      [
+        "28 February · bird",
+        "28 февраля · птица"
+      ]
+    ],
+    "correct": 2,
+    "err": [
+      [
+        "That’s the day of the photo. When did the clerk enter the gift?",
+        "В этот день сделали снимок. Когда служащий внёс подарок в опись?"
+      ],
+      [
+        "Check the seal on the negative again.",
+        "Ещё раз разглядите печать на негативе."
+      ],
+      null,
+      [
+        "That was a Sunday. The office was closed.",
+        "Это воскресенье. Канцелярия была закрыта."
+      ]
+    ],
+    "solved": [
+      "Inside is a signed gift letter. “For the town of Bellwood. Admission to see this painting must always be free.” A little blue feather falls out.",
+      "Внутри подписанная дарственная. «Городу Беллвуду. Любой желающий вправе увидеть эту картину бесплатно». Из сгиба выпадает маленькое синее перо."
+    ],
+    "follow": "park",
+    "ask": [
+      "Lily, I found this feather in the archive. Was it you downstairs?",
+      "Лили, в конверте было перо. Это вы ходили в подвал?"
+    ],
+    "answer": [
+      "I ran downstairs for the negatives after Grey locked up. I put the wet print by the window. Then I heard Tom. I wanted him to think I’d gone that way. That feather… I put it in the letter when I was six.",
+      "Когда Грей запер двери, я сбегала вниз за негативами. Положила мокрый лист у окна. Услышала Тома и распахнула раму. Хотела, чтобы он подумал, что я выбралась через окно. А перо… Я сама вложила его в письмо. Мне было шесть."
+    ],
+    "payoff": [
+      "The mayor reads the gift letter twice. He calls the buyer while you’re still in the room. “I’m sorry. We can’t sell you that painting.”",
+      "Мэр дважды перечитывает дарственную. При вас набирает покупателя. «Простите. Мы не можем продать вам эту картину»."
+    ],
+    "choice": [
+      [
+        "Go to the public meeting",
+        "Пойти на заседание в ратушу"
+      ],
+      [
+        "Stay and help Lily",
+        "Остаться помочь Лили"
+      ]
+    ],
+    "results": [
+      [
+        "Tom puts the empty frame on the mayor’s desk. “We could use a little help with the repairs.” By noon the town has agreed to pay for a new frame.",
+        "Том ставит пустую раму на стол мэра. «Нам бы немного денег на ремонт». К полудню город выделяет средства на новую раму."
+      ],
+      [
+        "You hold the lamp while Lily works. At dawn she hands you a blue thread. “Keep it. You’ll know which side I mended.” Only you can spot the join.",
+        "Вы держите лампу, пока Лили работает. На рассвете она протягивает синюю нитку. «Оставьте себе. Будете знать, с какой стороны я зашивала». Кроме вас, шва никто не замечает."
+      ]
+    ],
+    "bonus": [
+      [
+        "Lily brings the feather to the meeting. It goes on display next to the letter.",
+        "Лили приносит на заседание перо. Его выставят рядом с письмом."
+      ],
+      [
+        "Lily slips the feather back into the envelope. This time she writes the date on it.",
+        "Лили снова вкладывает перо в конверт. На этот раз она подписывает дату."
+      ]
+    ],
+    "xy": [
+      [
+        18,
+        57
+      ],
+      [
+        47,
+        65
+      ],
+      [
+        79,
+        70
+      ]
+    ]
+  }
 }
 </script>
-<script src="game.js?v=ch15"></script>
+<script src="game.js?v=ch16"></script>
 </body>
 </html>
