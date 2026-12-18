@@ -138,6 +138,9 @@ function footer(){
  return `<nav>${btn('inbox',icon('phone')+'Сообщения'+(s.unread.length?'<b>'+s.unread.length+'</b>':''))}${btn('closet',icon('coat')+'Гардероб')}${btn('notes',icon('notes')+'Дневник')}</nav>`
 }
 const weekdays=['Понедельник','Вторник','Среда','Четверг'];
+function clubLink(){
+ return '<a class="weekLink" style="align-items:center;text-decoration:none;background:linear-gradient(115deg,#702a3b,#361a26)" href="friends.html?v=club14">'+icon('star')+'<span>Между нами<small>Играть одной или с подругами · онлайн и рядом</small></span>'+icon('arrow')+'</a>'
+}
 function weekLink(){
  const w=s.week;
  return btn('week',icon('star')+'<span>До четверга<small>'+(w?(w.step==='end'?'Открыть мою выставку':'Продолжить · '+weekdays[w.day]):'Новая глава · 4 дня в Нью-Йорке')+'</small></span>'+icon('arrow'),'weekLink')
@@ -152,7 +155,7 @@ function title(){
  <div class="coverNote">${avatar(2)}<div><b>Беа</b> <small>18:01</small><p>Мар, ты им наш чат показала?</p></div></div>
  <div class="tabs" role="group" aria-label="Язык истории">${btn('en','English <small>+ перевод</small>',s.lang==='en'?'on':'','aria-pressed="'+(s.lang==='en')+'"')}${btn('ru','Русский',s.lang==='ru'?'on':'','aria-pressed="'+(s.lang==='ru')+'"')}</div>
  ${link('play',s.started?(resume?'Продолжить · '+sceneName():'Мой финал'):'Прочитать сообщение Беа')}
- ${weekLink()}
+ ${clubLink()}${weekLink()}
  ${btn('people','Кто есть кто','castLink soft')}
  ${s.started?btn('recap','Прочитать начало без потери прогресса','soft'):''}
  </div></section>`
@@ -434,7 +437,7 @@ function credits(){
  <p class="talk">${both(({share:'The taxi screens carry two names. Bea kept the first print of the photo for her new apartment.|На экранах в такси два имени. Первый отпечаток Беа забрала в новую квартиру.',photo:'My taxi photo wins a prize. Bea comes to the ceremony with me. We take the subway.|Моё фото такси получает премию. Беру Беа на церемонию. Едем на метро.',walk:'We sell our first print before the exhibition even opens. Liv sends flowers. And an invoice.|Первый снимок продаётся ещё до открытия выставки. Лив присылает цветы. И счёт.'})[s.flags.work])}</p>
  <p class="summary">В субботу · ${s.meet===6?'вечер с подругами':namesRu[s.meet]}<br>Ваш выбор · ${s.partner===6?'время для себя':namesRu[s.partner]}<br>Фраз в дневнике · ${s.saved.length}</p>
  <details class="epilogues" open><summary>Что стало с подругами</summary>${endings}</details>
- <div class="tools">${chip()}${btn('retry','Переиграть финал','soft')}</div>${weekLink()}${link('reset','Другая история')}${gamelinks()}</div></section>`
+ <div class="tools">${chip()}${btn('retry','Переиграть финал','soft')}</div>${clubLink()}${weekLink()}${link('reset','Другая история')}${gamelinks()}</div></section>`
 }
 
 const activeInvite=()=>s.page==='invites';
@@ -541,7 +544,7 @@ function castGuide(){
 }
 function menu(){
  return `${crumb('IRIS SCHOOL','После шести')}<p>${stored?'Игра автоматически сохраняется на этом устройстве.':'В этом окне недоступно сохранение. Не закрывайте игру до финала.'}</p>
- ${weekLink()}${btn('recap','Посмотреть пролог','choice')}${btn('people','Кто есть кто','choice')}
+ ${clubLink()}${weekLink()}${btn('recap','Посмотреть пролог','choice')}${btn('people','Кто есть кто','choice')}
  ${canJoin()?btn('catchup','Сыграть эпизод за подругу','choice'):''}
  ${btn('mute','Звуки · '+(s.mute?'выкл':'вкл'),'choice')}${btn('still','Анимация · '+(s.still?'выкл':'вкл'),'choice')}${btn('lang','Язык диалогов · '+(s.lang==='ru'?'Русский':'English'),'choice')}
  ${btn('home','На обложку','choice')}${btn('reset','Начать заново','soft')}${gamelinks()}`
