@@ -2,7 +2,7 @@
 // Actor, two (x,y,width,height,roll) eyes, two lip corners, resting gap, smile.
 const expressionRig=(()=>{
 'use strict';
-const shots={"cafe":[[2,149,166,24,8,-11,192,155,22,8,-16,171,210,200,202,1,0],[0,395,158,23,6,-3,437,150,21,6,-15,414,201,440,196,1,0],[1,665,153,19,7,10,712,157,20,8,2,664,198,698,202,5,2]],
+const shots={eve:[[7,126,411,29,9,23,171,426,21,6,6,122,465,148,474,2,0]],"cafe":[[2,149,166,24,8,-11,192,155,22,8,-16,171,210,200,202,1,0],[0,395,158,23,6,-3,437,150,21,6,-15,414,201,440,196,1,0],[1,665,153,19,7,10,712,157,20,8,2,664,198,698,202,5,2]],
  "call":[[2,465,159,28,10,-7,520,149,28,10,-12,486,219,521,212,6,0]],
  "bea":[[2,424,149,28,9,-7,477,137,28,9,-16,450,205,487,193,4,0]],
  "zoe":[[0,463,137,28,8,2,513,129,26,8,-16,484,191,515,184,1,0]],
@@ -148,7 +148,7 @@ function syllable(c,{x,y,w,a,gap,sag,lip},amount,round){
 function cadence(text,id,start){
  const events=[];
  let t=start+65;
- const tempo=[.95,1.08,.98,1.06,1.09,1.04,1][id];
+ const tempo=[.95,1.08,.98,1.06,1.09,1.04,1,1.09][id];
  for(const token of text.toLowerCase().match(/[aeiouy]+|[аяоёэеыиую]|[,;:—]|[.!?…]+/g)||[]){
   if(t>start+10500)break;
   if(/^[,;:—.!?…]/.test(token)){t+=/^[,;:—]/.test(token)?145:295;continue}
@@ -240,7 +240,7 @@ function start(){
 }
 function sync(root,still,part,silent){
  const img=!still&&root.querySelector('.panorama .view>img.room,.poster>img,.sidePortrait>img.room,.castImage>img');
- const key=img&&img.src.match(/retro-([\w-]+)\.webp/)?.[1];
+ const key=img?.dataset?.shot||img&&img.src.match(/retro-([\w-]+)\.webp/)?.[1];
  if(!shots[key]){release();return}
  if(live?.img!==img){
   release();live={img,key};

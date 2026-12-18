@@ -41,7 +41,7 @@ body:has(#club){background:linear-gradient(100deg,#160d12ea,#170e15bc),url(art/f
 #club .filmRow{display:flex;gap:10px;margin:9px 0 12px}
 #club .filmCard{display:flex;flex:1;background:#f8e6c8;color:#35222a;border:0;border-radius:4px;box-shadow:0 6px 12px #08030566;padding:4px;gap:0;flex-direction:column;max-width:50%;font-size:13px;font-weight:600;line-height:1.15}
 #club .filmCard:only-child{max-width:none;flex-direction:row;gap:12px;background:#47212e;color:#ffe5c4;border:1px solid #ad7a5b}
-.filmTile{display:block;aspect-ratio:1;width:100%;background:url(art/keepsakes.webp) no-repeat;background-size:416.6667% 416.6667%;border-radius:2px;flex-shrink:0}
+.filmTile{display:block;aspect-ratio:1;width:100%;background:url(art/keepsakes.webp?v=16) no-repeat;background-size:416.6667% 416.6667%;border-radius:2px;flex-shrink:0}
 #club .filmCard .filmTile{width:min(100%,clamp(72px,13dvh,135px))}
 #club .filmCard:not(:only-child) .filmTile{width:100%}
 #club .filmCard:not(:only-child){max-width:clamp(95px,14dvh,160px)}
@@ -86,3 +86,39 @@ body:has(#club){background:linear-gradient(100deg,#160d12ea,#170e15bc),url(art/f
 #club .slip b{font:700 23px/1.1 var(--serif)}
 #club .slip span{border-top:1px dashed #895a42;padding:4px 0 0;font-size:14px}
 #club .timebar{background:#121117;border-radius:4px;padding:8px;margin:6px 0;text-align:center;color:#ffca91}
+
+/* Keep the visible crop, facial overlay and light cues in one coordinate system. */
+#club.playing .panorama .view{position:absolute;inset:0 auto auto 0;width:100%;height:auto;aspect-ratio:1.78;top:25%;transform:translateY(-25%);transition:none;overflow:hidden}
+#club.playing .panorama .view :is(.room,.expression){object-position:50% 50%}
+#club.playing .take-eve .view :is(.room,.expression){inset:auto;left:-1.32%;top:-200.25%;width:412.5%;height:auto;aspect-ratio:1;max-width:none;max-height:none}
+#club .danFace{display:block;width:36px;height:36px;flex:none;border-radius:50%;background:url(art/keepsakes.webp?v=16) 31.7% .3% / 910% auto}
+#club .weather,.rainPane{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#club .rainPane i{position:absolute;top:-16%;height:13%;width:1px;background:linear-gradient(transparent,#daeaff99);animation:sixRain 2s linear infinite}
+@keyframes sixRain{from{transform:translate(5px,0) rotate(5deg);opacity:0}25%,70%{opacity:.64}to{transform:translate(-9px,940%) rotate(5deg);opacity:0}}
+#club .coffeeMist{position:absolute;width:6%;height:21%;transform:translate(-50%,-100%);filter:blur(1.45px);mask-image:linear-gradient(transparent,#000 42%,#000 85%,transparent)}
+#club .coffeeMist path{stroke:#fff4db88;stroke-width:3;stroke-linecap:round;stroke-dasharray:53 95;fill:none;animation:steamRise 5.2s linear infinite}
+#club .coffeeMist path+path{animation-delay:-2.7s;stroke-width:4;opacity:.63}
+@keyframes steamRise{to{stroke-dashoffset:148}}
+#club .warmLight,.filmTile::after{display:block;position:absolute;pointer-events:none;border-radius:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(#ffe49e77,#f7a94b26 37%,transparent 71%);animation:sixGlow 4.7s ease-in-out infinite alternate}
+@keyframes sixGlow{0%{opacity:.16}55%{opacity:.78}68%{opacity:.54}100%{opacity:.94}}
+.filmTile{position:relative;overflow:hidden}
+.filmTile:is(.item0,.item1,.item2,.item3,.item5,.item7,.item8,.item10,.item11,.item13,.item15)::after{content:"";left:var(--lx,70%);top:var(--ly,20%);width:var(--lw,26%)}
+.item0{--lx:56%;--ly:72%;--lw:17%}.item1{--lx:81%;--ly:31%}.item2{--lx:82%;--ly:42%}.item3{--lx:86%;--ly:42%}.item5{--lx:22%;--ly:17%}.item7,.item8{--lx:65%;--ly:62%;--lw:58%}.item10{--lx:51%;--ly:10%}.item11{--lx:70%;--ly:38%;--lw:18%}.item13{--lx:51%;--ly:5%}.item15{--lx:15%;--ly:16%}
+#club .exchange.remote{animation:incoming .58s cubic-bezier(.2,.7,.25,1) both}
+#club .exchange.remote+.remote{animation-delay:.24s}
+@keyframes incoming{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#enlarge[open] .filmCards>div{animation:developSix .54s ease-out both}
+@keyframes developSix{from{opacity:.15;filter:brightness(1.7)}to{opacity:1;filter:none}}
+#club button.motionSwitch{font-size:13px;padding:5px 8px;min-height:38px}
+@media(max-width:385px){#club .bar a{font-size:22px}#club .bar button{font-size:12px;padding:4px 6px}}
+body.noClubMotion :is(#club,#enlarge) *,body.noClubMotion .filmTile::after{animation:none!important;transition:none!important}
+body.noClubMotion .weather{display:none}
+@media(prefers-reduced-motion:reduce){#club *,#enlarge *,.filmTile::after{animation:none!important;transition:none!important}}
+
+#club .take-eve .tag{left:auto;right:5px;font-size:11px;bottom:5px;padding:3px 6px}
+#club .bar a{white-space:nowrap}
+#club .bar .motionSwitch{font-size:12px;white-space:nowrap}
+@media(max-width:470px){#club .bar a{font-size:21px}#club .bar button{font-size:12px;padding:4px 5px}#club .bar{gap:3px}#club .take-eve .tag{top:4px;bottom:auto}}
+@media(max-width:359px){#club .bar a{font-size:16px}#club .bar button{font-size:11px}}
+#club.playing .take-eve.panorama{max-height:none!important}
+#club .take-eve .view{background:#21171c}

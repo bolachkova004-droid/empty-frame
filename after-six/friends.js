@@ -83,7 +83,7 @@ function evidence(set,i){
 }
 function tile(n){
  const x=1+(n%4)*25,y=1+Math.floor(n/4)*25;
- return '<span class="filmTile" role="img" aria-label="'+t(captions[n])+'" style="background-position:'+((x-.6)/76*100)+'% '+((y-.6)/76*100)+'%"></span>'
+ return '<span class="filmTile item'+n+'" role="img" aria-label="'+t(captions[n])+'" style="background-position:'+((x-.6)/76*100)+'% '+((y-.6)/76*100)+'%"></span>'
 }
 function strip(ids){
  return ids.length?'<div class="filmRow">'+ids.map(n=>b('zoom'+n,tile(n)+'<span>'+t(captions[n])+'　+</span>','filmCard')).join('')+'</div>':''
@@ -91,25 +91,36 @@ function strip(ids){
 const dialog=document.createElement('dialog');
 dialog.id='enlarge';document.body.append(dialog);
 function zoom(n){
- const ids=screenplay(s.path)[s.c][0];
+ const ids=screenplay(s.path)[s.c][0].filter(i=>s.c!==6||i!==4);
  dialog.innerHTML='<div class="filmCards">'+(ids.includes(n)?[n,...ids.filter(x=>x!==n)]:[n]).map(k=>'<div>'+tile(k)+t(captions[k])+'</div>').join('')+'</div><button autofocus>Закрыть　×</button>';
  dialog.showModal()
 }
 dialog.onclick=()=>dialog.close();
-const whoID=[6,2,0,1,5,3];
+const whoID=[6,2,0,1,5,3,7];
 function dialogue(){
  const [ids,...lines]=screenplay(s.path)[s.c];
- return strip(ids)+prop()+'<div class="script">'+lines.map(line=>{
-  const n=Number(line[0]),remote=n>5||s.c===13&&n===4;
-  const avatar=n<6?'<img alt="" class="portrait" src="art/retro-face'+whoID[n]+'.webp">':n===6?tile(4):'<span class="initial">'+t(cast[n])[0]+'</span>';
+ return strip([6,7].includes(s.c)?ids.filter(i=>i!==4):ids)+prop()+'<div class="script">'+lines.map(line=>{
+  const n=Number(line[0]),remote=(n>5&&!(n===6&&[6,7,25].includes(s.c)))||s.c===13&&n===4;
+  const avatar=n<6?'<img alt="" class="portrait" src="art/retro-face'+whoID[n]+'.webp">':n===6?tile(4):n===7?'<span class="danFace"></span>':'<span class="initial">'+t(cast[n])[0]+'</span>';
   return '<div class="exchange '+(remote?'remote':'')+'" data-actor="'+(whoID[n]??-1)+'">'+avatar+'<div><strong>'+t(cast[n])+(remote?'　·　'+([2,13,21,23].includes(s.c)?'SMS':s.c===22?'◖ 0:14 · '+t('Transcript|Расшифровка'):t('Call|Звонок')):'')+'</strong><div class="talk">'+t(line.slice(1))+'</div></div></div>'
  }).join('')+'</div>'
 }
-let cues=[];
+function air(pic){
+ const panes={cafe:[[60,0,16,39],[94,0,6,40]],call:[[0,0,22,93],[73,0,27,64]],late:[[59,0,41,38]],liv:[[73,0,27,52]]};
+ const lights={cafe:[54,10],kit:[5,77],'kit-date':[8,80],'felix-coffee':[90,33],late:[86,48],eve:[4,32],sofa:[12,23]};
+ const cups={cafe:[[22,79],[45,82],[68,83]],'felix-coffee':[[22,80],[75,82]],supper:[[27,81],[72,79]]};
+ const drops=(panes[pic]||[]).map(([x,y,w,h])=>'<span class="rainPane" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%">'+Array.from({length:18},(_,i)=>'<i style="left:'+((i*37)%99)+'%;animation-delay:-'+(i*.83)+'s;animation-duration:'+(1.25+i%5*.31)+'s"></i>').join('')+'</span>').join('');
+ const steam=(cups[pic]||[]).map(([x,y])=>'<svg aria-hidden="true" class="coffeeMist" style="left:'+x+'%;top:'+y+'%" viewBox="0 0 40 100"><path d="M17 105 C0 77 44 58 16 32 Q4 20 24 0"/><path d="M24 113 Q40 85 23 60 T29 1"/></svg>').join('');
+ const lamp=lights[pic];
+ return '<div class="weather" aria-hidden="true">'+drops+steam+(lamp?'<i class="warmLight" style="left:'+lamp[0]+'%;top:'+lamp[1]+'%"></i>':'')+'</div>'
+}
+let cues=[],paused=false;
+try{paused=localStorage.getItem(key+'.paused')==='true'}catch{}
+const motionOff=()=>paused||matchMedia('(prefers-reduced-motion: reduce)').matches;
 function animate(){
  cues.forEach(clearTimeout);cues=[];
  const stage=root.querySelector('.panorama'),rows=[...root.querySelectorAll('.exchange')];
- const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const still=motionOff();document.body.classList.toggle('noClubMotion',still);
  if(!rows.length||still){expressionRig.sync(root,still,0,true);return}
  let delay=0;
  rows.forEach((row,i)=>{
@@ -119,7 +130,7 @@ function animate(){
    expressionRig.sync(root,false,s.c+'-'+i,false)
   };
   if(i)cues.push(setTimeout(speak,delay));else speak();
-  delay+=Math.max(2300,row.innerText.length*49)
+  delay+=Math.min(8500,Math.max(2700,row.innerText.length*65))
  })
 }
 
@@ -146,7 +157,7 @@ function draw(){
  if(s){
   const d=current();
   if(dialog.open&&dialog.dataset.c!==String(s.c))dialog.close();dialog.dataset.c=String(s.c);
-  pic=d.pic;speaker=pic.startsWith('kit')?3:pic.startsWith('felix')?5:faces[d.lead];
+  pic=s.c===6||s.c===7?'eve':d.pic;speaker=pic.startsWith('kit')?3:pic.startsWith('felix')?5:faces[d.lead];
   place=d.place;title=['Пятница','Суббота','Воскресенье','Месяц спустя'][d.day]+' · '+(s.c+1)+' / 32';
   html=(mode!=='local'&&s.phase!=='end'?small('Ты · '+team(seat,s.n)):'')+round(d);
   if(s.phase!=='end'&&mode==='host')html+=b('local','Продолжить на одном экране','quiet');
@@ -166,7 +177,7 @@ function draw(){
   html=head('Кто уже здесь?')+roles(count)+(mode==='host'?'<input id="url" aria-label="Приглашение" readonly>'+b('copy','Скопировать ссылку')+small('Код · '+code)+(count>1?main('begin','Начать · '+count+' из 4'):p('Ждём хотя бы одну подругу.')):p('Когда все соберутся, хозяйка начнёт игру.'))+p('До начала игры роли могут измениться. Оставьте страницу открытой.')+b('home','Выйти')
  }else html=head(screen==='failed'?'Нет соединения':'Подключаемся…')+(screen==='failed'?p('Проверь код. Возможно, встреча уже началась или сеть блокирует соединение.')+b('retry','Попробовать ещё раз'):'')+b('home','К выбору режима');
  root.classList.toggle('playing',!!s);
- root.innerHTML='<div class="bar"><a href="./?v=club15">‹　After <i>Six</i></a>'+b('lang',en?'На русском':'English')+'</div><div class="spread"><div class="screen panorama take-'+pic+'" data-speaker="'+speaker+'"><div class="view"><img class="room" alt="" src="art/retro-'+pic+'.webp">'+cityAir(pic)+'</div><div class="tag">'+place+'</div></div><div class="leaf">'+small('After Six　✦　'+title)+html+'<div id="notice" role="status"></div></div></div>'+(s&&s.phase!=='end'?b('exit',mode==='local'?'В меню главы':'Выйти из комнаты','quiet'):'');
+ root.innerHTML='<div class="bar"><a href="./?v=club16">‹　After <i>Six</i></a>'+(s&&!matchMedia('(prefers-reduced-motion: reduce)').matches?b('motion',paused?'▷ Движение':'Ⅱ Движение','motionSwitch'):'')+b('lang',en?'На русском':'English')+'</div><div class="spread"><div class="screen panorama take-'+pic+'" data-speaker="'+speaker+'"><div class="view"><img class="room" alt="" data-shot="'+pic+'" src="'+(pic==='eve'?'art/keepsakes.webp?v=16':'art/retro-'+pic+'.webp')+'">'+air(pic)+'</div><div class="tag">'+place+'</div></div><div class="leaf">'+small('After Six　✦　'+title)+html+'<div id="notice" role="status"></div></div></div>'+(s&&s.phase!=='end'?b('exit',mode==='local'?'В меню главы':'Выйти из комнаты','quiet'):'');
  if(document.getElementById('url'))document.getElementById('url').value=location.origin+location.pathname+'#'+code;
  animate();
 }
@@ -253,11 +264,12 @@ function connect(join){
   }catch{fail()}
  }
  if(window.Peer)return run();
- const js=document.createElement('script');js.src='peer.js?v=155';js.onload=run;js.onerror=()=>{if(token===timer)fail()};document.head.append(js)
+ const js=document.createElement('script');js.src='peer.js?v=165';js.onload=run;js.onerror=()=>{if(token===timer)fail()};document.head.append(js)
 }
 root.onclick=async e=>{
  const id=e.target.closest('button')?.dataset.do;if(!id)return;
  const i=Number(id.slice(-1));
+ if(id==='motion'){paused=!paused;try{localStorage.setItem(key+'.paused',String(paused))}catch{}e.target.textContent=paused?'▷ Движение':'Ⅱ Движение';root.querySelectorAll('.exchange').forEach(r=>r.classList.remove('conversation'));animate();return}
  if(id.startsWith('zoom')){zoom(Number(id.slice(4)));return}
  if(id==='lang'){en=!en;try{localStorage.setItem(key+'.en',String(en))}catch{}draw();return}
  if(id.startsWith('num')){count=i;draw();return}
