@@ -139,7 +139,7 @@ function footer(){
 }
 const weekdays=['Понедельник','Вторник','Среда','Четверг'];
 function clubLink(){
- return '<a class="weekLink" style="align-items:center;text-decoration:none;background:linear-gradient(115deg,#702a3b,#361a26)" href="friends.html?v=club16">'+icon('star')+'<span>Между нами<small>Играть одной или с подругами · онлайн и рядом</small></span>'+icon('arrow')+'</a>'
+ return '<a class="weekLink" style="align-items:center;text-decoration:none;background:linear-gradient(115deg,#702a3b,#361a26)" href="friends.html?v=club17">'+icon('star')+'<span>Между нами<small>Играть одной или с подругами · онлайн и рядом</small></span>'+icon('arrow')+'</a>'
 }
 function weekLink(){
  const w=s.week;

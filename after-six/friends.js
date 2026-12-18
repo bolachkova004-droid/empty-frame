@@ -19,7 +19,7 @@ const current=()=>tale(s.path)[s.c];
 function enter(){
  const d=current();
  s.phase=!d.next&&!d.options?'end':d.options?'choice':d.mail!=null?'cards':'scene';
- s.shared=[];s.votes=Array(s.n).fill(-1);s.turn++;unlocked=false;peek=-1
+ s.beat=s.turn===0?-4:0;s.action=false;s.card=0;s.shared=[];s.votes=Array(s.n).fill(-1);s.turn++;unlocked=false;peek=-1
 }
 function start(n){s={n,c:0,turn:0,path:[],result:-1};enter();update()}
 function update(){
@@ -34,6 +34,7 @@ function update(){
 function act(action,i,who,turn){
  if(!s||turn!==s.turn||who<0||who>=s.n||!Number.isInteger(i))return;
  const d=current();
+ if(s.beat<lastBeat()||!s.action&&['choice','cards'].includes(s.phase))return;
  if(action==='next'&&who===0&&(s.phase==='scene'||s.phase==='cards'&&s.shared.length===4)){
   s.result=-1;s.c++;enter()
  }else if(action==='share'&&s.phase==='cards'&&i>=0&&i<4&&i%s.n===who&&!s.shared.includes(i)){
@@ -95,11 +96,12 @@ function zoom(n){
  dialog.innerHTML='<div class="filmCards">'+(ids.includes(n)?[n,...ids.filter(x=>x!==n)]:[n]).map(k=>'<div>'+tile(k)+t(captions[k])+'</div>').join('')+'</div><button autofocus>Закрыть　×</button>';
  dialog.showModal()
 }
-dialog.onclick=()=>dialog.close();
+dialog.onclick=e=>{if(e.target===dialog||e.target.closest('button,.filmCards'))dialog.close()};
 const whoID=[6,2,0,1,5,3,7];
 function dialogue(){
- const [ids,...lines]=screenplay(s.path)[s.c];
- return strip([6,7].includes(s.c)?ids.filter(i=>i!==4):ids)+prop()+'<div class="script">'+lines.map(line=>{
+ const [ids,...all]=screenplay(s.path)[s.c],lines=[all[s.beat]];
+ const showProp=s.beat===(s.c===5?2:0);
+ return (showProp&&[10,12,25].includes(s.c)?'':strip([6,7].includes(s.c)?ids.filter(i=>i!==4):ids))+(showProp?prop():'')+'<div class="script">'+lines.map(line=>{
   const n=Number(line[0]),remote=(n>5&&!(n===6&&[6,7,25].includes(s.c)))||s.c===13&&n===4;
   const avatar=n<6?'<img alt="" class="portrait" src="art/retro-face'+whoID[n]+'.webp">':n===6?tile(4):n===7?'<span class="danFace"></span>':'<span class="initial">'+t(cast[n])[0]+'</span>';
   return '<div class="exchange '+(remote?'remote':'')+'" data-actor="'+(whoID[n]??-1)+'">'+avatar+'<div><strong>'+t(cast[n])+(remote?'　·　'+([2,13,21,23].includes(s.c)?'SMS':s.c===22?'◖ 0:14 · '+t('Transcript|Расшифровка'):t('Call|Звонок')):'')+'</strong><div class="talk">'+t(line.slice(1))+'</div></div></div>'
@@ -134,40 +136,95 @@ function animate(){
  })
 }
 
+const intro=[
+ [1,'bea','Columnist|Журналистка','Girls, I’m moving in with Dan on Sunday! Coffee at six? I’ve got something to show you.|Девочки, в воскресенье переезжаю к Дэну! В шесть за кофе? Хочу вам кое-что показать.'],
+ [0,'mara','Photographer|Фотограф','I’ll be there. I’m still sorting through last Saturday’s wedding photos. If I see one more ice swan…|Буду. Я всё ещё разбираю снимки с субботней свадьбы. Если я ещё раз увижу этого ледяного лебедя…'],
+ [3,'liv','Florist|Флорист','I had to go back to that hotel twice with roses. Bea, tell me Dan finally fixed that little balcony. I’m bringing plants.|Я в тот отель дважды розы возила. Беа, скажи, что Дэн наконец починил балкон. Я вам цветы привезу.'],
+ [2,'zoe','Gallery curator|Куратор галереи','Save me a seat. Vera says her brother’s got a surprise for you. Dan’s terrible at keeping secrets.|Займите мне место. Моя девушка Вера говорит, у её брата для тебя сюрприз. Странно, что Дэн ещё не проболтался.']
+];
+const prompts={2:'Who should Bea call?|Кому Беа позвонит первой?',7:'Who can help Bea check Eve’s story?|С кем Беа поговорит о залоге?',13:'Where will Mara meet Felix?|Где Мара встретится с Феликсом?',14:'What will Mara tell Felix?|Что Мара скажет Феликсу?',16:'What will Bea suggest?|Что Беа предложит Зои?',18:'How will Liv reach Kit?|Как Лив свяжется с Китом?',22:'Should Bea answer Dan?|Ответить Дэну?',26:'Where should the movers go?|Куда Беа отправит грузчиков?'};
+const lastBeat=()=>screenplay(s.path)[s.c].length-2;
+function advanceLabel(){
+ if(mode==='guest')return small('Дальше ведёт хозяйка комнаты');
+ return main('beat',s.beat===-1?'Встретиться в кафе':s.beat<0?'Следующее сообщение':'Дальше')
+}
+function introCard(){
+ const [n,pic,role,line]=intro[s.beat+4];
+ return '<div class="exchange conversation" data-actor="'+faces[n]+'">'+face(n)+'<div><strong>'+t(cast[n])+' · '+t(role)+'</strong><div class="talk">'+t(line)+'</div></div></div>'+advanceLabel()
+}
+function notebook(){
+ const people=intro.map(([n,,role])=>'<div class="role">'+face(n)+t(cast[n])+' · '+t(role)+'</div>').join('');
+ const facts=[
+ [0,'Дэн — парень Беа и брат Веры. Вера встречается с Зои.'],
+ [2,'Ева представилась женой Дэна. Беа была уверена, что они расстались.'],
+ [7,'Клэр уже отдавала Дэну деньги за квартиру. Залог ей вернула Ева.'],
+ [13,'Феликс работает в книжном. Сегодня у него свидание с Марой.'],
+ [18,'Кит — пианист. Лив узнала на ключе бирку из его студии.']
+ ].filter(([c])=>s.c>=c).map(([,line])=>p(line)).join('');
+ const recap=[
+  [0,'В воскресенье Беа собирается переехать к Дэну. Сегодня она хочет показать подругам его подарок.'],
+  [2,'Ева назвалась женой Дэна. Беа хочет проверить, когда сделан свадебный снимок, прежде чем отправить залог.'],
+  [6,'Беа отменила перевод и пришла к Еве проверить, подходит ли ключ Дэна к квартире 4B.'],
+  [8,'Зои пыталась предупредить Клэр. Теперь нужно понять, кто писал с аккаунта Зои.'],
+  [11,'Зои ушла от Веры и пришла к Лив в магазин. Ей нужно безопасное место на ночь.'],
+  [13,'Грузчики приедут в воскресенье. У Беа остался один день на поиски жилья.'],
+  [18,'Лив узнала бирку на ключе Дэна. Кит может знать, откуда этот ключ.'],
+  [21,'Кит узнал ключ от своего старого шкафчика. Похоже, Дэн раздал такие ключи нескольким девушкам.'],
+  [24,'Сегодня переезд. Беа смотрит квартиру над книжным и встречается с Клэр и Евой.'],
+  [27,'Переезд позади. Пора узнать, чем закончились свидания Лив и Мары.'],
+  [29,'Прошёл месяц. Подруги снова собираются вместе на выставке Зои.']
+ ].filter(([c])=>s.c>=c).pop()[1];
+ const history=s.beat<0?'':screenplay(s.path)[s.c].slice(1,s.beat+2).map(l=>p('<b>'+t(cast[+l[0]])+'</b>　'+t(l.slice(1)))).join('');
+ dialog.innerHTML='<section class="guide"><button autofocus>Вернуться к игре　×</button>'+p(recap)+head('Кто есть кто')+(s.n>1?roles(s.n):'')+people+facts+(history?head('Разговор')+history:'')+'</section>';dialog.showModal();dialog.scrollTop=0
+}
+function review(d){
+ const list=s.n===1?[0,1,2,3]:s.shared;
+ const ix=Math.min(s.card||0,list.length-1);
+ return small('Улика '+(ix+1)+' из '+list.length)+evidence(d.mail,list[ix])+(ix<list.length-1?main('card','Следующая улика'):s.n===1?main('solo',t(d.next)):next(t(d.next)))+(ix?b('prevCard','‹ Предыдущая улика','quiet'):'')
+}
 function round(d){
+ if(s.beat<0)return introCard();
  const j=mine(),hand=mode==='local'&&s.n>1&&!unlocked;
- let content=(s.c===0?head(t('The blue key|Голубой ключ')):'')+
- (s.result>=0&&s.n>1?small('Голоса · '+(s.n-s.result)+' / '+s.result+(2*s.result===s.n?' · решила '+names[tale(s.path)[s.c-1].lead]:'')):'')+
- dialogue();
- if(!s.c&&s.n>1)content+='<details open><summary>Кто за кого играет</summary>'+roles(s.n)+p('Обсуждайте события вместе. В ключевые моменты каждая голосует тайно. При ничьей решает игрок за героиню сцены.')+'</details>';
- if(s.phase==='end')return content+small('Конец · Между нами')+main('home','В меню главы');
- if(s.phase==='scene')return content+next(t(d.next));
- if(s.phase==='cards'&&s.n===1)return content+names.map((name,i)=>'<details><summary>'+name+'　·　'+t(letters[d.mail][i][0])+'</summary>'+evidenceArt(d.mail,i)+p(t(letters[d.mail][i][1]))+'</details>').join('')+main('solo',t(d.next));
- if(s.phase==='cards'&&s.shared.length===4)return content+s.shared.map(i=>evidence(d.mail,i)).join('')+next(t(d.next));
- if(hand)return content+head('Игрок '+(j+1)+' · '+team(j,s.n))+p('Передайте экран. Остальные пока отвернитесь.')+main('unlock',s.phase==='cards'?'Прочитать лично':'Выбрать тайно');
- if(s.phase==='choice')return content+(s.n>1?small('Решение · '+names[d.lead]+' · '+s.votes.filter(v=>v!==-1).length+' из '+s.n+' голосов'):'')+
+ if(s.beat<lastBeat())return dialogue()+advanceLabel();
+ if(s.phase==='end')return dialogue()+small('Конец · Между нами')+main('home','В меню главы');
+ if(s.phase==='scene')return dialogue()+next(t(d.next));
+ if(!s.action)return dialogue()+(mode==='guest'?small('Дальше ведёт хозяйка комнаты'):main('action',s.phase==='cards'?'Посмотреть улики':s.n===1?'Выбрать ответ':'Перейти к голосованию'));
+ if(s.phase==='cards'&&(s.n===1||s.shared.length===4))return review(d);
+ if(hand)return head('Игрок '+(j+1)+' · '+team(j,s.n))+p('Передайте экран. Остальные пока отвернитесь.')+main('unlock',s.phase==='cards'?'Прочитать лично':'Выбрать тайно');
+ if(s.phase==='choice')return head(t(prompts[s.c]))+(s.n>1?small('Голосов · '+s.votes.filter(v=>v!==-1).length+' из '+s.n):'')+
   (s.votes[j]===-1?d.options.map((x,i)=>b('vote'+i,t(x),'answer')).join(''):p('Голос принят. Ждём остальных.'));
  const left=names.map((_,i)=>i).filter(i=>!s.shared.includes(i)),i=left.find(i=>i%s.n===j);
- return content+(i==null?small('Ждём · '+left.map(i=>names[i]).join(', ')):
-    (peek===i||mode==='local'?evidence(d.mail,i)+main('share'+i,'Показать всем'):main('peek'+i,'Прочитать лично · '+names[i])))+
-  (s.shared.length?'<details><summary>Уже в чате · '+s.shared.length+' / 4</summary>'+s.shared.map(i=>evidence(d.mail,i)).join('')+'</details>':'')
+ return i==null?small('Ждём · '+left.map(i=>names[i]).join(', ')):
+    (peek===i||mode==='local'?evidence(d.mail,i)+main('share'+i,'Показать всем'):main('peek'+i,'Прочитать лично · '+names[i]))
 }
+function topbar(){
+ const lang=b('lang',en?'На русском':'English');
+ if(!s)return '<div class="bar"><a href="./?v=club17">‹　After <i>Six</i></a>'+lang+'</div>';
+ const motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'':b('motion',paused?'Включить движение':'Остановить движение','motionSwitch');
+ return '<div class="bar"><details class="settings"><summary>☰　Меню</summary><div>'+lang+motion+(mode==='host'&&!offline?b('local','Играть на одном экране'):'')+b('exit',mode==='local'?'К началу главы':'Выйти из комнаты')+'</div></details>'+b('guide','Кто есть кто','guideBtn')+'</div>'
+}
+
 function draw(){
  let pic='friends',speaker=-1,place='New York　 /　18:12',html='',title='Между нами';
  if(s){
+  s.beat??=0;s.card??=0;
   const d=current();
   if(dialog.open&&dialog.dataset.c!==String(s.c))dialog.close();dialog.dataset.c=String(s.c);
   pic=s.c===6||s.c===7?'eve':d.pic;speaker=pic.startsWith('kit')?3:pic.startsWith('felix')?5:faces[d.lead];
   place=d.place;title=['Пятница','Суббота','Воскресенье','Месяц спустя'][d.day]+' · '+(s.c+1)+' / 32';
-  html=(mode!=='local'&&s.phase!=='end'?small('Ты · '+team(seat,s.n)):'')+round(d);
-  if(s.phase!=='end'&&mode==='host')html+=b('local','Продолжить на одном экране','quiet');
+  if(s.beat<0){pic=intro[s.beat+4][1];place='New York · 17:45';title='Чат подруг · '+(s.beat+5)+' / 4'}
+  html=round(d);
+  
   if(offline&&s.phase!=='end')html=head('Связь прервалась')+p('Хозяйка может продолжить эту партию на своём устройстве.')+(mode==='host'?main('local','Продолжить вместе здесь'):b('home','В меню'))
 
  }else if(screen==='home'){
-  html='<h1>Между нами</h1>'+p(t('Bea’s boyfriend wants them to move in together. His wife wants to talk. The movers are due in two days. Where will Bea go?|Дэн предложил Беа съехаться. А его жена предложила встретиться. До переезда два дня. Куда теперь везти вещи?'))+
-   (saved&&saved.phase!=='end'?main('resume','Продолжить здесь · сцена '+(saved.c+1)):'')+
-   small('Сколько вас за одним экраном?')+'<div class="nums">'+[1,2,3,4].map(i=>b('num'+i,i===1?'Соло':i,i===count?'on':'')).join('')+'</div>'+
-   main('start',count===1?'Играть одной':'Играть по очереди')+b('online','Онлайн с подругами　↗','answer')+small('Измена · давление в отношениях · шантаж')
+  const resume=saved&&(saved.phase!=='end'||(saved.beat??99)<screenplay(saved.path)[saved.c].length-2);
+  html='<h1>Между нами</h1>'+p(t('Bea is moving in with her boyfriend Dan on Sunday. Tonight she’s meeting her three closest friends to show them what he gave her.|В воскресенье Беа переезжает к своему парню Дэну. Сегодня она собирает трёх близких подруг в кафе, чтобы показать им его подарок.'))+
+   (resume?main('resume','Продолжить игру')+b('single','Начать заново','quiet'):main('single','Играть одной'))+b('group','Играть с подругами','answer')
+ }else if(screen==='group'){
+  html=head('Как будете играть?')+main('together','На одном экране')+b('online','Онлайн с разных устройств','answer')+b('home','Назад','quiet')
+ }else if(screen==='together'){
+  html=head('Сколько вас?')+'<div class="nums">'+[2,3,4].map(i=>b('num'+i,i,i===count?'on':'')).join('')+'</div>'+roles(count)+p('Читайте вместе, а для тайного выбора передавайте экран по очереди. При ничьей решает игрок за героиню сцены.')+main('start','Начать игру')+b('group','Назад','quiet')
  }else if(screen==='online'){
   html=head('С разных телефонов')+p('Одна из вас создаёт комнату и отправляет ссылку остальным. Соберитесь на звонке, чтобы обсуждать улики. Хозяйке нужно оставить игру открытой.')+
    (valid(invite)?'':main('create','Создать комнату'))+
@@ -177,7 +234,7 @@ function draw(){
   html=head('Кто уже здесь?')+roles(count)+(mode==='host'?'<input id="url" aria-label="Приглашение" readonly>'+b('copy','Скопировать ссылку')+small('Код · '+code)+(count>1?main('begin','Начать · '+count+' из 4'):p('Ждём хотя бы одну подругу.')):p('Когда все соберутся, хозяйка начнёт игру.'))+p('До начала игры роли могут измениться. Оставьте страницу открытой.')+b('home','Выйти')
  }else html=head(screen==='failed'?'Нет соединения':'Подключаемся…')+(screen==='failed'?p('Проверь код. Возможно, встреча уже началась или сеть блокирует соединение.')+b('retry','Попробовать ещё раз'):'')+b('home','К выбору режима');
  root.classList.toggle('playing',!!s);
- root.innerHTML='<div class="bar"><a href="./?v=club16">‹　After <i>Six</i></a>'+(s&&!matchMedia('(prefers-reduced-motion: reduce)').matches?b('motion',paused?'▷ Движение':'Ⅱ Движение','motionSwitch'):'')+b('lang',en?'На русском':'English')+'</div><div class="spread"><div class="screen panorama take-'+pic+'" data-speaker="'+speaker+'"><div class="view"><img class="room" alt="" data-shot="'+pic+'" src="'+(pic==='eve'?'art/keepsakes.webp?v=16':'art/retro-'+pic+'.webp')+'">'+air(pic)+'</div><div class="tag">'+place+'</div></div><div class="leaf">'+small('After Six　✦　'+title)+html+'<div id="notice" role="status"></div></div></div>'+(s&&s.phase!=='end'?b('exit',mode==='local'?'В меню главы':'Выйти из комнаты','quiet'):'');
+ root.innerHTML=topbar()+'<div class="spread"><div class="screen panorama take-'+pic+'" data-speaker="'+speaker+'"><div class="view"><img class="room" alt="" data-shot="'+pic+'" src="'+(pic==='eve'?'art/keepsakes.webp?v=16':'art/retro-'+pic+'.webp')+'">'+air(pic)+'</div><div class="tag">'+place+'</div></div><div class="leaf">'+(s?small(title):'')+html+'<div id="notice" role="status"></div></div></div>';
  if(document.getElementById('url'))document.getElementById('url').value=location.origin+location.pathname+'#'+code;
  animate();
 }
@@ -196,9 +253,9 @@ function lobby(){
 function validState(x){
  const num=(i,n)=>Number.isInteger(i)&&i>=0&&i<n;
  const list=(a,n)=>Array.isArray(a)&&a.length<=4&&a.every(i=>num(i,n));
- return x&&x.n===count&&num(x.c,tale([]).length)&&num(x.turn,1e6)&&
+ return x&&Number.isInteger(x.beat)&&x.beat>=(x.c===0?-4:0)&&num(x.card,4)&&x.n===count&&num(x.c,tale([]).length)&&num(x.turn,1e6)&&
  ['scene','cards','choice','end'].includes(x.phase)&&list(x.shared,4)&&num(x.result+1,6)&&
- Array.isArray(x.path)&&x.path.length<=8&&x.path.every(i=>num(i,2))&&Array.isArray(x.votes)&&x.votes.length===count&&x.votes.every(i=>num(i+2,4))
+ Array.isArray(x.path)&&x.path.length<=8&&x.path.every(i=>num(i,2))&&x.beat<screenplay(x.path)[x.c].length-1&&Array.isArray(x.votes)&&x.votes.length===count&&x.votes.every(i=>num(i+2,4))
 }
 function watch(c,local,lost){
  let last=Date.now();
@@ -240,7 +297,7 @@ function connect(join){
      if(!s&&Array.isArray(x)&&[2,3,4].includes(x[0])&&Number.isInteger(x[1])&&x[1]>0&&x[1]<x[0]){
       [count,seat]=x;screen='lobby';clearTimeout(timer);draw()
      }else if(screen==='lobby'&&validState(x)){
-      if(x.turn!==s?.turn){peek=-1;window.scrollTo(0,0)}
+      if(x.turn===s?.turn)x.card=s.card;else{x.card=0;peek=-1;window.scrollTo(0,0)}
       s=x;update()
      }else lost()
     })
@@ -266,16 +323,27 @@ function connect(join){
  if(window.Peer)return run();
  const js=document.createElement('script');js.src='peer.js?v=165';js.onload=run;js.onerror=()=>{if(token===timer)fail()};document.head.append(js)
 }
+document.addEventListener('click',e=>{const menu=root.querySelector('.settings[open]');if(menu&&!menu.contains(e.target))menu.open=false});
 root.onclick=async e=>{
  const id=e.target.closest('button')?.dataset.do;if(!id)return;
  const i=Number(id.slice(-1));
- if(id==='motion'){paused=!paused;try{localStorage.setItem(key+'.paused',String(paused))}catch{}e.target.textContent=paused?'▷ Движение':'Ⅱ Движение';root.querySelectorAll('.exchange').forEach(r=>r.classList.remove('conversation'));animate();return}
+ if(id==='guide'){root.querySelector('.settings').open=false;notebook();return}
+ if(id==='group'||id==='together'){screen=id;count=2;draw();return}
+ if(id==='beat'||id==='action'){
+  if(mode==='guest')return;
+  if(id==='beat')s.beat++;else s.action=true;
+  s.turn++;update();window.scrollTo(0,0);return
+ }
+ if(id==='card'||id==='prevCard'){
+  s.card=(s.card||0)+(id==='card'?1:-1);if(mode==='local')update();else draw();window.scrollTo(0,0);return
+ }
+ if(id==='motion'){root.querySelector('.settings').open=false;paused=!paused;try{localStorage.setItem(key+'.paused',String(paused))}catch{}e.target.textContent=paused?'Включить движение':'Остановить движение';root.querySelectorAll('.exchange').forEach(r=>r.classList.remove('conversation'));animate();return}
  if(id.startsWith('zoom')){zoom(Number(id.slice(4)));return}
  if(id==='lang'){en=!en;try{localStorage.setItem(key+'.en',String(en))}catch{}draw();return}
  if(id.startsWith('num')){count=i;draw();return}
- if(id==='start'||id==='begin'){
-  if(saved&&saved.phase!=='end'&&!confirm('Заменить сохранение «Между нами» новой партией?'))return;
-  start(count)
+ if(id==='start'||id==='begin'||id==='single'){
+  if(saved&&(saved.phase!=='end'||(saved.beat??99)<screenplay(saved.path)[saved.c].length-2)&&!confirm('Заменить сохранение «Между нами» новой партией?'))return;
+  start(id==='single'?1:count)
  }else if(id==='resume'){s=saved;update()}
  else if(id==='unlock'){unlocked=true;draw()}
  else if(id.startsWith('peek')){peek=i;draw()}

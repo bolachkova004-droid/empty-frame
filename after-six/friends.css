@@ -122,3 +122,32 @@ body.noClubMotion .weather{display:none}
 @media(max-width:359px){#club .bar a{font-size:16px}#club .bar button{font-size:11px}}
 #club.playing .take-eve.panorama{max-height:none!important}
 #club .take-eve .view{background:#21171c}
+
+/* A single scene and the current line */
+#club .bar details.settings{position:relative;z-index:9;border:0;margin:0;padding:0}
+#club .settings summary{list-style:none;padding:11px 6px}
+#club .settings summary::-webkit-details-marker{display:none}
+#club .settings>div{position:absolute;top:100%;width:235px;display:grid;gap:6px;padding:12px;background:#23171e;border:1px solid #a87d5c;box-shadow:0 12px 24px #0009;border-radius:10px}
+#club .bar .guideBtn{font-size:15px;color:#ffe1b3;background:none;border:0}
+#club .exchange{padding:14px 12px;gap:12px}
+#club .exchange strong{font-size:16px;margin-bottom:5px}
+#club .exchange .talk{font-size:clamp(17px,1.55vw,20px);line-height:1.43}
+#club .exchange.conversation{background:transparent;border:0}
+#club .exchange.remote.conversation{background:#183537}
+#club .exchange:is(.conversation) .portrait{width:45px;height:45px}
+#club .leaf>.tiny:first-child{margin:8px 0 12px}
+#club .go,#club .answer{min-height:50px}
+#club .answer{justify-content:center;text-align:center}
+#club.playing .spread{align-items:center}
+#club.playing .panorama{align-self:center}
+#club .quiet{display:block;margin:auto}
+#enlarge .guide{width:min(420px,81vw);text-align:left;padding:6px}
+#enlarge .guide button{position:sticky;top:0;margin:0;font:600 16px system-ui}
+#enlarge .guide .role{display:flex;align-items:center;gap:10px;margin:9px 0}
+#enlarge .guide .portrait{width:42px;height:42px;object-fit:cover;border-radius:50%}
+#enlarge .guide h2{color:#ffd9a7;font:700 29px var(--serif);margin:18px 0 8px}
+#enlarge .guide p{line-height:1.45;margin:10px 0}
+@media(min-width:840px){#club.playing{padding-top:6vh}#club.playing .spread{grid-template-columns:58% 42%}#club.playing .leaf{padding:18px 22px}}
+@media(max-width:600px){#club.playing .panorama{max-height:34dvh!important}#club .exchange{padding:9px 3px}#club .exchange.remote{padding:10px}#club .leaf>.tiny:first-child{margin:6px 0}}
+@media(max-height:700px){#club .exchange .talk{font-size:16px}#club .filmCard:only-child .filmTile{width:68px}#club .exchange{padding:6px}#club.playing .panorama{max-height:27dvh!important}}
+
