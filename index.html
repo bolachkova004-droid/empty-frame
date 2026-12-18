@@ -8,7 +8,7 @@
 <link rel="preload" as="image" href="art/title.webp">
 <link rel="preload" as="font" type="font/woff" crossorigin href="art/cormorant.woff">
 <link rel="stylesheet" href="story.css?v=5dc57e91e6">
-<link rel="stylesheet" href="noir.css?v=ch16">
+<link rel="stylesheet" href="noir.css?v=act17">
 <script async src="https://telegram.org/js/telegram-web-app.js" id="tgbridge"></script>
 </head>
 <body>
@@ -24,8 +24,8 @@
   "level": "English A1–A2",
   "length": "≈ 15 минут",
   "intro": {
-    "en": "“Can you still see the bird from the bridge?” Tom asks on the phone. You turn towards Bellwood Museum. The gold {frame|рама} is empty. “Grey locked the doors,” he says. “Then I heard someone in the basement.” Start with the ticket on the gallery floor.",
-    "ru": "«С моста ещё видно птицу?» — спрашивает Том по телефону. В освещённом окне музея Беллвуда вы видите пустую золотую раму. «Грей запер двери. А потом я услышал шаги в подвале». Начните с билета на полу галереи."
+    "en": "You’re on your way to lock up the museum when Tom, the cleaner, calls. “Can you see the Blue Bird from the {bridge|мост}?” You look up at the gallery window. All you can see is a gold {frame|рама}.",
+    "ru": "Сегодня ваша очередь закрывать музей. На мосту вам звонит Том, уборщик. «Оттуда видно „Синюю птицу“?» Вы поднимаете глаза. В окне галереи видна одна золотая рама."
   },
   "places": [
     {
@@ -310,7 +310,7 @@
             "grey1"
           ],
           "fork": "tea",
-          "tone": "Прямо",
+          "tone": "Надавить",
           "beat": [
             "He looks away.",
             "Грей отводит взгляд."
@@ -391,8 +391,8 @@
           "k": "8",
           "q": "Can I see photo 47?",
           "qRu": "Можно посмотреть фотографию № 47?",
-          "a": "That’s Lily’s grandfather handing an envelope to the mayor. The print is mine. Someone took the negatives out of my drawer. Try the basement archive. Here’s the key.",
-          "ru": "Это дед Лили передаёт мэру конверт. Печатал я сам. Кто-то забрал негативы из ящика. Загляните в архив в подвале. Вот ключ.",
+          "a": "I printed this one. That’s Lily’s grandfather handing an {envelope|конверт} to the mayor. The negatives used to be right here. Hang on… Who’s been through my drawer?",
+          "ru": "Я сам печатал. Вот дед Лили передаёт мэру конверт. Негативы я держал в этом ящике. Секунду… Кто тут у меня рылся?",
           "after": [
             "tom7"
           ]
@@ -401,8 +401,8 @@
           "k": "9",
           "q": "Who ordered a new frame?",
           "qRu": "Кто заказал новую раму?",
-          "a": "I ordered the frame. The director wants to sell the painting, but the man from West Street was here for me. I found a date on the back of photo 47. Friday, February 26th.",
-          "ru": "Раму заказал я. Директор и правда хочет продать картину, но мастер с Уэст-стрит приходил ко мне. А на обороте снимка № 47 нашлась дата. Пятница, 26 февраля.",
+          "a": "I did. The director wants to sell the painting, but the man from West Street came to see me. Look, a date on the back of number 47. Friday, 26 February. Try the archive downstairs.",
+          "ru": "Я заказал. Директор и правда хочет продать картину, но мастер с Уэст-стрит приходил ко мне. Смотрите, на обороте снимка № 47 дата. Пятница, 26 февраля. Поищите в архиве за этот день.",
           "after": [
             "waiter5"
           ]
@@ -500,8 +500,8 @@
           "needs": [
             "painting"
           ],
-          "a": "Yes. I took it. They want to sell it to a collector abroad. I thought the van would come tonight. Grandpa painted it for Bellwood.",
-          "ru": "Да, это я. Музей хочет продать её за границу, частному коллекционеру. Я думала, за ней уже сегодня приедут. А дед писал её для Беллвуда.",
+          "a": "I took it. I thought a buyer was coming tonight. I opened the window so you’d look outside first. I thought that would give me time to find the letter.",
+          "ru": "Я её взяла. Думала, сегодня приедет покупатель. Открыла окно, чтобы вы сначала искали на улице. Хотела выиграть время и найти письмо.",
           "qRu": "Мы нашли картину в вашей сумке.",
           "after": [
             "park1",
@@ -522,8 +522,8 @@
           "k": "5",
           "q": "This paint dries in an hour. It’s still wet.",
           "qRu": "Краска сохнет за час. А она всё ещё мокрая.",
-          "a": "I know. I said it was old because I was {afraid|боялась}. I went to the gallery. I had my bag with me.",
-          "ru": "Я знаю. Я сказала, что она старая, потому что испугалась. Я ходила в галерею. С сумкой.",
+          "a": "You’re right. I went to the gallery. The bag was already there. I got paint on my sleeve when I picked it up.",
+          "ru": "Да, я заходила в галерею. Там уже стояла сумка. Я испачкала рукав, когда подняла её.",
           "after": [
             "park3"
           ],
@@ -581,19 +581,14 @@
           "after": [
             "grey8",
             "park1"
-          ],
-          "alternate": {
-            "when": "parkX",
-            "a": "You found it before I did. That day I searched every drawer. Then someone from the café called about the size of the painting.",
-            "ru": "Вы меня опередили. Я в тот день перерыла все ящики. Тут позвонили из кафе насчёт размеров картины."
-          }
+          ]
         },
         {
           "k": "X",
           "q": "Lily, I found this feather in the archive. Was it you downstairs?",
           "qRu": "Лили, в конверте было перо. Это вы ходили в подвал?",
-          "a": "I ran downstairs for the negatives after Grey locked up. I put the wet print by the window. Then I heard Tom. I wanted him to think I’d gone that way. That feather… I put it in the letter when I was six.",
-          "ru": "Когда Грей запер двери, я сбегала вниз за негативами. Положила мокрый лист у окна. Услышала Тома и распахнула раму. Хотела, чтобы он подумал, что я выбралась через окно. А перо… Я сама вложила его в письмо. Мне было шесть.",
+          "a": "I went down for the negatives after Grey locked up. That feather… I put it in the letter when I was six. Is that really his signature?",
+          "ru": "Я спустилась за негативами, когда Грей запер двери. А перо… Я сама вложила его в письмо в шесть лет. Это правда его подпись?",
           "chapter": true,
           "short": true,
           "after": [
@@ -874,8 +869,8 @@
     }
   },
   "epilogue": {
-    "en": "Lily lays the canvas on the table. “I heard they were selling it. I thought I could get it out tonight.” Grey brings her a lamp. “I heard you looking for the letter downstairs. Why didn’t you ask me?”",
-    "ru": "Лили раскладывает холст на столе. «Я услышала про продажу. Думала, успею вынести картину сегодня». Грей придвигает лампу. «Я слышал, как ты внизу искала письмо. Почему меня не позвала?»"
+    "en": "Lily agrees to repair the canvas and tell the director what happened. Grey comes with her. He has a missing half hour of his own to explain.",
+    "ru": "Лили берётся восстановить холст и рассказать директору, что случилось. Грей идёт с ней. Ему тоже предстоит объяснить, куда он исчез на полчаса."
   },
   "ctaText": "Ещё дела и уроки",
   "kickerRu": "Музей Беллвуда · Дело 01",
@@ -941,8 +936,8 @@
       "Снаружи к стеклу прилип обрывок бумаги. От него пахнет проявителем. Дождь размыл всё, кроме двух слов. «Контактный лист». Том кивает в сторону подвала."
     ],
     "ready": [
-      "Grey gives you the key. “The river {flooded|затопила} the archive in ’92. A lot of the labels came off. Check the pictures before you take anything upstairs.”",
-      "Грей протягивает ключ. «В девяносто втором река затопила подвал. Половина этикеток отклеилась. Проверьте снимки, прежде чем что-то оттуда забирать»."
+      "You remember Grey’s warning. “The river {flooded|затопила} the archive in ’92. A lot of the labels came off. Check the pictures before you take anything upstairs.”",
+      "Вы вспоминаете слова Грея. «В девяносто втором река затопила подвал. Половина этикеток отклеилась. Проверьте снимки, прежде чем что-то оттуда забирать»."
     ],
     "link": "Спуститься в архив",
     "gate": "grey8",
@@ -1085,9 +1080,345 @@
         70
       ]
     ]
-  }
+  },
+  "script": [
+    {
+      "kind": "scene",
+      "art": "film0",
+      "title": "Беллвуд · Пятница, 18:00",
+      "text": [
+        "“Don’t come any closer.” Tom holds the door open with his foot. “See that blue line? It’s still moving.” A {drop|капля} hits the floor where you were about to step.",
+        "«Стойте!» Том придерживает дверь ногой. «Видите синюю полоску? Она ползёт». Капля падает как раз туда, куда вы собирались наступить."
+      ],
+      "exit": "Перешагнуть через краску"
+    },
+    {
+      "kind": "room",
+      "art": "gallery",
+      "items": [
+        "ticket",
+        "frame",
+        "window"
+      ],
+      "title": "Пустая рама",
+      "text": [
+        "The Blue Bird hung here for forty years. A wet wind lifts one corner of a {ticket|билет} on the floor.",
+        "«Синяя птица» провисела здесь сорок лет. Сквозняк приподнимает уголок билета на полу."
+      ],
+      "exit": "Показать билет Тому",
+      "aside": [
+        "“I didn’t touch a thing. That ticket was there when I came in.”",
+        "«Я ничего не трогал. Билет уже там лежал, когда я вошёл»."
+      ],
+      "after": [
+        "The ticket is dry. Someone wrote 47 on it. Tom is watching you from the door.",
+        "Билет сухой. Кто-то написал на нём «47». Из дверей за вами наблюдает Том."
+      ]
+    },
+    {
+      "kind": "talk",
+      "art": "tom",
+      "title": "У двери",
+      "text": [
+        "“You can ask me anything. Just don’t tell Grey I let you in.” Tom looks down the {corridor|коридор}.",
+        "«Спрашивайте. Только Грею ни слова, что я вас впустил». Том выглядывает в коридор."
+      ],
+      "goals": [
+        "7",
+        "1"
+      ],
+      "opt": [
+        "2",
+        "4"
+      ],
+      "exit": "Постучать в комнату охраны"
+    },
+    {
+      "kind": "talk",
+      "art": "grey",
+      "title": "Показания охранника",
+      "text": [
+        "“You came in through the gallery? I was just about to call you.” He reaches for the visitor book, then stops.",
+        "«Вы через галерею вошли? Я как раз собирался вам звонить». Грей тянется за журналом посетителей и вдруг останавливается."
+      ],
+      "goals": [
+        "1",
+        "8"
+      ],
+      "opt": [
+        "3"
+      ],
+      "exit": "Проверить слова Грея"
+    },
+    {
+      "kind": "room",
+      "art": "office",
+      "items": [
+        "tea",
+        "cam",
+        "drawer"
+      ],
+      "title": "Пятнадцать минут",
+      "text": [
+        "Grey moves his chair. “Go on, check the tape.” His cup is full. There’s a ring of cold tea around the rim.",
+        "Грей отодвигает стул. «Ну, проверьте запись». Чашка полна. На ободке тёмный след остывшего чая."
+      ],
+      "exit": "Прокрутить запись ещё раз",
+      "aside": [
+        "“The gallery is on the middle screen. Don’t hit it. I’ve tried.”",
+        "«Галерея на среднем мониторе. Стучать бесполезно. Я пробовал»."
+      ],
+      "after": [
+        "The gallery camera missed fifteen minutes. The other screens were working.",
+        "Камера в галерее пропустила пятнадцать минут. Остальные работали."
+      ]
+    },
+    {
+      "kind": "scene",
+      "art": "film1",
+      "title": "Комната охраны",
+      "text": [
+        "At 17:30 the gallery goes dark. At 17:45 a {figure|силуэт} with a bag appears on the next screen. Grey won’t look at you. Tom said they were having tea.",
+        "В 17:30 галерея темнеет. В 17:45 на соседнем экране появляется фигура с сумкой. Грей отводит глаза. Том говорил, что они пили чай."
+      ],
+      "exit": "Проверить алиби в кафе"
+    },
+    {
+      "kind": "room",
+      "art": "cafe",
+      "items": [
+        "receipt"
+      ],
+      "title": "Столик у окна",
+      "text": [
+        "Two cups. Two forks. One {receipt|чек} under the saucer. The waiter starts to clear the table.",
+        "Две чашки. Две вилки. Из-под блюдца торчит чек. Официант уже тянется за посудой."
+      ],
+      "exit": "Остановить официанта",
+      "aside": [
+        "“Table three? There should be a receipt under the saucer.”",
+        "«Третий столик? Чек где-то под блюдцем»."
+      ]
+    },
+    {
+      "kind": "talk",
+      "art": "waiter",
+      "title": "Третий столик",
+      "text": [
+        "“Those two? They argued about a penalty for half an hour. I could hear them from the kitchen.”",
+        "«Эти двое? Полчаса спорили про пенальти. Мне на кухне было слышно»."
+      ],
+      "goals": [
+        "2",
+        "1"
+      ],
+      "opt": [
+        "4"
+      ],
+      "exit": "Попросить его вспомнить тот момент"
+    },
+    {
+      "kind": "scene",
+      "art": "film2",
+      "title": "Со слов официанта · 17:45",
+      "text": [
+        "“I was carrying two teas. She almost knocked the {tray|поднос} out of my hands. She went through that arch by the window.”",
+        "«Я нёс два чая. Она чуть поднос у меня из рук не выбила. И сразу туда, в арку у окна»."
+      ],
+      "exit": "Вернуться к Грею с чеком"
+    },
+    {
+      "kind": "talk",
+      "art": "grey",
+      "title": "Две чашки чая",
+      "text": [
+        "Grey recognises the receipt. He takes off his glasses and starts cleaning them on his tie.",
+        "Грей узнаёт чек. Снимает очки и принимается протирать их галстуком."
+      ],
+      "goals": [
+        "2|5",
+        "6"
+      ],
+      "opt": [
+        "4",
+        "3",
+        "7"
+      ],
+      "exit": "Сверить показания с Томом"
+    },
+    {
+      "kind": "talk",
+      "art": "tom",
+      "title": "Чужая сумка",
+      "text": [
+        "Grey’s key is back on its hook. Tom is still waiting by the gallery door.",
+        "Ключ Грея снова висит на крючке. Том всё ещё ждёт у двери галереи."
+      ],
+      "goals": [
+        "5"
+      ],
+      "opt": [
+        "2",
+        "3",
+        "6",
+        "4"
+      ],
+      "exit": "Пройти через арку в мастерскую"
+    },
+    {
+      "kind": "talk",
+      "art": "park",
+      "title": "У мольберта",
+      "text": [
+        "Lily turns a canvas to the wall. “Careful. Everything in here {stains|пачкает}.”",
+        "Лили поворачивает холст к стене. «Осторожно. Здесь всё пачкается»."
+      ],
+      "goals": [
+        "1",
+        "2",
+        "9"
+      ],
+      "opt": [
+        "7"
+      ],
+      "exit": "Осмотреть рабочий стол",
+      "alt": {
+        "key": "grey5",
+        "text": [
+          "Grey walks you to the workshop. “Thanks for not making a scene back there.” He knocks twice. Lily hides a canvas behind her chair.",
+          "Грей провожает вас до мастерской. «Спасибо, что обошлись без скандала». Он стучит дважды. Лили прячет холст за стул."
+        ]
+      }
+    },
+    {
+      "kind": "room",
+      "art": "workshop",
+      "items": [
+        "tube",
+        "coat",
+        "switch"
+      ],
+      "title": "Синий след",
+      "text": [
+        "A {streak|полоса} of blue runs from a tube to the edge of the bench. Someone has wiped the handle of the door clean.",
+        "От тюбика к краю стола тянется синяя полоса. А дверную ручку кто-то вытер дочиста."
+      ],
+      "exit": "Уточнить цвет пальто",
+      "aside": [
+        "“The paint? I keep the tubes next to the brushes.”",
+        "«Краска? Я кладу тюбики рядом с кистями»."
+      ]
+    },
+    {
+      "kind": "talk",
+      "art": "waiter",
+      "title": "За стойкой",
+      "text": [
+        "The waiter puts a finger to his lips. A customer in the corner is paying his {bill|счёт}. As soon as the door closes, he leans over the counter.",
+        "Официант прикладывает палец к губам. В углу расплачивается посетитель. Едва за ним закрывается дверь, официант наклоняется к вам через стойку."
+      ],
+      "goals": [
+        "3",
+        "5"
+      ],
+      "opt": [],
+      "exit": "Отнести визитку Грею"
+    },
+    {
+      "kind": "talk",
+      "art": "grey",
+      "title": "Заказ из мастерской",
+      "text": [
+        "“West Street? I know that shop.” Grey turns over the photograph.",
+        "«Уэст-стрит? Знаю эту мастерскую». Грей переворачивает фотографию."
+      ],
+      "goals": [
+        "9"
+      ],
+      "opt": [],
+      "exit": "Взять ключ от подвала"
+    },
+    {
+      "kind": "scene",
+      "art": "vista",
+      "title": "Лестница в подвал",
+      "text": [
+        "Grey hands you a brass {key|ключ}. A slip of paper is stuck to the wet glass by the stairs. “Contact sheet.” A door bangs downstairs.",
+        "Грей протягивает вам латунный ключ. К мокрому стеклу у лестницы прилипла бумажка. «Контрольный отпечаток». Внизу хлопает дверь."
+      ],
+      "exit": "Отпереть фотоархив"
+    },
+    {
+      "kind": "annex",
+      "exit": "Вернуться к Лили с конвертом"
+    },
+    {
+      "kind": "talk",
+      "art": "park",
+      "title": "Свидетельство из прошлого",
+      "text": [
+        "Lily spots a feather sticking out of the envelope. For a moment she forgets to put down her brush.",
+        "Лили замечает торчащее из конверта перо. Кисть застывает в воздухе."
+      ],
+      "goals": [
+        "X",
+        "3",
+        "5"
+      ],
+      "opt": [
+        "6"
+      ],
+      "exit": "Попросить Лили отойти от стула"
+    },
+    {
+      "kind": "room",
+      "art": "workshop",
+      "items": [
+        "bag"
+      ],
+      "title": "За стулом",
+      "text": [
+        "A brass zip catches the light. The bag is just long enough to hold a rolled canvas.",
+        "В свете лампы блеснула латунная молния. По длине в такую сумку как раз войдёт свёрнутый холст."
+      ],
+      "exit": "Сопоставить улики",
+      "aside": [
+        "“I’ll move the chair for you.”",
+        "«Давайте я отодвину стул»."
+      ]
+    },
+    {
+      "kind": "trial"
+    },
+    {
+      "kind": "talk",
+      "art": "park",
+      "title": "Последний разговор",
+      "text": [
+        "You put your notebook down. “I’d like to hear it from you.”",
+        "Вы закрываете блокнот. «Я хочу услышать это от вас»."
+      ],
+      "goals": [
+        "4"
+      ],
+      "opt": [
+        "8"
+      ],
+      "exit": "Развернуть холст"
+    },
+    {
+      "kind": "scene",
+      "art": "film3",
+      "title": "Мастерская · Поздний вечер",
+      "text": [
+        "Grey holds the lamp still. Under the {torn edge|надорванный край} of the canvas you see a child’s pencil mark. “My height when I was six,” Lily whispers. “He measured me against the bird.”",
+        "Грей держит лампу. Под надрезанным краем холста видна карандашная чёрточка. «Мой рост в шесть лет, — шепчет Лили. — Дед мерил меня по птице»."
+      ],
+      "exit": "Узнать судьбу картины"
+    }
+  ]
 }
 </script>
-<script src="game.js?v=ch16"></script>
+<script src="game.js?v=act17"></script>
 </body>
 </html>
