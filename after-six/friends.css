@@ -32,3 +32,57 @@ body:has(#club){background:linear-gradient(100deg,#160d12ea,#170e15bc),url(art/f
 #club #notice{color:#ffb5ad}
 @media(min-width:840px){#club{padding-top:6vh}#club .spread{display:grid;grid-template-columns:55% 45%;align-items:start}#club .panorama{position:sticky;top:10px;border-radius:11px;margin:0;align-self:start}}
 @media(max-width:839px){#club{max-width:620px}#club .bar{margin-bottom:5px}#club .leaf{padding-top:8px}}
+
+/* Photo strip and conversation */
+#club.playing{padding-top:max(4px,env(safe-area-inset-top));width:min(1160px,97%)}
+#club.playing .leaf{padding:10px clamp(11px,2vw,24px) 14px}
+#club.playing .tiny{margin:4px 0;font-size:11px}
+#club.playing .bar{margin-bottom:4px}
+#club .filmRow{display:flex;gap:10px;margin:9px 0 12px}
+#club .filmCard{display:flex;flex:1;background:#f8e6c8;color:#35222a;border:0;border-radius:4px;box-shadow:0 6px 12px #08030566;padding:4px;gap:0;flex-direction:column;max-width:50%;font-size:13px;font-weight:600;line-height:1.15}
+#club .filmCard:only-child{max-width:none;flex-direction:row;gap:12px;background:#47212e;color:#ffe5c4;border:1px solid #ad7a5b}
+.filmTile{display:block;aspect-ratio:1;width:100%;background:url(art/keepsakes.webp) no-repeat;background-size:416.6667% 416.6667%;border-radius:2px;flex-shrink:0}
+#club .filmCard .filmTile{width:min(100%,clamp(72px,13dvh,135px))}
+#club .filmCard:not(:only-child) .filmTile{width:100%}
+#club .filmCard:not(:only-child){max-width:clamp(95px,14dvh,160px)}
+#club .filmRow{justify-content:center}
+#club .filmCard span:last-child{padding:5px 1px 2px}
+#club .filmCard:only-child span:last-child{font-size:16px}
+#club .script{display:grid;gap:6px;margin:7px 0}
+#club .exchange{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;background:#110d13a1;border-radius:4px 14px 14px 14px;border:1px solid #ffffff0f;transition:background .75s,border-color .75s}
+#club .exchange.remote{background:#1b3337}
+#club .exchange.conversation{border-color:#d4a675ad;background:#4f2b34}
+#club .exchange.remote.conversation{background:#22494a}
+#club .exchange strong{display:block;font:600 14px/1.2 -apple-system,sans-serif;color:#f6c691}
+#club .exchange .talk{display:block;font:400 clamp(16px,1.42vw,18px)/1.34 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:3px 0 0;animation:none;color:#fff4e3}
+#club .exchange :is(.portrait,.filmTile,.initial){width:38px;height:38px;border-radius:50%;flex:none}
+#club .initial{display:grid;place-items:center;background:linear-gradient(155deg,#ce9075,#703245);font-size:22px}
+#club.playing .go,#club.playing .answer{margin:4px 0}
+#enlarge{color:#ffebcd;text-align:center;background:#221721;border:1px solid #b58069;border-radius:12px;width:fit-content;max-width:97vw;max-height:96dvh;padding:12px}
+#enlarge::backdrop{background:#080309ea}
+#enlarge .filmCards{display:flex;gap:10px;align-items:center;justify-content:center}
+#enlarge .filmTile{width:min(44vw,70dvh,510px);margin-bottom:6px}
+#enlarge .filmCards>div:only-child .filmTile{width:min(86vw,72dvh,580px)}
+#enlarge button{background:#f7d29f;color:#301723;width:100%;margin-top:8px;border-radius:8px}
+@media(max-width:600px) and (orientation:portrait){
+ #enlarge .filmCards{flex-direction:column}
+ #enlarge .filmTile{width:min(78vw,35dvh)}
+ #club.playing .panorama{max-height:25dvh!important}
+ #club.playing .room{object-position:center 25%}
+ #club.playing .bar button{min-height:38px}
+ #club .exchange{padding:6px;gap:7px}
+ #club .exchange :is(.portrait,.filmTile,.initial){width:32px;height:32px}
+ #club.playing .leaf{padding-top:6px}
+}
+@media(min-width:840px),(orientation:landscape) and (min-width:600px){
+ #club.playing .spread{display:grid;grid-template-columns:52% 48%;align-items:start}
+ #club.playing .panorama{position:sticky;top:8px;align-self:start;border-radius:10px}
+ #club.playing{max-width:1160px}
+}
+@media(max-height:500px){#club.playing .leaf{padding:6px}#club .exchange{gap:6px}#club.playing .bar{margin:0}}
+
+#club .slip{position:relative;background:linear-gradient(110deg,#f3ddba,#fff4d8);border-radius:4px;padding:8px 12px;display:grid;gap:3px;text-align:center;color:#39202b;margin:8px 0;line-height:1.26}
+#club .slip small{letter-spacing:1.5px;text-transform:uppercase;font-size:11px}
+#club .slip b{font:700 23px/1.1 var(--serif)}
+#club .slip span{border-top:1px dashed #895a42;padding:4px 0 0;font-size:14px}
+#club .timebar{background:#121117;border-radius:4px;padding:8px;margin:6px 0;text-align:center;color:#ffca91}
