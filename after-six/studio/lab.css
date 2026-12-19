@@ -20,3 +20,35 @@
 .dial input{display:block;width:100%;padding:0;accent-color:#ffc48f;min-height:44px}
 .dial div{text-align:center}
 @media(max-height:500px){#enlarge .labKey{width:min(540px,85vw)}.lab canvas{width:64dvh}.lab .instruction{padding-top:6px}.lab header{font-size:17px}}
+
+#enlarge .sceneProp{width:min(86vw,58dvh,520px)}
+#enlarge .sceneProp:is(.bank,.phone){width:min(86vw,50dvh,420px)}
+.lab .evidenceLens canvas.preparing{position:absolute;inset:0;opacity:0;pointer-events:none}
+.sceneProp canvas,.lab .detail3d canvas{aspect-ratio:1}
+.sceneProp:is(.phone,.bank) canvas{aspect-ratio:.86}
+.lab .rendered>.backup,.lab .rendered>.detail,.lab .rendered .dial :is(span,output,div){display:none}
+.sceneProp .backup{width:100%;display:grid;place-items:center;min-height:180px;background:#1a1016}
+#enlarge .sceneProp .backup .filmTile{width:min(100%,45dvh);max-width:100%}
+.sceneProp .paperback{background:#ffefd2;color:#532834;padding:28px 20px;font:italic 21px/1.45 Georgia,serif}
+.sceneProp .instruction{font:17px/1.32 system-ui}
+.sceneProp select{width:100%;min-height:48px;color:#351728;background:#f7d29f;font:600 16px system-ui;border-radius:8px;padding:8px;margin-top:8px}
+.lab .rendered .dial{padding:0}
+#enlarge .lab .rendered .dial input{margin:0;min-height:44px}
+#club .propButton{display:flex;align-items:center;text-align:left;width:100%;gap:11px;padding:5px 10px 5px 5px;background:#3e222a;color:#ffdfb6;font-size:16px;border:1px solid #98694e;border-radius:9px}
+#club .propButton .filmTile{width:clamp(54px,9dvh,84px);border-radius:5px}
+#club .propButton .engrave{margin-left:auto;color:#f5ca91;font:600 13px system-ui;letter-spacing:1px}
+#club .propButton:hover{background:#572d38}
+#club .propButton:focus-visible,.lab button:focus-visible{outline:2px solid #ffdfa9;outline-offset:2px}
+@media(max-height:500px){
+ #enlarge .sceneProp,#enlarge .lab:has(.detail3d){width:min(88vw,420px)}
+ .sceneProp canvas,.lab .detail3d canvas{width:min(64dvh,100%)}
+ .sceneProp:is(.phone,.bank) canvas{width:min(50dvh,100%)}
+ .sceneProp .instruction{font-size:15px}
+}
+
+
+.lab .loadingProp{position:absolute;z-index:3;top:8px;left:8px;padding:5px 10px;border-radius:20px;background:#1f1316ef;font:13px system-ui;color:#ffdbaf;pointer-events:none}
+#enlarge .lab .instruction{overflow-wrap:anywhere}
+#enlarge .lab .evidenceLens .backup b{text-align:center}
+.sceneProp footer button{overflow-wrap:anywhere}
+

@@ -9,7 +9,7 @@ function investigate({dialog,bit,t,tile,still,solve}){
  const [header,frame,msg,actions]=pane.children;
  dialog.replaceChildren(pane);dialog.showModal();dialog.scrollTop=0;
  header.querySelector('button').onclick=()=>dialog.close();
- dialog.addEventListener('close',()=>{closed=true;viewer?.dispose();clearTimeout(timeout);pane.remove()},{once:true});
+ dialog.addEventListener('close',()=>{closed=true;if(key)viewer?.dispose();clearTimeout(timeout);pane.remove()},{once:true});
  function button(label,fn,secondary=false){
   const btn=document.createElement('button');btn.textContent=t(label);btn.onclick=fn;
   if(secondary)btn.className='secondary';
@@ -42,7 +42,7 @@ function investigate({dialog,bit,t,tile,still,solve}){
   }
   timeout=setTimeout(fallback,13000);
   button('Inspect photos instead|Осмотреть по фото',fallback,true);
-  import('./inspect.js?v=18').then(m=>closed||loaded?null:m.inspect(canvas,fallback)).then(v=>{
+  import('./inspect.js?v=19').then(m=>closed||loaded?null:m.inspect(canvas,fallback)).then(v=>{
    if(!v)return;
    if(closed||loaded){v.dispose();return}
    clearTimeout(timeout);viewer=v;loaded=true;display()
@@ -51,7 +51,8 @@ function investigate({dialog,bit,t,tile,still,solve}){
  if(clock){
   frame.innerHTML='<div class="dial"><span>REC　•　CAM 02</span><output>02:08</output><input type="range" min="8" max="19" value="8" aria-label="Минуты записи"><div>02:08 ───────── 02:19</div></div>';
   const input=frame.querySelector('input'),out=frame.querySelector('output');
-  input.oninput=()=>{out.value='02:'+input.value.padStart(2,'0')};
+  input.oninput=()=>{viewer?.set(+input.value);out.value='02:'+input.value.padStart(2,'0')};
+  mountProp(pane,frame,{type:'clock',heading:title,t,still,onDial:n=>{input.value=n;input.oninput()}},v=>{viewer=v;v?.set(+input.value)});
   const task=t('At 02:08 on camera, the phone read 02:12. Find the frame for the 02:14 text.|В начале записи на камере 02:08, на телефоне 02:12. Найди момент отправки сообщения в 02:14.');
   msg.textContent=task;
   button('Check frame|Проверить кадр',()=>{
@@ -65,14 +66,17 @@ function investigate({dialog,bit,t,tile,still,solve}){
  const hints=shop?['The sign hasn’t changed.|Вывеска на месте.','Look at the fabric above the door.|Присмотрись к ткани над дверью.']:['The swan tells us which wedding, but when was Dan there?|Лебедь помогает узнать свадьбу. А как узнать время?','Look where the pen touches the paper.|Посмотри, куда упирается кончик ручки.'];
  function check(ok){
   if(!ok){msg.textContent=t(hints[Math.min(1,attempts++)]);return}
-  photo.classList.add(shop?'awning':'pen');
+  photo.classList.add(shop?'awning':'pen');viewer?.markFound();
   found(shop?'Pink in Vera’s photo, green today. Liv replaced the awning in September. This picture can’t tell us where Vera is now.|У Веры навес розовый. Лив сменила его на зелёный ещё в сентябре. По этому снимку не узнать, где Вера сейчас.':'Dan is signing the delivery slip. The florist logged it at 19:20, twelve minutes after his text.|Дэн расписывается за розы. На квитанции 19:20. С его сообщения прошло двенадцать минут.')
  }
- function show(){photo.innerHTML=tile(shop?7+stage:2)}
+ function show(){viewer?.set(stage);photo.innerHTML=tile(shop?7+stage:2)}
  show();
+ function hit(x,y){if(frame.style.pointerEvents!=='none')check(shop?x>.15&&y>.255&&y<.56:x>.33&&x<.71&&y>.64&&y<.99)}
+ frame.classList.add('detail3d');
+ mountProp(pane,frame,{type:'proof',heading:title,id:shop?7:2,t,bit,still,onPhoto:hit},v=>{viewer=v;v?.set(stage)});
  photo.onclick=e=>{
   const r=photo.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-  check(shop?x>.15&&y>.255&&y<.56:x>.33&&x<.71&&y>.64&&y<.99)
+  hit(x,y)
  };
  if(shop){
   const flip=button('See today’s photo|Показать сегодняшний снимок',()=>{stage=1-stage;show();flip.textContent=t(stage?'Back to Vera’s photo|Вернуться к фото Веры':'See today’s photo|Показать сегодняшний снимок')})

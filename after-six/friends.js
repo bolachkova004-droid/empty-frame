@@ -21,7 +21,7 @@ function enter(){
  s.phase=!d.next&&!d.options?'end':d.options?'choice':d.mail!=null?'cards':'scene';
  s.beat=s.turn===0?-4:0;s.action=false;s.card=0;s.shared=[];s.votes=Array(s.n).fill(-1);s.turn++;unlocked=false;peek=-1
 }
-function start(n){s={n,c:0,turn:0,path:[],result:-1,solved:0};enter();update()}
+function start(n){s={n,c:0,turn:0,path:[],result:-1,solved:0,edition:19};enter();update()}
 function update(){
  if(mode!=='guest'){
   saved=s;try{localStorage.setItem(key,JSON.stringify(s))}catch{}
@@ -35,11 +35,12 @@ function act(action,i,who,turn){
  if(!s||turn!==s.turn||who<0||who>=s.n||!Number.isInteger(i))return;
  const d=current();
  if(action==='solve'){
-  if(i===8?[1,18].includes(s.c):d.mail!=null&&i===(1<<d.mail)&&s.action&&(s.n===1||s.shared.length===4)){
+  if(i>=16?i===objects.gate(s):i===8?[1,18].includes(s.c):d.mail!=null&&i===(1<<d.mail)&&s.action&&(s.n===1||s.shared.length===4)){
    s.solved=(s.solved||0)|i;update()
   }
   return
  }
+ if(objects.gate(s))return;
  if(action==='next'&&d.mail!=null&&!(s.solved&(1<<d.mail)))return;
  if(s.beat<lastBeat()||!s.action&&['choice','cards'].includes(s.phase))return;
  if(action==='next'&&who===0&&(s.phase==='scene'||s.phase==='cards'&&s.shared.length===4)){
@@ -66,15 +67,17 @@ const next=label=>mode==='guest'?small('Дальше ведёт хозяйка �
 function paper(label,line,extra){
  return '<div class="slip"><small>'+label+'</small><b>'+line+'</b><span>'+extra+'</span></div>'
 }
-function prop(){
- switch(s.c){
- case 5:return paper(t('Transfer cancelled|Перевод отменён'),'$1,800.00','Bea　→　Dan Rhodes');
- case 10:return paper('02:14　·　'+t('Group chat|Общий чат'),t('Stop inviting me. Vera was right about you.|Хватит меня звать. Вера была права насчёт вас.'),t('Zoe · Sent from tablet|Зои · С планшета'));
- case 12:return '<div class="note">'+small('Vera　·　21:53')+t(letters[2][2][1])+'</div>';
- case 25:return paper('MAY　·　'+t('Deposit|Залог'),'Claire　→　Dan Rhodes',t('Refunded by Eve Rhodes|Деньги вернула Ева Роудс'));
- case 29:return paper('CHELSEA　/　NEW YORK','✦　'+t('Opening night|Открытие выставки')+'　✦',t('4 guests · 18:00|4 гостя · 18:00'));
- default:return ''
+function featured(){
+ if([1,18].includes(s.c))return strip([0]);
+ if(objects.gate(s))return '';
+ const o=objects.get(s,t);
+ if(!o)return '';
+ if([5,6,20,26].includes(s.c)&&!o.done)return strip(s.c===5?[2,1]:s.c===20?[11]:[]);
+ if([5,6,20,26].includes(s.c)&&o.done){
+  const done={5:'Transfer cancelled|Перевод отменён',6:'Check the lock at 4B|Осмотреть замок 4B',20:'Inspect the key tray|Осмотреть ключи',26:'Check the lock at 2A|Осмотреть замок 2A'};
+  o.label=t(done[s.c])
  }
+ return b('object',tile(o.id)+'<span>'+o.label+'</span><span class="engrave">3D　↗</span>','propButton')
 }
 function evidenceArt(set,i){
  if(set===0&&i===2)return paper('ALICE　&　JUNE',t('Table 09|Стол № 9'),'Dan Rhodes　·　Eve Rhodes');
@@ -101,16 +104,15 @@ function strip(ids){
 const dialog=document.createElement('dialog');
 dialog.id='enlarge';document.body.append(dialog);
 function zoom(n){
- const ids=screenplay(s.path)[s.c][0].filter(i=>s.c!==6||i!==4);
- dialog.innerHTML='<div class="filmCards">'+(ids.includes(n)?[n,...ids.filter(x=>x!==n)]:[n]).map(k=>'<div>'+tile(k)+t(captions[k])+'</div>').join('')+'</div><button autofocus>Закрыть　×</button>';
- dialog.showModal()
+ const label=t(captions[n]);
+ const notes={1:'Guests at table nine|Гости за девятым столом',2:'Saturday · Dinner|Суббота · Ужин',6:'Kitchen · Tablet|Кухня · Планшет',7:'Vera · 21:52',8:'Liv · 21:52',11:'K17 · Chelsea'};
+ openObject({dialog,spec:{type:'print',id:n,label,heading:label,line:t('Tilt or flip the print.|Снимок можно наклонить и перевернуть.'),note:t(notes[n]||'After Six · New York')},t,tile,still:motionOff()})
 }
 dialog.onclick=e=>{if(e.target===dialog||(!dialog.querySelector('.lab')&&e.target.closest('button,.filmCards')))dialog.close()};
 const whoID=[6,2,0,1,5,3,7];
 function dialogue(){
  const [ids,...all]=screenplay(s.path)[s.c],lines=[s.c===18&&s.beat===0&&(s.solved&8)?'3K17. I’ve seen that stamp before. Bea, pass me your key again.|K17… Знакомое клеймо. Беа, дай-ка мне ещё раз твой ключ.':all[s.beat]];
- const showProp=s.beat===(s.c===5?2:0);
- return (showProp&&[10,12,25].includes(s.c)?'':strip([6,7].includes(s.c)?ids.filter(i=>i!==4):ids))+(showProp?prop():'')+'<div class="script">'+lines.map(line=>{
+ return featured()+'<div class="script">'+lines.map(line=>{
   const n=Number(line[0]),remote=(n>5&&!(n===6&&[6,7,25].includes(s.c)))||s.c===13&&n===4;
   const avatar=n<6?'<img alt="" class="portrait" src="art/retro-face'+whoID[n]+'.webp">':n===6?tile(4):n===7?'<span class="danFace"></span>':'<span class="initial">'+t(cast[n])[0]+'</span>';
   return '<div class="exchange '+(remote?'remote':'')+'" data-actor="'+(whoID[n]??-1)+'">'+avatar+'<div><strong>'+t(cast[n])+(remote?'　·　'+([2,13,21,23,30,31].includes(s.c)?'SMS':s.c===22?'◖ 0:14 · '+t('Transcript|Расшифровка'):t('Call|Звонок')):'')+'</strong><div class="talk">'+t(line.slice(1))+'</div></div></div>'
@@ -185,7 +187,7 @@ function notebook(){
   [29,'Прошёл месяц. Подруги снова собираются вместе на выставке Зои.']
  ].filter(([c])=>s.c>=c).pop()[1];
  const history=s.beat<0?'':screenplay(s.path)[s.c].slice(1,s.beat+2).map(l=>p('<b>'+t(cast[+l[0]])+'</b>　'+t(l.slice(1)))).join('');
- dialog.innerHTML='<section class="guide"><button autofocus>Вернуться к игре　×</button>'+p(recap)+[(s.solved&8)&&'На бирке голубого ключа выбито K17.',(s.solved&1)&&'В субботу в 19:20 Дэн расписался за розы в отеле.',(s.solved&2)&&'Часы камеры отстают на четыре минуты. В 02:14 Зои была в студии.',(s.solved&4)&&'Фото с розовым навесом снято до сентября.'].filter(Boolean).map(p).join('')+head('Кто есть кто')+(s.n>1?roles(s.n):'')+people+facts+(history?head('Разговор')+history:'')+'</section>';dialog.showModal();dialog.scrollTop=0
+ dialog.innerHTML='<section class="guide"><button autofocus>Вернуться к игре　×</button>'+p(recap)+[(s.solved&8)&&'На бирке голубого ключа выбито K17.',(s.solved&1)&&'В субботу в 19:20 Дэн расписался за розы в отеле.',(s.solved&2)&&'Часы камеры отстают на четыре минуты. В 02:14 Зои была в студии.',(s.solved&4)&&'Фото с розовым навесом снято до сентября.'].concat([(s.solved&16)&&'Беа успела отменить перевод.',(s.solved&32)&&'Ключ Дэна не входит в замок 4B.',(s.solved&64)&&'На фото Кита есть зелёный ключ Клэр.',(s.solved&128)&&'В квартире 2А ручку нужно приподнять.']).filter(Boolean).map(p).join('')+head('Кто есть кто')+(s.n>1?roles(s.n):'')+people+facts+(history?head('Разговор')+history:'')+'</section>';dialog.showModal();dialog.scrollTop=0
 }
 function review(d){
  const list=s.n===1?[0,1,2,3]:s.shared;
@@ -196,6 +198,7 @@ function round(d){
  if(s.beat<0)return introCard();
  if(s.c===18&&!(s.solved&8))return dialogue()+main('inspect',t('Inspect the key in 3D|Осмотреть ключ в 3D'));
  const j=mine(),hand=mode==='local'&&s.n>1&&!unlocked;
+ if(objects.gate(s))return dialogue()+main('object',objects.get(s,t).label);
  if(s.beat<lastBeat())return dialogue()+advanceLabel();
  if(s.phase==='end')return dialogue()+small('Конец · Между нами')+main('home','В меню главы');
  if(s.phase==='scene')return dialogue()+next(t(d.next));
@@ -210,7 +213,7 @@ function round(d){
 }
 function topbar(){
  const lang=b('lang',en?'На русском':'English');
- if(!s)return '<div class="bar"><a href="./?v=club18">‹　After <i>Six</i></a>'+lang+'</div>';
+ if(!s)return '<div class="bar"><a href="./?v=club19">‹　After <i>Six</i></a>'+lang+'</div>';
  const motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'':b('motion',paused?'Включить движение':'Остановить движение','motionSwitch');
  return '<div class="bar"><details class="settings"><summary>☰　Меню</summary><div>'+lang+motion+(mode==='host'&&!offline?b('local','Играть на одном экране'):'')+b('exit',mode==='local'?'К началу главы':'Выйти из комнаты')+'</div></details>'+b('guide','Кто есть кто','guideBtn')+'</div>'
 }
@@ -278,7 +281,7 @@ function validState(x){
  const list=(a,n)=>Array.isArray(a)&&a.length<=4&&a.every(i=>num(i,n));
  return x&&Number.isInteger(x.beat)&&x.beat>=(x.c===0?-4:0)&&num(x.card,4)&&x.n===count&&num(x.c,tale([]).length)&&num(x.turn,1e6)&&
  ['scene','cards','choice','end'].includes(x.phase)&&list(x.shared,4)&&num(x.result+1,6)&&
- Array.isArray(x.path)&&x.path.length<=9&&num(x.solved??0,16)&&x.path.every(i=>num(i,2))&&x.beat<screenplay(x.path)[x.c].length-1&&Array.isArray(x.votes)&&x.votes.length===count&&x.votes.every(i=>num(i+2,4))
+ Array.isArray(x.path)&&x.path.length<=9&&num(x.solved??0,256)&&x.path.every(i=>num(i,2))&&x.beat<screenplay(x.path)[x.c].length-1&&Array.isArray(x.votes)&&x.votes.length===count&&x.votes.every(i=>num(i+2,4))
 }
 function watch(c,local,lost){
  let last=Date.now();
@@ -350,6 +353,11 @@ document.addEventListener('click',e=>{const menu=root.querySelector('.settings[o
 root.onclick=async e=>{
  const id=e.target.closest('button')?.dataset.do;if(!id)return;
  const i=Number(id.slice(-1));
+ if(id==='object'){
+  const spec=objects.get(s,t),scene=s.c;
+  if(spec)openObject({dialog,spec,solve:i=>{if(s?.c===scene&&objects.gate(s)===i)play('solve',i)},t,tile,still:motionOff()});
+  return
+ }
  if(id==='inspect'||id==='investigate'){
   const bit=id==='inspect'?8:1<<current().mail;
   investigate({dialog,bit,t,tile,still:motionOff(),solve:i=>{if(!(s.solved&i))play('solve',i)}});return
@@ -357,7 +365,7 @@ root.onclick=async e=>{
  if(id==='guide'){root.querySelector('.settings').open=false;notebook();return}
  if(id==='group'||id==='together'){screen=id;count=2;draw();return}
  if(id==='beat'||id==='action'){
-  if(mode==='guest')return;
+  if(mode==='guest'||objects.gate(s))return;
   if(id==='beat')s.beat++;else s.action=true;
   s.turn++;update();window.scrollTo(0,0);return
  }
@@ -372,6 +380,12 @@ root.onclick=async e=>{
   if(saved&&(saved.phase!=='end'||(saved.beat??99)<screenplay(saved.path)[saved.c].length-2)&&!confirm('Заменить сохранение «Между нами» новой партией?'))return;
   start(id==='single'?1:count)
  }else if(id==='resume'){s=saved;
+  if(!s.edition){
+   for(const [chapter,beat,bit] of [[5,1,16],[6,0,32],[20,2,64],[26,0,128]]){
+    if(s.c>chapter||s.c===chapter&&s.beat>beat)s.solved=(s.solved||0)|bit
+   }
+   s.edition=19
+  }
   if(s.c===30&&s.phase==='scene'){s.phase='choice';s.action=false}
   if(s.c===18&&!s.solved){s.beat=0;s.action=false}
   update()}

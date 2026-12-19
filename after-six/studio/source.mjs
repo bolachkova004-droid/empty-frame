@@ -1,3 +1,4 @@
+import {tabletop} from './props.mjs';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -101,7 +102,8 @@ function contact(parent,width,height,y,weight,shape){
  const o=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:texture,transparent:true,opacity:weight,depthWrite:false}));
  o.rotation.x=-PI/2;o.position.y=y;parent.add(o);return o
 }
-export async function inspect(canvas,failed){
+let grainCache,modelCache;
+export async function inspect(canvas,failed,spec){
  const gl=canvas.getContext('webgl2',{antialias:true,alpha:false});
  if(!gl)throw Error('WebGL2 unavailable');
  let broken=false;
@@ -111,10 +113,16 @@ export async function inspect(canvas,failed){
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.84;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.05,60);
  scene.background=new T.Color(0x291817);
- const file=await new GLTFLoader().loadAsync('studio/key.glb?v=18');
+ const needsKeys=!spec||['lock','silver','tray'].includes(spec.type);
+ let file;
+ if(needsKeys){
+  try{modelCache??=new GLTFLoader().loadAsync('studio/key.glb?v=18');file={scene:(await modelCache).scene.clone()}}
+  catch(err){modelCache=null;renderer.dispose();throw err}
+ }
  const gen=new T.PMREMGenerator(renderer),env=new RoomEnvironment(),lightMap=gen.fromScene(env,.04);
  scene.environment=lightMap.texture;scene.environmentIntensity=.61;env.dispose();gen.dispose();
- seed=1049;const textures={wood:grain('wood'),nap:grain('nap'),metal:grain('metal')};
+ seed=1049;grainCache??={wood:grain('wood'),nap:grain('nap'),metal:grain('metal')};
+ const textures=Object.fromEntries(Object.entries(grainCache).map(([k,a])=>[k,a.map(tex=>tex.clone())]));
  function finish(mesh,name){
   const [color,metalness,roughness,kind]=palette[name];
   const [map,normalMap,roughnessMap]=textures[kind];
@@ -127,6 +135,7 @@ export async function inspect(canvas,failed){
   else projection(mesh,kind==='nap'?.47:.36)
  }
  const floor=new T.Mesh(new T.PlaneGeometry(320,320));floor.rotation.x=-PI/2;finish(floor,'wood');scene.add(floor);
+ if(spec)return tabletop({T,canvas,renderer,scene,camera,paint,floor,contact,finish,lightMap,file,spec,failed,broken:()=>broken});
  const base=new T.Group(),lid=new T.Group(),key=new T.Group(),pivot=new T.Group(),mount=new T.Group();
  scene.add(base,pivot,mount);pivot.add(lid);mount.add(key);pivot.position.set(0,.92,-1.37);lid.position.copy(pivot.position).negate();key.position.y=-1.02;
  const nodes={};
