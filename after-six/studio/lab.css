@@ -1,0 +1,22 @@
+#enlarge .lab{width:min(86vw,440px);font:16px/1.36 system-ui;text-align:left}
+#enlarge .labKey{width:min(88vw,88dvh,760px)}
+.lab header{display:flex;align-items:center;justify-content:space-between;font:600 22px var(--serif);margin-bottom:8px}
+#enlarge .lab button{font:600 16px system-ui;min-height:44px;padding:8px 11px}
+#enlarge .lab :is(.secondary,.dismiss){background:#43232e;color:#ffe8ce;border:1px solid #86564d}
+#enlarge .lab .dismiss{width:44px;margin:0;font:24px/1 system-ui}
+.lab .evidenceLens{border:1px solid #916442;position:relative;display:grid;place-items:center;background:#160c12;border-radius:6px;overflow:hidden}
+.lab canvas{display:block;width:100%;height:auto;aspect-ratio:1.48;touch-action:none;cursor:grab}
+.lab canvas:active{cursor:grabbing}
+.lab .instruction{padding-top:12px}
+.lab footer{display:flex;align-items:stretch;gap:6px}
+.lab footer button{flex:1}
+#enlarge .lab .secondary{font-size:14px}
+.lab .detail{position:relative;cursor:crosshair}
+#enlarge .lab .filmTile{width:min(84vw,44dvh,425px);margin:0}
+.lab .detail:is(.awning,.pen):after{content:"";position:absolute;inset:67% 31% 3% 35%;border:2px solid #fff0bd;box-shadow:0 0 0 100vmax #17061380;border-radius:50%}
+.lab .detail.awning:after{inset:27% 2% 42% 16%;border-radius:8px}
+.dial{width:90%;padding:20px 0;color:#ffdea9;font:14px monospace}
+.dial output{display:block;font:52px/1.25 monospace;text-align:center}
+.dial input{display:block;width:100%;padding:0;accent-color:#ffc48f;min-height:44px}
+.dial div{text-align:center}
+@media(max-height:500px){#enlarge .labKey{width:min(540px,85vw)}.lab canvas{width:64dvh}.lab .instruction{padding-top:6px}.lab header{font-size:17px}}

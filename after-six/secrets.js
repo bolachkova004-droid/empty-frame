@@ -3,25 +3,25 @@ const letters=[
  [
   [
    "Camera roll|Галерея",
-   "I took the group shot at the hotel last Saturday. There’s the same ice swan in the background. The left wing broke off before dinner.|В субботу я снимала в отеле. Сзади тот же лебедь изо льда. У него ещё до ужина отвалилось левое крыло."
+   "I took the group shot in the afternoon. My assistant covered dinner. You can see the same ice swan in both sets of photos.|Днём гостей снимала я, за ужином — мой ассистент. И у него, и у меня в кадре этот дурацкий лебедь."
   ],
   [
    "Dan · Saturday, 19:08|Дэн · суббота, 19:08",
-   "“I’m at the hospital with Dad. I’ll call you tomorrow. Save me a drawer in that nice big wardrobe of yours.”|«Я с отцом в больнице. Завтра наберу. Оставь мне ящик в своём шикарном шкафу»."
+   "“Still at the hospital with Dad. I’ll call tomorrow.” I know that drive. Forty minutes to the hotel on a good day.|«Я ещё в больнице с папой. Завтра наберу». Я эту дорогу знаю. До отеля минут сорок, если без пробок."
   ],
   [
    "Table plan|Рассадка",
-   "I did the seating. The couple getting married were Alice and June. Dan and Eve Rhodes sat together at table nine.|Я делала рассадку. Замуж выходили Элис и Джун. Дэн и Ева Роудс сидели вместе за девятым столом."
+   "The brides were Alice and June. I helped with the place cards. Table nine was right next to the ice sculpture.|Замуж выходили Элис и Джун. Я помогала расставлять карточки. Девятый стол стоял прямо у ледяной скульптуры."
   ],
   [
    "Delivery · 19:20|Доставка · 19:20",
-   "Dan signed for the extra roses himself. I asked what happened to the swan. He said, “My wife leaned on it.”|За вторую партию роз расписался сам Дэн. Я спросила, что с лебедем. Он говорит, мол, жена облокотилась."
+   "The courier took the extra roses up to the ballroom. Our app records the exact minute the customer signs.|Вторую партию роз курьер отнёс прямо в зал. Когда получатель расписывается, в приложении появляется время."
   ]
  ],
  [
   [
    "Uncut video|Видео без монтажа",
-   "My camera ran from 02:08 to 02:19. Zoe was helping me roll up the backdrop. Her hands are in the shot the whole time.|Камера писала с 02:08 до 02:19. Зои помогала мне сворачивать фон. Её руки всё время в кадре."
+   "I held my phone up to the lens before we started. It said 02:12. The camera clock in the corner reads 02:08.|Я в начале съёмки поднесла телефон к объективу. На экране 02:12. А в углу кадра 02:08."
   ],
   [
    "Group chat|Общий чат",
@@ -39,11 +39,11 @@ const letters=[
  [
   [
    "Shop window|Витрина",
-   "The picture has the pink summer awning. I photographed the new green one going up in September.|На снимке розовый летний навес. В сентябре я фотографировала, как вешали новый, зелёный."
+   "I took this as we came in tonight. See the lights upstairs? The neighbours are still awake.|Сняла сегодня, пока мы шли к чёрному входу. Наверху свет горит. Соседи ещё не спят."
   ],
   [
    "Old post|Старая публикация",
-   "I found the very same photo on the shop page. Even the pigeon on the sign is in the same spot.|Нашла точно такой же кадр на странице магазина. Даже голубь на вывеске сидит на том же месте."
+   "She sent this to Zoe with the words “I’m right outside.” Liv, didn’t you redo the front of the shop in September?|Вера прислала Зои вот это. Пишет «Я у двери». Лив, вы же в сентябре фасад обновляли?"
   ],
   [
    "Vera · 21:53|Вера · 21:53",
@@ -61,7 +61,7 @@ const shotsForClub=[
   "place": "West Village · 18:12",
   "pic": "cafe",
   "lead": 1,
-  "next": "Look at the keys|Рассмотреть ключи"
+  "next": "Open the box|Открыть коробочку"
  },
  {
   "day": 0,
@@ -93,7 +93,7 @@ const shotsForClub=[
   "place": "West Village · 18:12",
   "pic": "sofa",
   "lead": 1,
-  "next": "Put the pieces together|Сравнить воспоминания",
+  "next": "Talk to Bea|Поговорить с Беа",
   "options": null,
   "mail": 0
  },
@@ -134,7 +134,7 @@ const shotsForClub=[
   "place": "Chelsea · 21:40",
   "pic": "zoe",
   "lead": 2,
-  "next": "Check the time|Сверить время",
+  "next": "Show Zoe the frame|Показать кадр Зои",
   "options": null,
   "mail": 1
  },
@@ -150,7 +150,7 @@ const shotsForClub=[
   "place": "Chelsea · 21:52",
   "pic": "liv",
   "lead": 3,
-  "next": "Read what Vera sent|Прочитать сообщение Веры",
+  "next": "Hand Zoe the phone|Передать телефон Зои",
   "options": null,
   "mail": 2
  },
@@ -302,14 +302,14 @@ const shotsForClub=[
   "place": "New York · 18:00",
   "pic": "sofa",
   "lead": 2,
-  "next": "Read Bea’s column|Прочитать колонку Беа"
+  "next": "Read Bea’s draft|Прочитать черновик Беа"
  },
  {
   "day": 3,
   "place": "New York · 18:00",
   "pic": "late",
   "lead": 1,
-  "next": "Finish the column|Дочитать"
+  "options": ["Send the column to my editor.|Отправить колонку в редакцию.","Keep it private. Go with Claire to file the report.|Оставить текст у себя. Пойти с Клэр подавать заявление."]
  },
  {
   "day": 3,
@@ -320,6 +320,7 @@ const shotsForClub=[
 ];
 function tale(path){
  const a=shotsForClub.slice();
+ a[30]={...a[30],options:[path[1]?'Send the joint column to the editor.|Отправить в редакцию нашу с Клэр колонку.':'Tell my own story. Leave Claire out of it.|Рассказать только свою историю. Клэр оставить за кадром.',a[30].options[1]]};
  if(path[2])a[14]={...a[14],pic:"felix-desk"};
  if(path[5])a[19]={...a[19],pic:"kit"};
  if(path[3])a[28]={...a[28],pic:"felix-desk"};

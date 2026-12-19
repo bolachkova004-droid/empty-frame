@@ -21,7 +21,7 @@ function enter(){
  s.phase=!d.next&&!d.options?'end':d.options?'choice':d.mail!=null?'cards':'scene';
  s.beat=s.turn===0?-4:0;s.action=false;s.card=0;s.shared=[];s.votes=Array(s.n).fill(-1);s.turn++;unlocked=false;peek=-1
 }
-function start(n){s={n,c:0,turn:0,path:[],result:-1};enter();update()}
+function start(n){s={n,c:0,turn:0,path:[],result:-1,solved:0};enter();update()}
 function update(){
  if(mode!=='guest'){
   saved=s;try{localStorage.setItem(key,JSON.stringify(s))}catch{}
@@ -34,6 +34,13 @@ function update(){
 function act(action,i,who,turn){
  if(!s||turn!==s.turn||who<0||who>=s.n||!Number.isInteger(i))return;
  const d=current();
+ if(action==='solve'){
+  if(i===8?[1,18].includes(s.c):d.mail!=null&&i===(1<<d.mail)&&s.action&&(s.n===1||s.shared.length===4)){
+   s.solved=(s.solved||0)|i;update()
+  }
+  return
+ }
+ if(action==='next'&&d.mail!=null&&!(s.solved&(1<<d.mail)))return;
  if(s.beat<lastBeat()||!s.action&&['choice','cards'].includes(s.phase))return;
  if(action==='next'&&who===0&&(s.phase==='scene'||s.phase==='cards'&&s.shared.length===4)){
   s.result=-1;s.c++;enter()
@@ -50,7 +57,7 @@ function act(action,i,who,turn){
  update()
 }
 function play(action,i=0){
- const who=action==='next'?0:mine();
+ const who=['next','solve'].includes(action)?0:mine();
  unlocked=false;peek=-1;
  if(mode==='guest'){if(host?.open)host.send([action,i,s.turn]);return}
  act(action,i,who,s.turn)
@@ -71,7 +78,7 @@ function prop(){
 }
 function evidenceArt(set,i){
  if(set===0&&i===2)return paper('ALICE　&　JUNE',t('Table 09|Стол № 9'),'Dan Rhodes　·　Eve Rhodes');
- if(set===0&&i===3)return paper('19:20　 /　 LIV FLORAL',t('Red roses|Красные розы'),t('Signed by Dan Rhodes|Получил Дэн Роудс'));
+ if(set===0&&i===3)return paper('19:20　 /　 LIV FLORAL',t('Red roses|Красные розы'),t('Signature on file|Подпись получателя'));
  if(set===1&&i===0)return '<div class="timebar">02:08 ━━━━ ● ━━━ 02:19</div>';
  if(set===1&&i===2)return paper(t('Devices|Устройства'),t('Phone　01:55|Телефон　01:55'),t('Kitchen tablet　02:14|Планшет на кухне　02:14'));
 
@@ -87,6 +94,8 @@ function tile(n){
  return '<span class="filmTile item'+n+'" role="img" aria-label="'+t(captions[n])+'" style="background-position:'+((x-.6)/76*100)+'% '+((y-.6)/76*100)+'%"></span>'
 }
 function strip(ids){
+ if(s.c===18&&!(s.solved&8))return '';
+ if(s.c===1||s.c===18)return '<div class="filmRow">'+b('inspect',tile(s.solved&8?11:0)+'<span>'+t(s.solved&8?'K17 · Inspect again|K17 · Осмотреть снова':'Inspect the key in 3D|Осмотреть ключ в 3D')+'</span>','filmCard')+'</div>';
  return ids.length?'<div class="filmRow">'+ids.map(n=>b('zoom'+n,tile(n)+'<span>'+t(captions[n])+'　+</span>','filmCard')).join('')+'</div>':''
 }
 const dialog=document.createElement('dialog');
@@ -96,15 +105,15 @@ function zoom(n){
  dialog.innerHTML='<div class="filmCards">'+(ids.includes(n)?[n,...ids.filter(x=>x!==n)]:[n]).map(k=>'<div>'+tile(k)+t(captions[k])+'</div>').join('')+'</div><button autofocus>Закрыть　×</button>';
  dialog.showModal()
 }
-dialog.onclick=e=>{if(e.target===dialog||e.target.closest('button,.filmCards'))dialog.close()};
+dialog.onclick=e=>{if(e.target===dialog||(!dialog.querySelector('.lab')&&e.target.closest('button,.filmCards')))dialog.close()};
 const whoID=[6,2,0,1,5,3,7];
 function dialogue(){
- const [ids,...all]=screenplay(s.path)[s.c],lines=[all[s.beat]];
+ const [ids,...all]=screenplay(s.path)[s.c],lines=[s.c===18&&s.beat===0&&(s.solved&8)?'3K17. I’ve seen that stamp before. Bea, pass me your key again.|K17… Знакомое клеймо. Беа, дай-ка мне ещё раз твой ключ.':all[s.beat]];
  const showProp=s.beat===(s.c===5?2:0);
  return (showProp&&[10,12,25].includes(s.c)?'':strip([6,7].includes(s.c)?ids.filter(i=>i!==4):ids))+(showProp?prop():'')+'<div class="script">'+lines.map(line=>{
   const n=Number(line[0]),remote=(n>5&&!(n===6&&[6,7,25].includes(s.c)))||s.c===13&&n===4;
   const avatar=n<6?'<img alt="" class="portrait" src="art/retro-face'+whoID[n]+'.webp">':n===6?tile(4):n===7?'<span class="danFace"></span>':'<span class="initial">'+t(cast[n])[0]+'</span>';
-  return '<div class="exchange '+(remote?'remote':'')+'" data-actor="'+(whoID[n]??-1)+'">'+avatar+'<div><strong>'+t(cast[n])+(remote?'　·　'+([2,13,21,23].includes(s.c)?'SMS':s.c===22?'◖ 0:14 · '+t('Transcript|Расшифровка'):t('Call|Звонок')):'')+'</strong><div class="talk">'+t(line.slice(1))+'</div></div></div>'
+  return '<div class="exchange '+(remote?'remote':'')+'" data-actor="'+(whoID[n]??-1)+'">'+avatar+'<div><strong>'+t(cast[n])+(remote?'　·　'+([2,13,21,23,30,31].includes(s.c)?'SMS':s.c===22?'◖ 0:14 · '+t('Transcript|Расшифровка'):t('Call|Звонок')):'')+'</strong><div class="talk">'+t(line.slice(1))+'</div></div></div>'
  }).join('')+'</div>'
 }
 function air(pic){
@@ -142,7 +151,7 @@ const intro=[
  [3,'liv','Florist|Флорист','I had to go back to that hotel twice with roses. Bea, tell me Dan finally fixed that little balcony. I’m bringing plants.|Я в тот отель дважды розы возила. Беа, скажи, что Дэн наконец починил балкон. Я вам цветы привезу.'],
  [2,'zoe','Gallery curator|Куратор галереи','Save me a seat. Vera says her brother’s got a surprise for you. Dan’s terrible at keeping secrets.|Займите мне место. Моя девушка Вера говорит, у её брата для тебя сюрприз. Странно, что Дэн ещё не проболтался.']
 ];
-const prompts={2:'Who should Bea call?|Кому Беа позвонит первой?',7:'Who can help Bea check Eve’s story?|С кем Беа поговорит о залоге?',13:'Where will Mara meet Felix?|Где Мара встретится с Феликсом?',14:'What will Mara tell Felix?|Что Мара скажет Феликсу?',16:'What will Bea suggest?|Что Беа предложит Зои?',18:'How will Liv reach Kit?|Как Лив свяжется с Китом?',22:'Should Bea answer Dan?|Ответить Дэну?',26:'Where should the movers go?|Куда Беа отправит грузчиков?'};
+const prompts={30:'What should Bea do with her draft?|Что Беа сделает с колонкой?',2:'Who should Bea call?|Кому Беа позвонит первой?',7:'Who can help Bea check Eve’s story?|С кем Беа поговорит о залоге?',13:'Where will Mara meet Felix?|Где Мара встретится с Феликсом?',14:'What will Mara tell Felix?|Что Мара скажет Феликсу?',16:'What will Bea suggest?|Что Беа предложит Зои?',18:'How will Liv reach Kit?|Как Лив свяжется с Китом?',22:'Should Bea answer Dan?|Ответить Дэну?',26:'Where should the movers go?|Куда Беа отправит грузчиков?'};
 const lastBeat=()=>screenplay(s.path)[s.c].length-2;
 function advanceLabel(){
  if(mode==='guest')return small('Дальше ведёт хозяйка комнаты');
@@ -156,34 +165,36 @@ function notebook(){
  const people=intro.map(([n,,role])=>'<div class="role">'+face(n)+t(cast[n])+' · '+t(role)+'</div>').join('');
  const facts=[
  [0,'Дэн — парень Беа и брат Веры. Вера встречается с Зои.'],
- [2,'Ева представилась женой Дэна. Беа была уверена, что они расстались.'],
+ [3,'Ева представилась женой Дэна. Беа была уверена, что они расстались.'],
  [7,'Клэр уже отдавала Дэну деньги за квартиру. Залог ей вернула Ева.'],
  [13,'Феликс работает в книжном. Сегодня у него свидание с Марой.'],
- [18,'Кит — пианист. Лив узнала на ключе бирку из его студии.']
+ [19,'Кит — пианист. Лив узнала на ключе бирку из его студии.']
  ].filter(([c])=>s.c>=c).map(([,line])=>p(line)).join('');
  const recap=[
   [0,'В воскресенье Беа собирается переехать к Дэну. Сегодня она хочет показать подругам его подарок.'],
-  [2,'Ева назвалась женой Дэна. Беа хочет проверить, когда сделан свадебный снимок, прежде чем отправить залог.'],
+  [2,'После встречи в кафе пришло новое сообщение. Беа решает, кому перезвонить.'],
+  [3,'Ева назвалась женой Дэна. Беа хочет проверить, когда сделан свадебный снимок, прежде чем отправить залог.'],
   [6,'Беа отменила перевод и пришла к Еве проверить, подходит ли ключ Дэна к квартире 4B.'],
   [8,'Зои пыталась предупредить Клэр. Теперь нужно понять, кто писал с аккаунта Зои.'],
   [11,'Зои ушла от Веры и пришла к Лив в магазин. Ей нужно безопасное место на ночь.'],
   [13,'Грузчики приедут в воскресенье. У Беа остался один день на поиски жилья.'],
-  [18,'Лив узнала бирку на ключе Дэна. Кит может знать, откуда этот ключ.'],
+  [18,'Лив рассматривает подарок Дэна. Что за метка на бирке?'],
   [21,'Кит узнал ключ от своего старого шкафчика. Похоже, Дэн раздал такие ключи нескольким девушкам.'],
   [24,'Сегодня переезд. Беа смотрит квартиру над книжным и встречается с Клэр и Евой.'],
   [27,'Переезд позади. Пора узнать, чем закончились свидания Лив и Мары.'],
   [29,'Прошёл месяц. Подруги снова собираются вместе на выставке Зои.']
  ].filter(([c])=>s.c>=c).pop()[1];
  const history=s.beat<0?'':screenplay(s.path)[s.c].slice(1,s.beat+2).map(l=>p('<b>'+t(cast[+l[0]])+'</b>　'+t(l.slice(1)))).join('');
- dialog.innerHTML='<section class="guide"><button autofocus>Вернуться к игре　×</button>'+p(recap)+head('Кто есть кто')+(s.n>1?roles(s.n):'')+people+facts+(history?head('Разговор')+history:'')+'</section>';dialog.showModal();dialog.scrollTop=0
+ dialog.innerHTML='<section class="guide"><button autofocus>Вернуться к игре　×</button>'+p(recap)+[(s.solved&8)&&'На бирке голубого ключа выбито K17.',(s.solved&1)&&'В субботу в 19:20 Дэн расписался за розы в отеле.',(s.solved&2)&&'Часы камеры отстают на четыре минуты. В 02:14 Зои была в студии.',(s.solved&4)&&'Фото с розовым навесом снято до сентября.'].filter(Boolean).map(p).join('')+head('Кто есть кто')+(s.n>1?roles(s.n):'')+people+facts+(history?head('Разговор')+history:'')+'</section>';dialog.showModal();dialog.scrollTop=0
 }
 function review(d){
  const list=s.n===1?[0,1,2,3]:s.shared;
  const ix=Math.min(s.card||0,list.length-1);
- return small('Улика '+(ix+1)+' из '+list.length)+evidence(d.mail,list[ix])+(ix<list.length-1?main('card','Следующая улика'):s.n===1?main('solo',t(d.next)):next(t(d.next)))+(ix?b('prevCard','‹ Предыдущая улика','quiet'):'')
+ return small('Улика '+(ix+1)+' из '+list.length)+evidence(d.mail,list[ix])+(ix<list.length-1?main('card','Следующая улика'):!(s.solved&(1<<d.mail))?main('investigate',t(['Inspect the wedding photo|Изучить снимок со свадьбы','Sync the clocks|Сверить часы','Compare the photos|Сравнить фотографии'][d.mail])):s.n===1?main('solo',t(d.next)):next(t(d.next)))+(ix?b('prevCard','‹ Предыдущая улика','quiet'):'')
 }
 function round(d){
  if(s.beat<0)return introCard();
+ if(s.c===18&&!(s.solved&8))return dialogue()+main('inspect',t('Inspect the key in 3D|Осмотреть ключ в 3D'));
  const j=mine(),hand=mode==='local'&&s.n>1&&!unlocked;
  if(s.beat<lastBeat())return dialogue()+advanceLabel();
  if(s.phase==='end')return dialogue()+small('Конец · Между нами')+main('home','В меню главы');
@@ -199,11 +210,12 @@ function round(d){
 }
 function topbar(){
  const lang=b('lang',en?'На русском':'English');
- if(!s)return '<div class="bar"><a href="./?v=club17">‹　After <i>Six</i></a>'+lang+'</div>';
+ if(!s)return '<div class="bar"><a href="./?v=club18">‹　After <i>Six</i></a>'+lang+'</div>';
  const motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'':b('motion',paused?'Включить движение':'Остановить движение','motionSwitch');
  return '<div class="bar"><details class="settings"><summary>☰　Меню</summary><div>'+lang+motion+(mode==='host'&&!offline?b('local','Играть на одном экране'):'')+b('exit',mode==='local'?'К началу главы':'Выйти из комнаты')+'</div></details>'+b('guide','Кто есть кто','guideBtn')+'</div>'
 }
 
+let previousLeaf;
 function draw(){
  let pic='friends',speaker=-1,place='New York　 /　18:12',html='',title='Между нами';
  if(s){
@@ -234,7 +246,18 @@ function draw(){
   html=head('Кто уже здесь?')+roles(count)+(mode==='host'?'<input id="url" aria-label="Приглашение" readonly>'+b('copy','Скопировать ссылку')+small('Код · '+code)+(count>1?main('begin','Начать · '+count+' из 4'):p('Ждём хотя бы одну подругу.')):p('Когда все соберутся, хозяйка начнёт игру.'))+p('До начала игры роли могут измениться. Оставьте страницу открытой.')+b('home','Выйти')
  }else html=head(screen==='failed'?'Нет соединения':'Подключаемся…')+(screen==='failed'?p('Проверь код. Возможно, встреча уже началась или сеть блокирует соединение.')+b('retry','Попробовать ещё раз'):'')+b('home','К выбору режима');
  root.classList.toggle('playing',!!s);
- root.innerHTML=topbar()+'<div class="spread"><div class="screen panorama take-'+pic+'" data-speaker="'+speaker+'"><div class="view"><img class="room" alt="" data-shot="'+pic+'" src="'+(pic==='eve'?'art/keepsakes.webp?v=16':'art/retro-'+pic+'.webp')+'">'+air(pic)+'</div><div class="tag">'+place+'</div></div><div class="leaf">'+(s?small(title):'')+html+'<div id="notice" role="status"></div></div></div>';
+ const markup=topbar()+'<div class="spread"><div class="screen panorama take-'+pic+'" data-speaker="'+speaker+'"><div class="view"><img class="room" alt="" data-shot="'+pic+'" src="'+(pic==='eve'?'art/keepsakes.webp?v=16':'art/retro-'+pic+'.webp')+'">'+air(pic)+'</div><div class="tag">'+place+'</div></div><div class="leaf">'+(s?small(title):'')+html+'<div id="notice" role="status"></div></div></div>';
+ // Keep the live portrait rig, light and weather running across lines in a shot.
+ const shot=root.querySelector('.panorama');
+ if(s&&shot?.classList.contains('take-'+pic)){
+  const template=document.createElement('template');template.innerHTML=markup;
+  const get=sel=>template.content.querySelector(sel);
+  root.querySelector('.bar').replaceWith(get('.bar'));
+  if(previousLeaf!==title+html)root.querySelector('.leaf').replaceWith(get('.leaf'));
+  shot.querySelector('.tag').textContent=place;
+  shot.dataset.speaker=speaker
+ }else root.innerHTML=markup;
+ previousLeaf=title+html;
  if(document.getElementById('url'))document.getElementById('url').value=location.origin+location.pathname+'#'+code;
  animate();
 }
@@ -255,7 +278,7 @@ function validState(x){
  const list=(a,n)=>Array.isArray(a)&&a.length<=4&&a.every(i=>num(i,n));
  return x&&Number.isInteger(x.beat)&&x.beat>=(x.c===0?-4:0)&&num(x.card,4)&&x.n===count&&num(x.c,tale([]).length)&&num(x.turn,1e6)&&
  ['scene','cards','choice','end'].includes(x.phase)&&list(x.shared,4)&&num(x.result+1,6)&&
- Array.isArray(x.path)&&x.path.length<=8&&x.path.every(i=>num(i,2))&&x.beat<screenplay(x.path)[x.c].length-1&&Array.isArray(x.votes)&&x.votes.length===count&&x.votes.every(i=>num(i+2,4))
+ Array.isArray(x.path)&&x.path.length<=9&&num(x.solved??0,16)&&x.path.every(i=>num(i,2))&&x.beat<screenplay(x.path)[x.c].length-1&&Array.isArray(x.votes)&&x.votes.length===count&&x.votes.every(i=>num(i+2,4))
 }
 function watch(c,local,lost){
  let last=Date.now();
@@ -327,6 +350,10 @@ document.addEventListener('click',e=>{const menu=root.querySelector('.settings[o
 root.onclick=async e=>{
  const id=e.target.closest('button')?.dataset.do;if(!id)return;
  const i=Number(id.slice(-1));
+ if(id==='inspect'||id==='investigate'){
+  const bit=id==='inspect'?8:1<<current().mail;
+  investigate({dialog,bit,t,tile,still:motionOff(),solve:i=>{if(!(s.solved&i))play('solve',i)}});return
+ }
  if(id==='guide'){root.querySelector('.settings').open=false;notebook();return}
  if(id==='group'||id==='together'){screen=id;count=2;draw();return}
  if(id==='beat'||id==='action'){
@@ -344,7 +371,10 @@ root.onclick=async e=>{
  if(id==='start'||id==='begin'||id==='single'){
   if(saved&&(saved.phase!=='end'||(saved.beat??99)<screenplay(saved.path)[saved.c].length-2)&&!confirm('Заменить сохранение «Между нами» новой партией?'))return;
   start(id==='single'?1:count)
- }else if(id==='resume'){s=saved;update()}
+ }else if(id==='resume'){s=saved;
+  if(s.c===30&&s.phase==='scene'){s.phase='choice';s.action=false}
+  if(s.c===18&&!s.solved){s.beat=0;s.action=false}
+  update()}
  else if(id==='unlock'){unlocked=true;draw()}
  else if(id.startsWith('peek')){peek=i;draw()}
  else if(id.startsWith('share'))play('share',i);
