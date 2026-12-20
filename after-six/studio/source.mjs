@@ -213,3 +213,4 @@ export async function inspect(canvas,failed,spec){
  }
 }
 
+export {makeRoom,setting} from './room.mjs';

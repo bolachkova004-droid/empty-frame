@@ -134,13 +134,20 @@ function animate(){
  cues.forEach(clearTimeout);cues=[];
  const stage=root.querySelector('.panorama'),rows=[...root.querySelectorAll('.exchange')];
  const still=motionOff();document.body.classList.toggle('noClubMotion',still);
- if(!rows.length||still){expressionRig.sync(root,still,0,true);return}
+ if(s&&s.beat>=0&&stage){
+  const line=screenplay(s.path)[s.c][s.beat+1];
+  walk.sync({stage,c:s.c,path:s.path,cue:s.c+'-'+s.beat,first:s.beat===0,
+   actor:!rows.length||rows[0].classList.contains('remote')?-1:s.c===18&&s.beat===0&&(s.solved&8)?3:+line[0],
+   length:t(line.slice(1)).length,still,names:cast.slice(0,7).map(t),
+   prop:[1,18].includes(s.c)?'key':objects.get(s,t)?.type||'print'})
+ }else walk.sync(null);
+ if(!rows.length||still){expressionRig.sync(root,still||walk.ready,0,true);return}
  let delay=0;
  rows.forEach((row,i)=>{
   const speak=()=>{
    rows.forEach(r=>r.classList.toggle('conversation',r===row));
    stage.dataset.speaker=row.dataset.actor;
-   expressionRig.sync(root,false,s.c+'-'+i,false)
+   expressionRig.sync(root,walk.ready,s.c+'-'+i,walk.ready)
   };
   if(i)cues.push(setTimeout(speak,delay));else speak();
   delay+=Math.min(8500,Math.max(2700,row.innerText.length*65))
@@ -213,9 +220,9 @@ function round(d){
 }
 function topbar(){
  const lang=b('lang',en?'На русском':'English');
- if(!s)return '<div class="bar"><a href="./?v=club19">‹　After <i>Six</i></a>'+lang+'</div>';
+ if(!s)return '<div class="bar"><a href="./?v=club20">‹　After <i>Six</i></a>'+lang+'</div>';
  const motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'':b('motion',paused?'Включить движение':'Остановить движение','motionSwitch');
- return '<div class="bar"><details class="settings"><summary>☰　Меню</summary><div>'+lang+motion+(mode==='host'&&!offline?b('local','Играть на одном экране'):'')+b('exit',mode==='local'?'К началу главы':'Выйти из комнаты')+'</div></details>'+b('guide','Кто есть кто','guideBtn')+'</div>'
+ return '<div class="bar"><details class="settings"><summary>☰　Меню</summary><div>'+lang+motion+(mode==='host'&&!offline?b('local','Играть на одном экране'):'')+b('exit',mode==='local'?'К началу главы':'Выйти из комнаты')+'</div></details>'+(s.beat>=0&&walk.available?b('view',walk.enabled?'Вид 2D':'Войти в 3D'):'')+b('guide','Кто есть кто','guideBtn')+'</div>'
 }
 
 let previousLeaf;
@@ -362,6 +369,7 @@ root.onclick=async e=>{
   const bit=id==='inspect'?8:1<<current().mail;
   investigate({dialog,bit,t,tile,still:motionOff(),solve:i=>{if(!(s.solved&i))play('solve',i)}});return
  }
+ if(id==='view'){walk.toggle();draw();return}
  if(id==='guide'){root.querySelector('.settings').open=false;notebook();return}
  if(id==='group'||id==='together'){screen=id;count=2;draw();return}
  if(id==='beat'||id==='action'){

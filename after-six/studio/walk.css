@@ -1,0 +1,20 @@
+#club .walkStage{visibility:hidden;position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) 42px;z-index:3;overflow:hidden;background:#160f15}
+#club.playing .panorama.walkReady{aspect-ratio:1.42!important;max-height:none!important;width:100%;isolation:auto}
+#club .walkReady .walkStage{visibility:visible}
+#club .walkReady>.view,#club .walkReady>.tag,#club .walkReady::after{display:none!important}
+#club .walkStage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#club .walkStage canvas:active{cursor:grabbing}
+#club .walkStage nav{display:grid;position:static;transform:none;width:auto;align-items:stretch;gap:0;padding:0;border:0;grid-template-columns:repeat(3,1fr);background:linear-gradient(#39252a,#21161b);border-top:1px solid #c79666}
+#club .walkStage button{background:none;color:#f8e6c6;border:none;border-radius:0;font:15px Georgia,serif;min-height:0;padding:0 3px;margin:0;text-align:center;display:grid;place-items:center;box-shadow:none;line-height:1.06}
+#club .walkStage nav button+button{border-left:1px solid #c6986759}
+#club .walkStage button.here{color:#ffc991;box-shadow:inset 0 2px #eebe82;background:#ac634218}
+#club .walkStage button:hover,#club .walkStage button:focus-visible{background:#83553b80}
+#club .walkStage .expandRoom,#club .walkTip{position:absolute;top:7px;right:7px;color:#fff4db;background:#180f15df;border-radius:7px;border:1px solid #f3c38580}
+#club .walkStage .expandRoom{height:36px;width:36px;font:24px/1 Arial}
+#club .walkTip{right:auto;left:8px;max-width:calc(100% - 65px);font:13px/1.2 Georgia,serif;padding:5px 8px;pointer-events:none}
+#club .walkStage.roomWide{position:fixed;inset:0;z-index:2000;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#club .roomWide :is(.walkTip,button.expandRoom){top:calc(7px + env(safe-area-inset-top))}
+body.roomExpanded{overflow:hidden}
+body.roomExpanded #club.playing .panorama.walkReady{overflow:visible;transform:none;z-index:100;position:relative;top:0}
+@media(max-width:550px){#club .walkStage button{font-size:13px}#club .walkTip{font-size:11px}}
+@media(min-width:850px){#club.playing .panorama.walkReady{aspect-ratio:1.31!important}}
