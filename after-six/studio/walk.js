@@ -79,7 +79,7 @@ const walk=(()=>{
   sync(meta){
    const id=++request;
    if(!meta||!enabled||unavailable){if(wrap)drop();return}
-   import('./inspect.js?v=21').then(mod=>{if(id===request)start(token,meta,mod)}).catch(()=>{if(id===request)fail()})
+   import('./inspect.js?v=22').then(mod=>{if(id===request)start(token,meta,mod)}).catch(()=>{if(id===request)fail()})
   }
  }
 })();

@@ -11,7 +11,7 @@ const main=(id,label)=>b(id,label+'　→','go');
 const small=x=>'<div class="tiny">'+x+'</div>';
 const p=x=>'<p>'+x+'</p>';
 const head=x=>'<h2>'+x+'</h2>';
-const face=i=>'<img alt="" class="portrait" src="art/retro-face'+faces[i]+'.webp">';
+const face=i=>'<span class="portrait" aria-hidden="true" style="display:inline-block;flex:none;background:url(studio/ensemble.webp?v=22) '+(i%4*100/3)+'% '+(i>3?100:0)+'%/400% 200% no-repeat"></span>';
 const team=(j,n)=>names.filter((_,i)=>i%n===j).join(' + ');
 const roles=n=>Array.from({length:n},(_,j)=>'<div class="role">'+names.map((_,i)=>i%n===j?face(i):'').join('')+'<span>'+(mode==='local'?'Игрок '+(j+1):seat===j?'Ты':'Игрок '+(j+1))+' · '+team(j,n)+'</span></div>').join('');
 const mine=()=>mode==='local'?(s.phase==='cards'?names.findIndex((_,i)=>!s.shared.includes(i))%s.n:s.votes.indexOf(-1)):seat;
@@ -114,7 +114,7 @@ function dialogue(){
  const [ids,...all]=screenplay(s.path)[s.c],lines=[s.c===18&&s.beat===0&&(s.solved&8)?'3K17. I’ve seen that stamp before. Bea, pass me your key again.|K17… Знакомое клеймо. Беа, дай-ка мне ещё раз твой ключ.':all[s.beat]];
  return featured()+'<div class="script">'+lines.map(line=>{
   const n=Number(line[0]),remote=(n>5&&!(n===6&&[6,7,25].includes(s.c)))||s.c===13&&n===4;
-  const avatar=n<6?'<img alt="" class="portrait" src="art/retro-face'+whoID[n]+'.webp">':n===6?tile(4):n===7?'<span class="danFace"></span>':'<span class="initial">'+t(cast[n])[0]+'</span>';
+  const avatar=n<=6?face(n):n===7?'<span class="danFace"></span>':'<span class="initial">'+t(cast[n])[0]+'</span>';
   return '<div class="exchange '+(remote?'remote':'')+'" data-actor="'+(whoID[n]??-1)+'">'+avatar+'<div><strong>'+t(cast[n])+(remote?'　·　'+([2,13,21,23,30,31].includes(s.c)?'SMS':s.c===22?'◖ 0:14 · '+t('Transcript|Расшифровка'):t('Call|Звонок')):'')+'</strong><div class="talk">'+t(line.slice(1))+'</div></div></div>'
  }).join('')+'</div>'
 }
@@ -220,7 +220,7 @@ function round(d){
 }
 function topbar(){
  const lang=b('lang',en?'На русском':'English');
- if(!s)return '<div class="bar"><a href="./?v=club21">‹　After <i>Six</i></a>'+lang+'</div>';
+ if(!s)return '<div class="bar"><a href="./?v=club22">‹　After <i>Six</i></a>'+lang+'</div>';
  const motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'':b('motion',paused?'Включить движение':'Остановить движение','motionSwitch');
  return '<div class="bar"><details class="settings"><summary>☰　Меню</summary><div>'+lang+motion+(mode==='host'&&!offline?b('local','Играть на одном экране'):'')+b('exit',mode==='local'?'К началу главы':'Выйти из комнаты')+'</div></details>'+(s.beat>=0&&walk.available?b('view',walk.enabled?'Вид 2D':'Войти в 3D'):'')+b('guide','Кто есть кто','guideBtn')+'</div>'
 }

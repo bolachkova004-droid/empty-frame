@@ -5,9 +5,9 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {actor} from './cast.mjs';
 const V=(...a)=>new T.Vector3(...a),pi=Math.PI,clamp=T.MathUtils.clamp;
-const files={},loader=new T.TextureLoader(),faces=[6,2,0,1,5,3];
+const files={},loader=new T.TextureLoader();
 function load(name){
- if(!files[name])files[name]=(name==='booth'?new GLTFLoader().loadAsync('studio/booth.glb?v=20'):loader.loadAsync('art/'+name+'.webp')).catch(err=>{delete files[name];throw err});
+ if(!files[name])files[name]=(name==='ensemble'?loader.loadAsync('studio/ensemble.webp?v=22'):name==='booth'?new GLTFLoader().loadAsync('studio/booth.glb?v=20'):loader.loadAsync('art/'+name+'.webp')).catch(err=>{delete files[name];throw err});
  return files[name]
 }
 const stageMap=['cafe','cafe','cafe','cafe','cafe','hall','hall','hall','studio','studio','studio','floral','floral','move','books','books','books','books','floral','jazz','jazz','home','home','home','loft','books','loft','roof','roof','gallery','gallery','gallery'];
@@ -45,7 +45,7 @@ function mergeStatic(group,direct=false,zones=false){
 }
 export async function makeRoom(canvas,state,events){
  const {kind,skyline,ids}=setting(state.c,state.path);
- const [booth,city,cherry,leather,...maps]=await Promise.all([load('booth'),load(skyline),materialSet('cherry'),materialSet('leather'),...ids.map(i=>load(i===6?'keepsakes':'retro-face'+faces[i]))]);
+ const [booth,city,cherry,leather,atlas]=await Promise.all([load('booth'),load(skyline),materialSet('cherry'),materialSet('leather'),load('ensemble')]);
  if(!canvas.isConnected||!events.current())return null;
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power',alpha:false});
  renderer.setPixelRatio(Math.min(1.6,devicePixelRatio||1));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -362,8 +362,9 @@ export async function makeRoom(canvas,state,events){
  else {
   for(let j=0;j<4;j++)box(j===3?hide:cream,-.718,.772+j*.011,.713,.24,.01,.18).rotation.y=.04*j
  }
+ const tex=atlas.clone();tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
  const suits=ids.map((n,j)=>{
-  const tex=maps[j].clone();tex.colorSpace=T.SRGBColorSpace;
+
   const a=actor(scene,n,tex,cloth);
   mergeStatic(a.head);for(const hand of a.hands)mergeStatic(hand);
   for(const arm of a.forearms)mergeStatic(arm,true);
@@ -422,7 +423,7 @@ export async function makeRoom(canvas,state,events){
   const span=1.55/Math.min(1.95,Math.max(.93,camera.aspect));
   if(close>=0){
    const x=suits[close].root.position.x;
-   focus.set(x*.92,1.29,Math.max(1.27,.72/camera.aspect));target.set(x,1.151,.04)
+   focus.set(x*.955,1.231,Math.max(1.071,.61/camera.aspect));target.set(x,1.141+(suits[close].id===3?.037:[4,5].includes(suits[close].id)?.033:0),.04)
   }else if(spot===0){
    const dz=Math.max(2.48,(suits.length===4?3.12:2.79)*span);
    focus.set(0,1.385,dz);target.set(0,1.053,.02)
