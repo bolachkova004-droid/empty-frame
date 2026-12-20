@@ -1,3 +1,4 @@
+import {direct,ease,phrase} from './performance.mjs';
 import {materialSet,pbr,project,studioLight,edgeWear,reflections} from './surfaces.mjs';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -7,7 +8,7 @@ import {actor} from './cast.mjs';
 const V=(...a)=>new T.Vector3(...a),pi=Math.PI,clamp=T.MathUtils.clamp;
 const files={},loader=new T.TextureLoader();
 function load(name){
- if(!files[name])files[name]=(name==='ensemble'?loader.loadAsync('studio/ensemble.webp?v=22'):name==='booth'?new GLTFLoader().loadAsync('studio/booth.glb?v=20'):loader.loadAsync('art/'+name+'.webp')).catch(err=>{delete files[name];throw err});
+ if(!files[name])files[name]=(name==='key'?new GLTFLoader().loadAsync('studio/key.glb?v=18'):name==='ensemble'?loader.loadAsync('studio/ensemble.webp?v=22'):name==='booth'?new GLTFLoader().loadAsync('studio/booth.glb?v=20'):loader.loadAsync('art/'+name+'.webp')).catch(err=>{delete files[name];throw err});
  return files[name]
 }
 const stageMap=['cafe','cafe','cafe','cafe','cafe','hall','hall','hall','studio','studio','studio','floral','floral','move','books','books','books','books','floral','jazz','jazz','home','home','home','loft','books','loft','roof','roof','gallery','gallery','gallery'];
@@ -45,7 +46,7 @@ function mergeStatic(group,direct=false,zones=false){
 }
 export async function makeRoom(canvas,state,events){
  const {kind,skyline,ids}=setting(state.c,state.path);
- const [booth,city,cherry,leather,atlas]=await Promise.all([load('booth'),load(skyline),materialSet('cherry'),materialSet('leather'),load('ensemble')]);
+ const [booth,city,cherry,leather,atlas,caseFile]=await Promise.all([load('booth'),load(skyline),materialSet('cherry'),materialSet('leather'),load('ensemble'),(kind==='cafe'||kind==='floral')?load('key').catch(()=>null):null]);
  if(!canvas.isConnected||!events.current())return null;
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power',alpha:false});
  renderer.setPixelRatio(Math.min(1.6,devicePixelRatio||1));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -357,11 +358,42 @@ export async function makeRoom(canvas,state,events){
   shadow(x,.769,z,.369,.32);shadow(x,.77,z,.229,.193);porcelain(x,.769,z,fixed,.858)
  }
  if(kind==='cafe'||kind==='books'||kind==='home'||outdoor||kind==='jazz'){
-  if(ids.length>2){coffee(-.91,.54);coffee(.948,.554)}coffee(.397,.57);
+  if(ids.length>2){coffee(-.972,.59);coffee(.948,.554)}coffee(.397,.57);
  }else if(kind==='floral')flowers(-.82,.77,.652,.56);
  else {
   for(let j=0;j<4;j++)box(j===3?hide:cream,-.718,.772+j*.011,.713,.24,.01,.18).rotation.y=.04*j
  }
+ // Coffee vapour rises in two translucent strands. No per-frame texture uploads.
+ const vapour=[];
+ if(['cafe','books','home'].includes(kind)){
+  const clock={value:0};
+  for(const [i,p] of [...cups,V(-.22,.84,.695)].entries()){
+   const m=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
+    uniforms:{time:clock,phase:{value:1.75*i}},
+    vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 v;uniform float time,phase;
+     void main(){
+      float y=v.y,t=time*1.55+phase,a=8.*y-t;
+      float u=v.x-.5-.085*sin(a)*y-.052*cos(t*.81-13.*y);
+      float r=.035+.104*y;
+      float d=(u-.072)/r,e=(u+.079+.048*cos(11.*y-t*.8))/r;
+      float fades=smoothstep(.0,.13,y)*(1.-smoothstep(.21,1.,y));
+      float vapor=.129*fades*(.81+.19*sin(12.*y-1.6*t))*(exp(-d*d)+.64*exp(-e*e));
+      gl_FragColor=vec4(1.,.945,.84,vapor);
+     }`
+   });
+   const last=i===cups.length;
+   const o=plane(m,p.x,last?1.011:.978,p.z,.159,.217,scene);
+   o.castShadow=o.receiveShadow=false;o.renderOrder=3;vapour.push(o)
+  }
+ }
+ function drift(){
+  if(!vapour.length)return;
+  vapour[0].material.uniforms.time.value=state.still?0:seconds;
+  vapour.at(-1).visible=state.prop==='cup'
+ }
+
  const tex=atlas.clone();tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
  const suits=ids.map((n,j)=>{
 
@@ -380,8 +412,67 @@ export async function makeRoom(canvas,state,events){
  const palms=suits.flatMap(a=>a.hands.map(hand=>({hand,shade:shadow(0,.770,0,.179,.235,true)})));
  const temp=new T.Vector3();
  const glass=mat(0x0f141f,null,.42,.19);
+ // The same hinged case is used in the dialogue and in the inspection scene.
+ const gift=new T.Group(),hinge=new T.Group(),lid=new T.Group();
+ scene.add(gift);gift.add(hinge);hinge.add(lid);gift.scale.setScalar(.041);
+ hinge.position.set(0,.92,-1.37);lid.position.copy(hinge.position).negate();
+ const giftShadow=shadow(0,.771,.56,.37,.229,true);
+ if(caseFile){
+  const palette={oxblood:mat(0x75192b,cloth),soft:mat(0x631431,cloth),wine:mat(0x5c1529,cloth),
+    gold,blue:mat(0x2659d1,null,.14,.29),brass:mat(0xffc362,null,.83,.31),navy:mat(0x0d215f),
+    dark:mat(0x42291c,null,.7,.5),nickel:mat(0xe5ddd7,null,.87,.24)};
+  for(const src of caseFile.scene.children){
+   const [part,id]=src.name.split('_'),o=src.clone();
+   o.geometry=src.geometry.clone();o.material=palette[id]||gold;o.castShadow=o.receiveShadow=true;
+   (part==='lid'?lid:gift).add(o)
+  }
+  const stamp=label('After Six',0,.82,0,3.54,.87,'#e1b682',lid);
+  stamp.rotation.x=pi/2;
+ }
+ const canShow=()=>!!caseFile&&((state.c===0&&state.beat===2)||state.c===1||state.c===18);
+ function stageGift(age){
+  gift.visible=giftShadow.visible=canShow();
+  if(!gift.visible)return 0;
+  const start=state.c===0;
+  const time=state.still?4:age,slide=start?ease((time-.09)/.85):1;
+  const open=start?0:state.c===18||state.beat>0?1:ease((time-.45)/.94);
+  hinge.rotation.x=-1.94*open;
+  gift.rotation.y=.108-.186*slide;
+  gift.position.set(state.c===18?-.22:-.681+.157*slide,.772,state.c===18?.695:.529+.049*slide);
+  giftShadow.position.x=gift.position.x;giftShadow.position.z=gift.position.z;
+  return start?ease(time/.43)*(1-ease((time-.94)/.62)):0
+ }
+ const phoneFace=kind!=='cafe'?null:texture(384,760,(ctx,w,h)=>{
+  const wash=ctx.createLinearGradient(0,0,w,h);
+  wash.addColorStop(0,'#2d1830');wash.addColorStop(.54,'#81334e');wash.addColorStop(1,'#29132e');
+  ctx.fillStyle=wash;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#0a080c';ctx.beginPath();ctx.roundRect(134,13,116,32,20);ctx.fill();
+  ctx.fillStyle='#ffedde';ctx.textAlign='center';ctx.font='500 93px Arial';ctx.fillText('18:12',192,180);
+  ctx.fillStyle='#f9ebf5ef';ctx.beginPath();ctx.roundRect(15,252,354,105,24);ctx.fill();
+  ctx.fillStyle='#1bbc68';ctx.beginPath();ctx.arc(64,305,31,0,2*pi);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(64,304,20,16,0,0,2*pi);ctx.fill();
+  ctx.textAlign='left';ctx.fillStyle='#231b28';ctx.font='bold 30px Arial';ctx.fillText('Eve Rhodes',108,298);
+  ctx.font='25px Arial';ctx.fillText('Greenwich St · 4B',108,332);
+  ctx.fillStyle='#ffffff';ctx.fillRect(133,727,118,6);
+ });
+ const phoneLight=new T.MeshBasicMaterial({map:phoneFace,toneMapped:false});
+ const pointLight=new T.PointLight(0xffbace,0,.4);
+ scene.add(pointLight);pointLight.position.set(-.22,.865,.695);
+ function notify(age){
+  if(!phoneFace)return;
+  const phone=state.c===2;
+  const t=state.still?10:age;
+  const pulse=phone&&state.beat===0?(1-ease((t-.51)/.28))*(.5+.5*Math.cos(t*11)):0;
+  cameo.position.x=-.22+.004*Math.sin(52*t)*pulse;
+  if(phone)phoneLight.color.setScalar(.92+.18*pulse);
+  pointLight.intensity=phone?.022+.026*pulse:0
+ }
+
  let objKind='';
  function replaceProp(prop){
+  cameo.visible=contact.visible=!(prop==='key'&&caseFile);
+  if(!cameo.visible)return;
+  if(state.c===2)prop='eve';
   if(objKind===prop)return;objKind=prop;
   contact.scale.set(prop==='cup'?1:1.04,prop==='cup'?1.25:1,1);
   for(const child of [...cameo.children]){child.geometry.dispose();child.removeFromParent()}
@@ -397,6 +488,11 @@ export async function makeRoom(canvas,state,events){
    box(wine,0,.048,0,.274,.087,.151,.02,cameo);box(gold,0,.076,0,.275,.008,.153,0,cameo);
    box(wine,0,.144,-.073,.272,.144,.034,.012,cameo).rotation.x=-.19;
    box(gold,0,.099,0,.173,.01,.026,0,cameo);disc(panel,-.069,.106,0,.04,.019,.04,cameo)
+  }else if(prop==='eve'){
+   box(gold,0,.009,0,.127,.017,.24,.009,cameo);
+   box(black,0,.017,0,.124,.009,.237,.005,cameo);
+   plane(phoneLight,0,.022,0,.113,.222,cameo).rotation.x=-pi/2;
+   box(gold,-.064,.01,-.044,.003,.006,.035,0,cameo)
   }else if(prop==='bank'||prop==='phone'){
    box(black,0,.012,0,.12,.02,.212,.009,cameo);box(glass,0,.023,0,.11,.004,.191,0,cameo);box(cream,0,.026,-.036,.078,.002,.033,0,cameo)
   }else{
@@ -417,13 +513,39 @@ export async function makeRoom(canvas,state,events){
 
 
  const focus=new T.Vector3(),eye=V(0,1.37,2.88),aim=V(0,1.06,0),target=aim.clone();
- let spot=0,close=-1,pan=0,up=0,live=true,raf=0,prev=0,seconds=0,watch,drag,spoken=-1,until=0,cue='',paused=false;
+ let spot=0,close=-1,pan=0,up=0,live=true,raf=0,prev=0,seconds=0,watch,drag,cue='',paused=false;
+ let since=0,blocking=[],voice=phrase(''),shot='',manual=false;
  const ray=new T.Raycaster();
+ function plan(){
+  if(manual||state.still||state.beat==null)return '';
+  if(state.c===1&&state.first&&caseFile)return 'case';
+  if(state.c===2&&state.beat<2)return 'message';
+  if(state.cue==='0-2'||state.cue==='1-2'||state.cue==='2-2')return 'bea';
+  if(state.cue==='0-1')return 'liv';
+  if(suits.length===2&&[7,12,14,15,16,17,19,23,24,25,27,28].includes(state.c))return 'duet';
+  return ''
+ }
+ function compose(){
+  shot=plan();direction();
+  events.locate(spot,close<0?-1:suits[close].id,shot)
+ }
  function direction(){
   const span=1.55/Math.min(1.95,Math.max(.93,camera.aspect));
   if(close>=0){
    const x=suits[close].root.position.x;
    focus.set(x*.955,1.231,Math.max(1.071,.61/camera.aspect));target.set(x,1.141+(suits[close].id===3?.037:[4,5].includes(suits[close].id)?.033:0),.04)
+  }else if(spot===0&&shot){
+   const ratio=Math.max(.48,camera.aspect);
+   if(shot==='case'||shot==='message'){
+    const key=shot==='case',x=key?-.524:-.22,z=key?.578:.695;
+    const r=key?Math.max(.63,.62/ratio):Math.max(.65,.39/ratio);
+    target.set(x,key?.831:.798,z-.006);
+    focus.set(x+.143*r,target.y+.79*r,z+.61*r);
+   }else{
+    const x=shot==='bea'?-.66:shot==='liv'?.66:0;
+    const z=Math.max(x?2.05:1.88,(x?2.29:2.33)/ratio);
+    focus.set(x*1.14,1.336,z);target.set(x,x?1.006:1.045,.1)
+   }
   }else if(spot===0){
    const dz=Math.max(2.48,(suits.length===4?3.12:2.79)*span);
    focus.set(0,1.385,dz);target.set(0,1.053,.02)
@@ -439,7 +561,7 @@ export async function makeRoom(canvas,state,events){
  function wake(){if(live&&!raf&&!paused)raf=requestAnimationFrame(frame)}
  function frame(now){
   raf=0;if(!live||paused||!canvas.isConnected)return;
-  if(!state.still&&now-prev<32){wake();return}
+  if(!state.still&&now-prev<(economy?32:15)){wake();return}
   // Ignore the shader warm-up, resuming a tab, and still-frame intervals.
   if(!economy&&watch&&!state.still&&spot===0&&prev&&seconds>.42&&now-prev<500){
    slow=Math.max(0,slow+(now-prev>54?1:-1));
@@ -449,13 +571,13 @@ export async function makeRoom(canvas,state,events){
    }
   }
   const dt=Math.min(.09,(now-prev)/1000);prev=now;seconds+=dt;
-  const amount=state.still||!watch?1:1-Math.exp(-dt*5.25);
+  const amount=state.still||!watch?1:1-Math.exp(-dt*(shot?3.68:5.25));
   eye.lerp(focus,amount);aim.lerp(target,amount);
   camera.position.copy(eye);camera.lookAt(aim);
-  for(const a of suits){
-   const other=suits.find(o=>o.id===spoken);
-   a.animate(seconds,a.id===spoken&&seconds<until,other?Math.sign(other.root.position.x-a.root.position.x):0,dt,state.still)
-  }
+  const age=seconds-since,slide=stageGift(age);
+  notify(age);drift();
+  const mouth=age<voice.duration+.15?voice.amount(age-.15):-1;
+  for(let j=0;j<suits.length;j++)suits[j].animate(seconds,blocking[j],age,mouth,dt,state.still,slide);
   for(const {hand,shade} of palms){
    temp.set(0,0,.044);hand.localToWorld(temp);
    const h=Math.max(0,temp.y-.77);
@@ -485,7 +607,7 @@ export async function makeRoom(canvas,state,events){
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();direction();wake()
  }
  function travel(n,person=-1){
-  dirty=true;spot=n;close=person;pan=up=0;direction();wake();
+  shot='';manual=true;dirty=true;spot=n;close=person;pan=up=0;direction();wake();
   events.locate(spot,person<0?-1:suits[person].id)
  }
  const observer=new ResizeObserver(resize);observer.observe(canvas);
@@ -493,6 +615,7 @@ export async function makeRoom(canvas,state,events){
  canvas.onpointermove=e=>{
   if(!drag)return;
   const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
+  if(Math.abs(dx)+Math.abs(dy)>7)manual=true;
   pan=clamp(drag[2]-dx/canvas.clientWidth*(close<0?2.45:.75),-.82,.82);up=clamp(drag[3]+dy/canvas.clientHeight*.65,-.33,.4);direction();wake()
  };
  canvas.onpointercancel=()=>{drag=null};
@@ -502,27 +625,38 @@ export async function makeRoom(canvas,state,events){
   if(d>7)return;
   const r=canvas.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},camera);
   if(spot===-1&&['lock','silver'].includes(state.prop)&&ray.ray.distanceToPoint(V(-2.19,1.26,-.975))<.24){events.inspect();return}
-  if(spot===0&&state.prop==="cup"&&cups.some(center=>ray.ray.distanceToPoint(center)<.104)){events.inspect();return}
-  if(ray.intersectObject(cameo,true).length||(!spot&&close<0&&ray.ray.distanceToPoint(cameo.position)<.141)){events.inspect();return}
+  if(spot===0&&gift.visible&&ray.intersectObject(gift,true).length){
+   if(state.c===0)events.reveal();else events.inspect();
+   return
+  }
+  if(spot===0&&state.prop==="cup" &&cups.some(center=>ray.ray.distanceToPoint(center)<.104)){events.inspect();return}
+  if(cameo.visible&&(ray.intersectObject(cameo,true).length||(!spot&&close<0&&ray.ray.distanceToPoint(cameo.position)<.141))){events.inspect();return}
   const person=suits.findIndex(a=>ray.intersectObject(a.root,true).length);
   travel(0,person===close?-1:person)
  };
  canvas.addEventListener('webglcontextlost',()=>{if(live)events.fail()},{once:true});
  function update(next){
-  state=next;dirty=true;
-  replaceProp(next.prop);
-  if(next.cue!==cue){
-   if(cue&&spot)travel(0);
-   until=seconds+Math.min(6,1+next.length*.05);spoken=next.actor;cue=next.cue
+  const sceneChange=next.c!==state.c,toggled=next.still!==state.still;
+  state=next;dirty=true;replaceProp(next.prop);
+  if(sceneChange||spot&&next.cue!==cue){
+   manual=false;spot=0;close=-1;pan=up=0
   }
+  if(next.cue!==cue||!blocking.length){
+   since=seconds;cue=next.cue;
+   voice=phrase(next.words||'')
+  }
+  blocking=direct(next,suits);
+  if(toggled||!manual)compose();
   wake()
  }
- resize();update(state);travel(0);
+ resize();update(state);
  return {travel,update,pause(x){paused=x;if(!x)wake()},dispose(){
   live=false;observer.disconnect();cancelAnimationFrame(raf);
   mirrors?.dispose();environment?.dispose();
-  const garbage=new Set([glass,cloth,timber,sky,coffeeMat,roast,...(cherry||[]),...(leather||[])]);
+  const garbage=new Set([phoneLight,glass,cloth,timber,sky,coffeeMat,roast,...(cherry||[]),...(leather||[])]);
+  if(phoneFace)garbage.add(phoneFace);
   scene.traverse(o=>{if(o.geometry&&!o.isSprite)garbage.add(o.geometry);if(o.material){garbage.add(o.material);if(o.material.map)garbage.add(o.material.map)}});
+  scene.traverse(o=>{if(o.isMesh&&o.material?.normalMap)garbage.add(o.material.normalMap)});
   for(const item of garbage)item.dispose();sun.shadow.dispose();renderer.dispose();if(!renderer.getContext().isContextLost())renderer.forceContextLoss()
  }}
 }

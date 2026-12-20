@@ -62,7 +62,7 @@ export function portrait(head,i,map,metal,oval,mesh,curve,rgb){
  // Position the mouth interior behind the lip edge even when looking from one side.
  const inside=rgb(0x390e12,.9),enamel=rgb(0x987261,.76);
  for(const upper of [true,false]){
-  const open=[],smile=[];
+  const open=[],smile=[],brows=[],gaze=[];
   const face=surface(head,mat,48,upper?43:15,(u,v)=>{
    const y=upper?2+(lip-2)*v:lip+(chin-lip)*v;
    const [l,r]=edges(rows,y);
@@ -72,10 +72,14 @@ export function portrait(head,i,map,metal,oval,mesh,curve,rgb){
    const delta=weight*(upper?-3*g(y-lip,18):15*g(y-lip,37)+4*g(y-chin,30));
    open.push(...point(x,yy+delta,z-Math.abs(delta)*.09));
    const rise=g(Math.abs(d)-half,22)*g(y-lip,23);
-   smile.push(...point(x+Math.sign(d)*rise*2.7,yy-rise*5,z+rise));
+   smile.push(...point(x+Math.sign(d)*rise*2.7,yy-rise*8,z+rise));
+   const socket=g(Math.abs(d)-dx,31);
+   const arch=socket*g(yy-ey+35,16)*(d>0?8:5);
+   brows.push(...point(x,yy-arch,z+arch*.14));
+   gaze.push(...point(x+3.45*g(Math.abs(d)-dx,17)*g(yy-ey,10),yy,z));
    return [...point(x,yy,z),...uv(x,yy)]
   });
-  morph(face,[open,smile]);parts.push(face)
+  morph(face,[open,smile,brows,gaze]);parts.push(face)
  }
  function mouthSurface(m,h,z){
   const o=surface(head,m,16,2,(u,v)=>{
@@ -99,7 +103,7 @@ export function portrait(head,i,map,metal,oval,mesh,curve,rgb){
   morph(lid,[lidPoints]);lid.castShadow=false;lids.push(lid)
  }
  const crownHeight=(chin-1)*unit;
- const cap=oval(head,hair,0,crownHeight-.091,-.021,.083,.101,.084);
+ const cap=oval(head,hair,0,crownHeight-.102,-.019,.079,.089,.08);
  cap.rotation.z=i===1?.14:0;
  // Hair geometry curls from the front surface around the cranium to the nape.
  const locks=[
@@ -164,8 +168,8 @@ export function portrait(head,i,map,metal,oval,mesh,curve,rgb){
    curve(head,metal,[[x,.075,.05],[x,.048,.053],[x+d*.006,.046,.054]],.0013)
   }
  }
- return (opening,blink,smile)=>{
-  for(const o of parts){o.morphTargetInfluences[0]=opening;o.morphTargetInfluences[1]=smile}
+ return (opening,blink,smile,brow,gaze)=>{
+  for(const o of parts){o.morphTargetInfluences[0]=opening;o.morphTargetInfluences[1]=smile;o.morphTargetInfluences[2]=brow;o.morphTargetInfluences[3]=gaze*(1-blink)}
   for(const o of lids)o.morphTargetInfluences[0]=blink
  }
 }

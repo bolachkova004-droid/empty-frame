@@ -68,6 +68,7 @@ function paper(label,line,extra){
  return '<div class="slip"><small>'+label+'</small><b>'+line+'</b><span>'+extra+'</span></div>'
 }
 function featured(){
+ if(s.c===0&&s.beat===2)return "";
  if([1,18].includes(s.c))return strip([0]);
  if(objects.gate(s))return '';
  const o=objects.get(s,t);
@@ -135,10 +136,10 @@ function animate(){
  const stage=root.querySelector('.panorama'),rows=[...root.querySelectorAll('.exchange')];
  const still=motionOff();document.body.classList.toggle('noClubMotion',still);
  if(s&&s.beat>=0&&stage){
-  const line=screenplay(s.path)[s.c][s.beat+1];
+  const script=screenplay(s.path)[s.c],line=script[s.beat+1];
   walk.sync({stage,c:s.c,path:s.path,cue:s.c+'-'+s.beat,first:s.beat===0,
    actor:!rows.length||rows[0].classList.contains('remote')?-1:s.c===18&&s.beat===0&&(s.solved&8)?3:+line[0],
-   length:t(line.slice(1)).length,still,names:cast.slice(0,7).map(t),
+   beat:s.beat,words:rows[0]?.querySelector(".talk")?.textContent||"",remote:!!rows[0]?.classList.contains("remote"),previousActor:s.beat>0?+script[s.beat][0]:-1,still,names:cast.slice(0,7).map(t),
    prop:[1,18].includes(s.c)?'key':objects.get(s,t)?.type||'print'})
  }else walk.sync(null);
  if(!rows.length||still){expressionRig.sync(root,still||walk.ready,0,true);return}
@@ -220,7 +221,7 @@ function round(d){
 }
 function topbar(){
  const lang=b('lang',en?'На русском':'English');
- if(!s)return '<div class="bar"><a href="./?v=club22">‹　After <i>Six</i></a>'+lang+'</div>';
+ if(!s)return '<div class="bar"><a href="./?v=club23">‹　After <i>Six</i></a>'+lang+'</div>';
  const motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'':b('motion',paused?'Включить движение':'Остановить движение','motionSwitch');
  return '<div class="bar"><details class="settings"><summary>☰　Меню</summary><div>'+lang+motion+(mode==='host'&&!offline?b('local','Играть на одном экране'):'')+b('exit',mode==='local'?'К началу главы':'Выйти из комнаты')+'</div></details>'+(s.beat>=0&&walk.available?b('view',walk.enabled?'Вид 2D':'Войти в 3D'):'')+b('guide','Кто есть кто','guideBtn')+'</div>'
 }

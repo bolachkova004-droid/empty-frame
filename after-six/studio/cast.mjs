@@ -1,3 +1,4 @@
+import {ease} from './performance.mjs';
 import {portrait} from './portraits.mjs';
 import * as T from 'three';
 const pi=Math.PI,sin=Math.sin,cos=Math.cos,vec=(...a)=>new T.Vector3(...a);
@@ -64,17 +65,38 @@ function limb(p,material,a,b,widths,sleeve){
  return o
 }
 
-function hand(p,tone,side){
+function hand(p,tone,side,nail){
  const wrist=group(p);
- oval(wrist,tone,0,0,.026,.037,.018,.049);
- for(let f=0;f<4;f++){
-  const x=(f-1.5)*.016,d=.119-Math.abs(f-1)*.008;
-  const a=[x,0,.05],b=[x*1.14,-.004,d-.018],c=[x*1.2,-.012,d];
-  segment(wrist,tone,a,b,.009,.007);segment(wrist,tone,b,c,.007,.006);oval(wrist,tone,...c,.006,.006,.006)
+ // One continuous surface per finger, with a soft knuckle and rounded tip.
+ function digit(curve,w,thumb=false){
+  const skin=grid(11,16,(u,v)=>{
+   const a=2*pi*u,t=1-v;
+   const [,x,y,z,scale]=sample(curve,t),radius=w*scale;
+   return [x+radius*sin(a),y+radius*.89*cos(a),z,u,v]
+  });
+  mesh(wrist,tone,skin);
+  const [,x,y,z]=sample(curve,.846);
+  const tip=oval(wrist,nail,x,y+w*.763,z,w*.58,.00159,w*.79);
+  tip.rotation.x=thumb?.12:.249;
+  if(thumb)tip.rotation.y=side*.09
  }
- segment(wrist,tone,[-side*.02,0,.018],[-side*.053,.009,.069],.013,.009);
+ const palm=grid(22,16,(u,v)=>{
+  const [,r,h,offset]=sample([[0,.021,.015,0],[.25,.029,.017,.002],[.59,.036,.016,.001],[.84,.035,.012,0],[1,.029,.009,0]],1-v);
+  const a=2*pi*u;
+  return [r*sin(a),h*cos(a)+offset,.067-v*.082,u,v]
+ });
+ mesh(wrist,tone,palm);
+ for(let f=0;f<4;f++){
+  const x=side*(f-1.5)*.0164,length=[.058,.064,.06,.047][f],w=[.0091,.0093,.0089,.0077][f];
+  const k=.054-.003*Math.abs(f-1);
+  oval(wrist,tone,x,.004,k,.008,.007,.013);
+  digit([[0,x,0,k,1.09],[.15,x*1.04,.002,k+length*.15,1],[.44,x*1.15,.001,k+length*.44,1],[.65,x*1.18,-.004,k+length*.65,.86],[.76,x*1.19,-.008,k+length*.76,.87],[.90,x*1.21,-.011,k+length*.9,.77],[.96,x*1.21,-.012,k+length*.96,.58],[1,x*1.21,-.012,k+length,.055]],w);
+ }
+ oval(wrist,tone,-side*.024,-.004,.025,.018,.014,.025);
+ digit([[0,-side*.018,-.003,.009,1.15],[.29,-side*.033,-.003,.028,1.17],[.57,-side*.044,-.006,.044,1],[.79,-side*.048,-.008,.059,.84],[.93,-side*.047,-.01,.067,.71],[1,-side*.046,-.011,.071,.04]],.011,true);
  return wrist
 }
+
 export function actor(parent,i,texture,clothMap){
  const male=i===4||i===5, size=male?1.09:1;
  const root=group(parent),body=group(root,0,.56,0),head=group(body,0,.505,.021);
@@ -117,7 +139,7 @@ export function actor(parent,i,texture,clothMap){
   const front=i===0?.334+.088*(b/c)**2:.442-(.442-low)*Math.pow(Math.max(0,1-b/c),jacket?3.2:1.55);
   const top=i===1?.459:b>=c?(i===0?.422:.442):front;
   const y=top-(top-.025)*v,[r,z,o]=envelope(y);
-  const loose=.007+(i===3?.006:.002)*cos(14*a+.56*sin(y*29))*Math.max(0,1-v*1.41);
+  const loose=.009+(i===3?.004:.002)*cos(14*a+.56*sin(y*29))*Math.max(0,1-v*1.41);
   const fold=(i===0?.0052:.0025)*sin(86*y+5*cos(3*a))*Math.pow(Math.max(0,cos(a)),3);
   return [(r+loose)*sin(a),y,o+(z+loose+fold)*cos(a),u*2,v]
  });
@@ -170,7 +192,7 @@ export function actor(parent,i,texture,clothMap){
   }
   for(const d of [-1,1]){
    if(i===3){
-    band(outfit,.449,.353,(u,v,y)=>[d*(.046-.006*v+u*(.036+.014*v)),y+.052*v*(1-u),.02+.009*sin(u*pi)]);
+    band(outfit,.449,.353,(u,v,y)=>[d*(.043-.019*v+u*(.033+.022*v)),y+.031*v*(1-u),.019+.005*sin(u*pi)]);
     band(edge,.34,.15,(u,v,y)=>[d*.009*u,y,.026]);
    }else{
     const lapel=edge;
@@ -199,6 +221,7 @@ export function actor(parent,i,texture,clothMap){
   }
  }
 
+ const nail=rgb([0x73142b,0xbe765c,0x431830,0xc55842,0xba7b6a,0x864939,0x992d35][i],male?.54:.27);
  const arms=[];
  for(let d of [-1,1]){
   const shoulder=[d*.15*coatW,.373,.027],elbow=[d*.224*size,.245-(male?.04:0),.228];
@@ -209,9 +232,9 @@ export function actor(parent,i,texture,clothMap){
   const arm=group(body,...elbow);
   arm.rotation.y=-d*.68;
   limb(arm,sleeve,[0,0,0],[0,0,.218],[[0,.029],[.15,.032],[.4,.036],[.76,.045],[1,.041]],tailored);
-  segment(arm,i===0?gold:i===4?ivory:edge,[0,0,.192],[0,0,.219],.034,.03);
+  segment(arm,i===0?gold:i===4?ivory:edge,[0,0,.192],[0,0,.219],.036,.031);
   if(i!==0)for(let k=0;k<2;k++)oval(arm,i===4?pearl:gold,d*.018,.028,.182-k*.012,.004,.004,.004);
-  const palm=hand(arm,tone,d);palm.position.z=.218;
+  const palm=hand(arm,tone,d,nail);palm.position.z=.218;
   if((i===0||i===3||i===5)&&d===1)mesh(palm,gold,new T.TorusGeometry(.0092,.0014,5,12),.009,0,.058)
   arms.push({arm,palm,d});
   segment(root,dark,[.087*d,.556,0],[.106*d,.55,.374],.097,.076);
@@ -220,19 +243,48 @@ export function actor(parent,i,texture,clothMap){
  }
  oval(root,dark,0,.552,0,.173,.082,.14);
  const phase=i*1.73+.5;
- let talk=0,look=0;
- function animate(time,active,side,dt,still){
-  const t=still?0:time,blend=still?1:1-Math.exp(-dt*5);
-  talk+=((active&&!still?1:0)-talk)*blend;look+=((active?0:side*.09)-look)*blend;
+ const style=[.62,.96,.78,1.05,.51,.75,.34][i];
+ let look=0,tilt=0,lean=0,down=0,talk=0,smile=0,brow=0,glance=0;
+ function animate(time,direction,age,mouth,dt,still,slide){
+  const t=still?0:time;
+  const {speaks,lag,side,attention,mood,looksDown,reacts,nod,push}=direction;
+  const [happy,raise,angle,emphasis,leanIn]=mood;
+  const a=still?1.3:age-lag;
+  const follow=(from,to,rate=5)=>still?to:a<0?from:from+(to-from)*(1-Math.exp(-dt*rate));
+  const dip=looksDown?1-ease((a-1.6)/1.18):0;
+  const nodAt=.84+.12*(i%4);
+  const nodding=still?0:nod?.074*Math.exp(-(((a-nodAt)/.21)**2))-.027*Math.exp(-(((a-nodAt-.32)/.21)**2)):0;
+  const accent=still?.6:1-ease((a-.72)/1.55);
+  const active=speaks&&mouth>=0;
+  talk=follow(talk,active&&!still?1:0,6);
+  down=follow(down,dip*.146);
+  look=follow(look,attention*(1-dip)+direction.glance*dip,4.35);
+  glance=follow(glance,side*(1-dip)*.78,10);
+  tilt=follow(tilt,angle*(.56+.44*accent));
+  lean=follow(lean,leanIn*(.65+.35*accent)+dip*.033,3.8);
+  smile=follow(smile,happy*(.55+.45*accent),4.6);
+  brow=follow(brow,raise*(.24+.76*accent),6);
   body.position.y=.56+(male?.042:0)+.0032*sin(t*1.53+phase);
-  head.rotation.set(.014+talk*.033*sin(t*2.7+phase),look+.022*sin(.85*t+phase),.021*sin(.81*t+phase)+(i===1?-.038:i===3?.036:0));
+  // Counter-translate around the shoulder line so forearms remain on the table.
+  body.rotation.x=lean;body.position.z=-lean*.244;
+  body.position.y+=lean*.226;
+  head.rotation.set(.009+down+nodding+talk*.026*sin(t*2.7+phase)-lean*.45,
+   look+.017*sin(.85*t+phase),tilt+.015*sin(.81*t+phase)+(i===1?-.038:i===3?.036:0));
   const blink=still?0:Math.pow(Math.max(0,cos(t*(1.13+i*.057)+phase)),166);
-  const pause=Math.min(1,Math.max(0,1.9+2.55*sin(t*4.43+phase)));
-  const speaking=Math.max(.03,.44+.29*sin(t*12.23+phase)+.17*sin(t*20.8)+.11*sin(t*7.6));
-  actFace(talk*speaking*pause,blink,Math.max(0,(i===3?.4:.13)+.29*sin(t*1.71+phase)+talk*.26));
+  actFace(still||!active?0:mouth*talk,blink,smile,brow,glance);
   for(const {arm,palm,d} of arms){
-   const wave=d===(i%2?1:-1)?talk*(.35+.32*sin(t*(1.9+i*.12)+phase)):.055*talk*(1+sin(t*2.34+phase));
-   arm.rotation.order='YXZ';arm.rotation.x=.038-wave;arm.rotation.y=-d*(.52-.07*wave);palm.rotation.z=-d*1.36*wave;palm.rotation.x=.27*wave
+   const leadArm=d===([1,-1,1,-1,1,-1,-1][i]);
+   const pulse=still?0:ease((a-.1)/.51)*(1-ease((a-1.09)/.73));
+   const second=still?0:ease((a-1.93)/.56)*(1-ease((a-2.66)/.72));
+   const gesture=style*emphasis*(leadArm?pulse+.5*second:.16*pulse+.26*second);
+   const shift=i===1&&d===1?slide:0;
+   const wave=(push?0:gesture)*talk;
+   arm.rotation.order='YXZ';
+   arm.rotation.x=.031-lean-wave-.068*shift;
+   arm.rotation.y=-d*(.52-.26*wave)+shift*.939;
+   palm.rotation.z=-d*(1.91*wave+.91*shift);
+   palm.rotation.x=.28*wave-.11*shift;
+   palm.rotation.y=.23*d*wave
   }
  }
  return {root,head,body,forearms:arms.map(a=>a.arm),animate,id:i,hands:arms.map(a=>a.palm)}
