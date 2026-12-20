@@ -1,3 +1,4 @@
+import {materialSet,pbr,relief} from './surfaces.mjs';
 import {tabletop} from './props.mjs';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -50,31 +51,6 @@ function projection(mesh,scale){
  }
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
 }
-// Parallax occlusion on the tabletop. Trace the view ray into the red height channel.
-function relief(material){
- material.onBeforeCompile=shader=>{
-  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
-   vec3 N=normalize(vNormal);
-   vec3 dp1=dFdx(-vViewPosition),dp2=dFdy(-vViewPosition);
-   vec2 st1=dFdx(vMapUv),st2=dFdy(vMapUv);
-   vec3 T=normalize(dp1*st2.y-dp2*st1.y);
-   vec3 B=normalize(dp2*st1.x-dp1*st2.x);
-   vec3 V=normalize(vViewPosition);
-   vec2 delta=vec2(dot(V,T),dot(V,B))/max(.28,dot(N,V))*.007/10.;
-   vec2 reliefUV=vMapUv;
-   float layer=0.;
-   for(int k=0;k<10;k++){
-    if(layer>1.-texture2D(roughnessMap,reliefUV).r)break;
-    reliefUV-=delta;
-    layer+=.1;
-   }
-   #define vMapUv reliefUV
-   #define vNormalMapUv reliefUV
-   #define vRoughnessMapUv reliefUV
-   #include <map_fragment>
-  `)
- }
-}
 const palette={
  wood:[0x633825,0,.49,'wood'],oxblood:[0x6a1725,0,.56,'nap'],wine:[0x541326,0,.9,'nap'],soft:[0x561329,0,.86,'nap'],
  blue:[0x214dc3,.06,.33,'nap'],navy:[0x0c1742,.15,.41,'nap'],gold:[0xffc777,.92,.29,'metal'],brass:[0xefad5d,.88,.34,'metal'],nickel:[0xfff3d9,.91,.26,'metal'],dark:[0x524234,.8,.42,'metal']
@@ -114,11 +90,13 @@ export async function inspect(canvas,failed,spec){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.05,60);
  scene.background=new T.Color(0x291817);
  const needsKeys=!spec||['lock','silver','tray'].includes(spec.type);
+ const materials=Promise.all([materialSet('cherry'),materialSet('leather')]);
  let file;
  if(needsKeys){
   try{modelCache??=new GLTFLoader().loadAsync('studio/key.glb?v=18');file={scene:(await modelCache).scene.clone()}}
   catch(err){modelCache=null;renderer.dispose();throw err}
  }
+ const [cherry,leather]=await materials;
  const gen=new T.PMREMGenerator(renderer),env=new RoomEnvironment(),lightMap=gen.fromScene(env,.04);
  scene.environment=lightMap.texture;scene.environmentIntensity=.61;env.dispose();gen.dispose();
  seed=1049;grainCache??={wood:grain('wood'),nap:grain('nap'),metal:grain('metal')};
@@ -131,8 +109,15 @@ export async function inspect(canvas,failed,spec){
   if(name==='soft'||name==='wine'){m.sheen=1;m.sheenRoughness=.7;m.sheenColor.set(0x662435)}
   if(name==='blue'||name==='wood'){m.clearcoat=.32;m.clearcoatRoughness=.43}
   mesh.castShadow=name!=='wood';mesh.receiveShadow=true;
-  if(name==='wood'){mesh.geometry.attributes.uv.array.forEach((v,i,a)=>a[i]=v*28.44);relief(m)}
-  else projection(mesh,kind==='nap'?.47:.36)
+  if(name==='wood'){
+   mesh.geometry.attributes.uv.array.forEach((v,i,a)=>a[i]=v*28.44);
+   if(cherry){m.color.set(0xdac6af);pbr(m,cherry,.59,.009)}
+   else relief(m)
+  }
+  else {
+   projection(mesh,kind==='nap'?.47:.36);
+   if(name==='oxblood')pbr(m,leather,1.14,.008)
+  }
  }
  const floor=new T.Mesh(new T.PlaneGeometry(320,320));floor.rotation.x=-PI/2;finish(floor,'wood');scene.add(floor);
  if(spec)return tabletop({T,canvas,renderer,scene,camera,paint,floor,contact,finish,lightMap,file,spec,failed,broken:()=>broken});

@@ -28,7 +28,7 @@ export async function tabletop({T,canvas,renderer,scene,camera,paint,floor,conta
  const rim=new T.PointLight(0xdce9ff,27);rim.position.set(4,4,3.8);scene.add(rim);
  floor.rotation.x=0;floor.position.z=-.1;floor.geometry.attributes.uv.array.forEach((v,i,a)=>a[i]=v*.95);
  floor.material.normalScale.setScalar(.18);floor.material.roughness=.69;floor.material.clearcoat=.08;
- if(lock){floor.rotation.z=PI/2;floor.material.color.set(silver?0x356156:0x493229)}
+ if(lock){floor.rotation.z=PI/2;floor.material.color.set(silver?0x7cc9bd:0xe9c5b6)}
  const mat=(color,metalness=0,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
  const brass=mat(0xeeb15a,.86,.27),copper=mat(0x93511e,.8,.42),ink=mat(0x130e13),cream=mat(0xffedce,0,.24),nickel=mat(0xe3d7c5,.9,.29),wine=mat(0x54152c),metal=silver?nickel:brass;
  function mesh(parent,g,m,x=0,y=0,z=0){

@@ -37,10 +37,10 @@ function grid(cols,rows,point){
 function group(p,x=0,y=0,z=0){const g=new T.Group();p.add(g);g.position.set(x,y,z);return g}
 function mesh(p,m,g,x=0,y=0,z=0){const o=new T.Mesh(g,m);p.add(o);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;return o}
 function oval(p,m,x,y,z,w,h,d){
- const o=mesh(p,m,new T.SphereGeometry(1,14,10),x,y,z);o.scale.set(w,h,d);return o
+ const size=Math.max(w,h,d);const o=mesh(p,m,new T.SphereGeometry(1,size<.032?8:14,size<.032?5:10),x,y,z);o.scale.set(w,h,d);return o
 }
 function segment(p,m,a,b,r1,r2=r1){
- const v=vec(...b).sub(vec(...a)),o=mesh(p,m,new T.CylinderGeometry(r2,r1,v.length(),16));
+ const v=vec(...b).sub(vec(...a)),o=mesh(p,m,new T.CylinderGeometry(r2,r1,v.length(),r1<.02?7:13));
  o.position.copy(vec(...a).addScaledVector(v,.5));o.quaternion.setFromUnitVectors(vec(0,1,0),v.normalize());return o
 }
 function curve(p,m,points,r){
@@ -51,7 +51,7 @@ function seam(p,m,coordinates){
 }
 function face(p,i,texture){
  const rows=profiles[i],[nx,ny,mx,my,ey,base,unit]=landmarks[i],jaw=[],lid=[];
- const g=grid(48,64,(u,v)=>{
+ const g=grid(38,48,(u,v)=>{
   const y=rows[0][0]+v*(base-rows[0][0]),[,l,r]=sample(rows,y),a=(u-.5)*pi,x=l+(r-l)*(.5+sin(a)*.5);
   const brow=gauss(y-ey+18,10)*gauss(x-nx,75),socket=gauss(y-ey,11)*gauss(Math.abs(x-nx)-36,21);
   const bridge=gauss(x-nx,13)*(19*gauss(y-ny+17,28)+12*gauss(y-ny,9));
@@ -197,5 +197,5 @@ export function actor(parent,i,texture,clothMap){
    arm.rotation.order='YXZ';arm.rotation.x=-.028-wave;arm.rotation.y=-d*(.52-.07*wave);palm.rotation.z=-d*1.7*wave
   }
  }
- return {root,head,animate,id:i,hands:arms.map(a=>a.palm)}
+ return {root,head,body,forearms:arms.map(a=>a.arm),animate,id:i,hands:arms.map(a=>a.palm)}
 }
