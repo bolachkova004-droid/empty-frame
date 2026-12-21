@@ -65,7 +65,7 @@ function mountProp(pane,frame,spec,ready){
  const timer=setTimeout(stop,18000);
  dialog.addEventListener('close',stop,{once:true});
  if(!window.WebGL2RenderingContext){stop();return}
- import('./inspect.js?v=26').then(m=>disposed?null:m.inspect(canvas,stop,spec)).then(v=>{
+ import('./inspect.js?v=27').then(m=>disposed?null:m.inspect(canvas,stop,spec)).then(v=>{
   if(!v)return;
   if(disposed||!pane.isConnected){v.dispose();return}
   clearTimeout(timer);view=v;ready(view);
@@ -155,6 +155,7 @@ function searchProp(args){
  const entry=pockets[spec.c];
  if(!entry||spec.done)return openObject(args);
  const [kind,title,clue,object,mark]=entry,bag=kind==='bag';
+ const mara=spec.c===13;
  const shell=document.createElement('section');
  shell.className='lab rummage '+kind+(still?' quiet':'');
  shell.innerHTML='<header><span></span><button class="dismiss">×</button></header><div class="nest"><div class="lining"><button class="find"><span></span></button><button class="flap"></button><button class="tube"></button><button class="roundCase"></button></div><button class="lid"><span></span></button></div><div class="instruction" aria-live="polite"></div><footer><button class="secondary"></button></footer>';
@@ -164,9 +165,35 @@ function searchProp(args){
  $('.dismiss').setAttribute('aria-label',t('Close|Закрыть'));
  $('.dismiss').onclick=()=>dialog.close();
  inside.hidden=true;item.hidden=true;
- lid.firstChild.textContent=bag?'B R O A D W A Y':'Nº  04';
+ lid.firstChild.textContent=bag?(mara?'Mara':'Bea'):'Nº  04';
  item.classList.add(object);item.firstChild.textContent=mark;
  item.setAttribute('aria-label',t(object==='phone'?'Take the phone|Взять телефон':object==='tin'?'Take the tin|Взять коробку':'Take the paper|Взять бумагу'));
+ if(bag){
+  shell.classList.add(mara?'mara':'bea');
+  const pocket={
+   2:['MOVE NYC','SUN   /   4B','The movers have 4B on the slip. Bea has already paid for Sunday.|На квитанции грузчиков стоит 4B. Беа уже оплатила переезд на воскресенье.'],
+   5:['RENT','1,800 USD','Bea wrote “deposit” on the back. The payee is Dan, not the landlord.|На обороте рукой Беа написано «залог». Получатель — Дэн. Почему деньги идут ему?'],
+   13:['Bell Books','SOHO   /   NY','Felix wrote his number inside the bookmark. Underneath, Mara added “two sugars”.|На закладке номер Феликса. Ниже Мара приписала «два кусочка сахара».'],
+   22:['VET CARE','1   /   PM','The label says one tablet tonight. Dan still has the pills.|На этикетке написано «одна таблетка вечером». Лекарство осталось у Дэна.']
+  }[spec.c];
+  const note=document.createElement('button');note.className='pocketNote';
+  note.innerHTML='<b>'+pocket[0]+'</b><small>'+pocket[1]+'</small><i></i>';
+  inside.append(note);
+  movable(note,t('Read the slip|Прочитать записку'),()=>{
+   note.classList.toggle('aside');desc.textContent=t(pocket[2])
+  });
+  const charm=document.createElement('button');charm.className='charm';
+  charm.innerHTML='<i></i><b>'+(mara?'M':'B')+'</b>';
+  inside.append(charm);
+  movable(charm,t('Check the key ring|Осмотреть брелок'),()=>{
+   charm.classList.toggle('aside');
+   desc.textContent=t(mara?'A camera charm. The paint has worn off the shutter button.|Брелок в виде фотоаппарата. С кнопки затвора стёрлась краска.':'Her dog’s spare tag. The old address is still on the back.|Запасной адресник собаки Беа. Сзади всё ещё выгравирован старый адрес.')
+  });
+  $('.tube').innerHTML='<i></i><b>'+(mara?'09':'14')+'</b>';
+  $('.roundCase').innerHTML='<i></i><b>✧</b>';
+  cover.innerHTML='<i></i><b></b>';
+  item.insertAdjacentHTML('afterbegin','<strong>'+({2:'18:12',5:'19:06',13:'09:15',22:'21:08'})[spec.c]+'</strong>');
+ }
  desc.textContent=t(bag?'Tap the gold clasp.|Нажми на золотую застёжку.':'Pull the drawer by its handle or tap it.|Потяни за ручку ящика или нажми на неё.');
  hint.textContent=t('Hint|Подсказка');
  hint.onclick=()=>{
@@ -197,9 +224,9 @@ function searchProp(args){
   lid.hidden=true;inside.hidden=false;desc.textContent=t(clue);cover.focus()
  });
  for(const [sel,name,reply] of [
-  ['.tube',bag?'Move lipstick|Сдвинуть помаду':'Move the pen|Сдвинуть ручку',bag?'The lipstick cap is loose. Luckily the lining is clean.|Колпачок слетел. Хорошо, что подкладка цела.':'A fountain pen. Blue ink on the cap.|Перьевая ручка. На колпачке синие чернила.'],
-  ['.roundCase',bag?'Move mirror|Сдвинуть зеркальце':'Move tape|Сдвинуть скотч',bag?'A pocket mirror. There’s nothing underneath.|Карманное зеркальце. Под ним пусто.':'Just a roll of tape.|Обычный скотч.']]){
-   const el=$(sel);movable(el,name,()=>{el.classList.toggle('aside');desc.textContent=t(reply)})
+  ['.tube',bag?'Move lipstick|Сдвинуть помаду':'Move the pen|Сдвинуть ручку',bag?(mara?'Cherry red. Mara calls this her lucky shade.|Вишнёвая. Мара считает, что этот оттенок приносит удачу.':'Bea has used the same shade for years. Rosewood, number 14.|Беа годами покупает одну и ту же помаду. Розовое дерево, номер 14.'):'A fountain pen. Blue ink on the cap.|Перьевая ручка. На колпачке синие чернила.'],
+  ['.roundCase',bag?'Move mirror|Сдвинуть зеркальце':'Move tape|Сдвинуть скотч',bag?'The mirror catches the light. Check under the scarf.|В зеркальце мелькнул свет. Кажется, из-под платка.':'Just a roll of tape.|Обычный скотч.']]){
+   const el=$(sel);movable(el,name,()=>{el.classList.toggle('aside');desc.textContent=!item.hidden&&bag?t('Tap the phone to pick it up.|Нажми на телефон, чтобы его достать.'):t(reply)})
  }
  movable(cover,bag?'Move scarf|Сдвинуть платок':'Move envelope|Сдвинуть конверт',()=>{
   cover.classList.remove('glint');cover.classList.add('aside');cover.disabled=true;item.hidden=false;

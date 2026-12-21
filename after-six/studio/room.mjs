@@ -510,7 +510,7 @@ export async function makeRoom(canvas,state,events){
 
   const a=actor(scene,n,tex,cloth,standing);
   for(const upper of a.upperArms)mergeStatic(upper,true);
-  mergeStatic(a.head);for(const hand of a.hands)mergeStatic(hand);
+  mergeStatic(a.head);for(const hand of a.hands){mergeStatic(hand,true);for(const joint of hand.userData.joints)mergeStatic(joint,true)}
   for(const arm of a.forearms)mergeStatic(arm,true);
   mergeStatic(a.body,true);mergeStatic(a.root,true);
   for(const part of a.root.children)if(part.isMesh)part.castShadow=false;
@@ -593,24 +593,24 @@ export async function makeRoom(canvas,state,events){
  function replaceProp(prop){
   cameo.visible=contact.visible=!(prop==='key'&&caseFile)&&!(entrance&&['lock','silver'].includes(prop));
   if(!cameo.visible)return;
-  if([2,5,13,22].includes(state.c))prop='satchel';
+  if([2,5,13,22].includes(state.c))prop=state.c===13?'maraBag':'satchel';
   if([7,15,20].includes(state.c))prop='drawer';
   if(objKind===prop)return;objKind=prop;
   contact.scale.set(prop==='cup'?1:1.04,prop==='cup'?1.25:1,1);
   for(const child of [...cameo.children]){child.geometry.dispose();child.removeFromParent()}
-  if(prop==='satchel'){
-   box(wine,0,.081,0,.296,.161,.113,.028,cameo);
-   box(hide,0,.118,.049,.289,.092,.032,.014,cameo);
+  if(prop==='satchel'||prop==='maraBag'){
+   box(prop==='maraBag'?green:wine,0,.081,0,.296,.161,.113,.028,cameo);
+   box(prop==='maraBag'?green:hide,0,.118,.049,.289,.092,.032,.014,cameo);
    box(gold,0,.078,.069,.056,.042,.008,.006,cameo);
    box(wine,0,.078,.076,.031,.019,.008,.004,cameo);
    ball(gold,0,.078,.082,.009,cameo);
    for(const d of [-1,1]){
     const handle=new T.CatmullRomCurve3([V(-.093,0,0),V(-.063,.055,0),V(0,.069,0),V(.063,.055,0),V(.093,0,0)]);
-    put(new T.TubeGeometry(handle,22,.006,8,false),wine,0,.161,d*.023,cameo);
+    put(new T.TubeGeometry(handle,22,.006,8,false),prop==='maraBag'?green:wine,0,.161,d*.023,cameo);
     ball(gold,d*.093,.16,.023,.011,cameo)
    }
    for(let j=-4;j<=4;j++)for(const d of [-1,1])
-    box(wine,.027*j,.119,.065,.0016,.083,.0016,0,cameo).rotation.z=d*.52;
+    box(prop==='maraBag'?darkWood:wine,.027*j,.119,.065,.0016,.083,.0016,0,cameo).rotation.z=d*.52;
   }else if(prop==='drawer'){
    box(darkWood,0,.059,0,.332,.118,.228,.006,cameo);
    box(wood,0,.124,0,.346,.016,.236,.004,cameo);
