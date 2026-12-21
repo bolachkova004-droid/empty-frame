@@ -18,44 +18,64 @@ function joinSeam(geometry,cols){
 }
 export function makeHand(parent,side,id,skin,polish,gold,grid,mesh){
  const wrist=new T.Group();parent.add(wrist);
- const palm=grid(36,26,(u,v)=>{
+ const flesh=skin.clone();flesh.vertexColors=true;
+ const tones=[],palmTargets=Array.from({length:5},()=>[]);
+ const palm=grid(48,38,(u,v)=>{
   const t=1-v,a=2*PI*u;
-  const w=(.022+.014*smooth((t-.05)/.60)-.003*smooth((t-.76)/.23))*Math.sqrt(1-smooth((t-.89)/.11));
-  const x=w*sin(a),dorsal=cos(a),sideX=side*x;
-  const z=-.019+.102*t-.006*smooth((t-.69)/.31)*(sideX/.035)**2;
-  const pad=.004*bell(sideX+.018,.011)*bell(t-.52,.25);
+  const w=(.021+.0148*smooth((t-.05)/.60)-.003*smooth((t-.76)/.23))*Math.sqrt(1-smooth((t-.89)/.11));
+  const dorsal=cos(a);
+  const ball=bell(t-.483,.19)*Math.max(0,-side*sin(a));
+  const x=w*sin(a)-side*.005*ball,sideX=side*x;
+  const web=.5+.5*cos((sideX-.0082)*382);
+  const z=-.021+.099*t+(.005*web-.008*(sideX/.035)**2)*smooth((t-.69)/.31);
+  const pad=.006*bell(sideX+.019,.012)*bell(t-.50,.25)+.002*bell(sideX-.022,.009)*bell(t-.53,.28);
   const channel=.002*bell(x,.014)*bell(t-.61,.25);
-  const knuckles=.00155*bell(t-.817,.082)*(.55+.45*cos((sideX-.0086)*365));
-  const cords=.00057*bell(t-.64,.21)*cos((sideX-.0086)*365);
-  const mass=(.016-.006*smooth((t-.52)/.36))*(1-smooth((t-.88)/.12));
-  const y=dorsal*(mass+(dorsal>0?knuckles+cords:pad-channel))+.0015*sin(t*PI);
+  const knuckles=.00133*bell(t-.817,.095)*(.55+.45*cos((sideX-.0086)*365));
+  const ridge=cos((sideX-.0086)*378/(.73+.27*smooth((t-.21)/.52)));
+  const cords=.00063*bell(t-.56,.24)*ridge;
+  const lines=bell(t-.677+sideX*1.6+sideX**2*88,.016)+.66*bell(t-.547-sideX*2.85,.013)
+   +.47*bell(t-.25+sideX*1.27,.015)+.4*bell(t-.192+sideX*1.1,.013);
+  const palmar=Math.max(0,-dorsal);
+  const shade=1-.23*lines*palmar-.12*bell(t-.83,.11)+.09*ridge*bell(t-.66,.27)*Math.max(0,dorsal);
+  tones.push(shade+.095*palmar,shade-.032*ball,shade-.026*ball);
+  const mass=(.016-.007*smooth((t-.47)/.41))*(1-smooth((t-.849)/.151));
+  const y=dorsal*(mass+(dorsal>0?knuckles+cords:pad-channel-.00059*lines))+.0015*sin(t*PI)-.0024*ball;
+  // The webs follow neighbouring fingers. In a fist the palm should not
+  // overhang the first phalanx as if it were the end of a rigid glove.
+  const finger=sat((sideX/.01645+1.5)/3)*3;
+  for(let f=0;f<5;f++){
+   const w=f===4?0:Math.max(0,1-Math.abs(finger-f))*smooth((t-.698)/.302);
+   palmTargets[f].push(x,y-(.0063+.001*f)*w,z-.0036*w)
+  }
   return [x,y,z,u,v]
  });
- joinSeam(palm,36);
- mesh(wrist,skin,palm);
+ joinSeam(palm,48);
+ palm.setAttribute('color',new T.Float32BufferAttribute(tones,3));
+ palm.morphAttributes.position=palmTargets.map(data=>new T.Float32BufferAttribute(data,3));
+ const hand=mesh(wrist,flesh,palm);hand.name='Palm';hand.userData.live=true;
  const nails=[],fingers=[];
  const lacquer=polish;lacquer.roughness=.24;
  const triggers=[];
  for(let f=0;f<5;f++){
   const thumb=f===4;
-  const width=[.0087,.0089,.00845,.00725,.0109][f];
-  const length=[.064,.070,.065,.051,.068][f];
-  const start=thumb?V(-side*.018,-.001,.014):V(side*(f-1.5)*.01645,.0004,[.064,.066,.063,.058][f]);
+  const width=[.00835,.00855,.00813,.00715,.01025][f];
+  const length=[.067,.073,.067,.053,.069][f]*[1.024,.974,1.017,.987][id];
+  const start=thumb?V(-side*.019,-.002,.014):V(side*(f-1.5)*.01645,.0004,[.064,.066,.063,.058][f]);
   function pose(bend){
    const path=[],steps=26;
    let p=start.clone();
    for(let j=0;j<=steps;j++){
     const t=j/steps;
-    const spread=thumb?-.87+.76*smooth(t):((f-1.35)*.048)*(1-.48*bend);
+    const spread=thumb?-1.01+.84*smooth(t)+.24*bend:((f-1.27)*.064)*(1-.73*bend)-.034*t;
     const pip=smooth((t-.32)/.19),dip=smooth((t-.67)/.16);
-    const angle=thumb?.28+.32*bend+.45*pip*bend-.16*t:
-     -.019+.039*f+(.42+.048*f)*bend+(.14+.72*bend)*pip+(.105+.38*bend)*dip;
+    const angle=thumb?.184+.31*bend+.48*pip*bend-.17*t+.18*dip:
+     -.022+.031*f+(.49+.057*f)*bend+(.123+.97*bend)*pip+(.079+.46*bend)*dip;
     const dir=V(side*sin(spread)*cos(angle),-sin(angle),cos(spread)*cos(angle));
     if(j)p=p.clone().addScaledVector(dir,length/steps);
     const cross=V(cos(spread),0,-side*sin(spread));
-    if(thumb)cross.applyAxisAngle(dir,-side*.86);
+    if(thumb)cross.applyAxisAngle(dir,-side*.67);
     const up=V().crossVectors(dir,cross);
-    const shape=1.07-.25*t+.07*bell(t-.43,.085)+.053*bell(t-.72,.066)-.05*bell(t-.6,.09);
+    const shape=1.085-.298*t+.095*bell(t-.43,.066)+.069*bell(t-.72,.057)-.049*bell(t-.59,.074)+.035*bell(t-.883,.058);
     const tip=Math.sqrt(Math.max(.0002,1-(sat((t-.895)/.105))**2));
     path.push({p,cross,up,r:width*shape*tip})
    }
@@ -63,20 +83,30 @@ export function makeHand(parent,side,id,skin,polish,gold,grid,mesh){
     const t0=sat(t)*steps,k=Math.min(steps-1,Math.floor(t0)),a=path[k],b=path[k+1],v=t0-k;
     return {p:a.p.clone().lerp(b.p,v),cross:a.cross.clone().lerp(b.cross,v),up:a.up.clone().lerp(b.up,v),r:a.r+(b.r-a.r)*v}
    }
-   const digit=grid(16,24,(u,v)=>{
+   const dermis=[],enamel=[];
+   const digit=grid(16,32,(u,v)=>{
     const t=1-v,a=2*PI*u,{p,cross,up,r}=at(t);
-    const crease=cos(a)<0?.00087*(bell(t-.41,.027)+bell(t-.71,.021)):0;
+    const pad=Math.max(0,-cos(a)),back=Math.max(0,cos(a));
+    const joint=bell(t-.42,.077)+bell(t-.71,.055);
+    const line=bell(t-.414+.012*sin(a),.018)+.7*bell(t-.451,.014)+.82*bell(t-.713,.02);
+    const crease=(.00056*pad+.00016*back)*line-.00047*pad*bell(t-.87,.09);
+    const shade=1-.22*bell(t,.17)-.18*line*(pad+.51*back)-.094*sin(a)**2;
+    dermis.push(shade+.054*pad,shade-.081*joint,shade-.065*joint);
     p.addScaledVector(cross,r*sin(a)).addScaledVector(up,(r*.88-crease)*cos(a));
     return [...p.toArray(),u,v]
    });
-   const nail=grid(8,10,(u,v)=>{
-    const x=2*u-1,t=.753+.218*(1-v)+(.027*v-.017*(1-v))*x*x;
+   const nail=grid(10,12,(u,v)=>{
+    const x=2*u-1,t=.753+.229*(1-v)+(.031*v-.029*(1-v))*x*x;
+    const sheen=1-.19*x*x-.16*bell(v-1,.084)+.105*bell(v,.093);
+    enamel.push(sheen,sheen,sheen);
     const {p,cross,up,r}=at(t);
-    const w=width*(.57+.045*sin(v*PI));
+    const w=width*(.473+.087*sin(v*PI))*(1-.18*(1-v)**3);
     p.addScaledVector(cross,x*w).addScaledVector(up,.88*Math.sqrt(Math.max(0,r*r-x*x*w*w))+.00038+.00036*(1-x*x));
     return [...p.toArray(),u,v]
    });
    joinSeam(digit,16);
+   digit.setAttribute('color',new T.Float32BufferAttribute(dermis,3));
+   nail.setAttribute('color',new T.Float32BufferAttribute(enamel,3));
    return {digit,nail,at}
   }
   const flat=pose(0),bent=pose(1);
@@ -98,15 +128,39 @@ export function makeHand(parent,side,id,skin,polish,gold,grid,mesh){
    })
   }
  }
- const digits=mesh(wrist,skin,mergeGeometries(fingers)),tips=mesh(wrist,lacquer,mergeGeometries(nails));
+ lacquer.vertexColors=true;
+ const digits=mesh(wrist,flesh,mergeGeometries(fingers)),tips=mesh(wrist,lacquer,mergeGeometries(nails));
  digits.name='Digits';tips.name='Nails';
  tips.castShadow=false;
  const weights=digits.morphTargetInfluences;
- tips.morphTargetInfluences=weights;
+ tips.morphTargetInfluences=hand.morphTargetInfluences=weights;
+ // Sample the lower arcs of the articulated fingertips in wrist-local space.
+ // Skin and nail morphs share weights, so contact follows the actual pose.
+ const base=digits.geometry.attributes.position,perFinger=base.count/5;
+ const samples=[];
+ for(let f=0;f<5;f++){
+  const bent=digits.geometry.morphAttributes.position[f];
+  for(const row of [0,1,2,3,4,5,8,11,15,20,25,30])for(let n=0;n<16;n+=2){
+   const j=f*perFinger+row*17+n;
+   const start=V().fromBufferAttribute(base,j);
+   samples.push({f,start,delta:V().fromBufferAttribute(bent,j).sub(start)})
+  }
+ }
+ const probe=V();
+ wrist.userData.lowest=()=>{
+  const m=wrist.matrixWorld.elements;
+  let min=Infinity;
+  for(const {start,delta,f} of samples){
+   probe.copy(start).addScaledVector(delta,weights[f]);
+   min=Math.min(min,probe.x*m[1]+probe.y*m[5]+probe.z*m[9]+m[13])
+  }
+  return min
+ };
  wrist.userData.joints=[];
  wrist.userData.pose=(curl,point,wave,dt,still)=>{
   for(let f=0;f<5;f++){
-   const target=f===4?.09+curl*.33+.08*wave:f===0?point:curl*(.74+.145*f)+.018*(f-1);
+   const shape=[.92,1.06,1.12,.97][id];
+   const target=f===4?.064+curl*.51+.1*wave:f===0?point:curl*(.71+.147*f)*shape+.014*(f-1);
    const k=still?1:1-Math.exp(-dt*[14,12,10,9,10][f]);
    weights[f]+=k*(sat(target)-weights[f])
   }

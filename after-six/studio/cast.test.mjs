@@ -145,3 +145,63 @@ test('Nape follows the skull while the collar stays on the torso for a turn and 
   assert.ok(turned)
  }
 });
+
+test('Resting fingertips meet the table and lift cleanly for speech',()=>{
+ const scene=new T.Scene(),map=new T.Texture(),v=new T.Vector3();
+ const cast=Array.from({length:4},(_,i)=>actor(scene,i,map,null,false));
+ const desk=.769;
+ function bottom(o){
+  let y=Infinity;
+  for(let n=0;n<o.geometry.attributes.position.count;n++){
+   o.getVertexPosition(n,v).applyMatrix4(o.matrixWorld);
+   y=Math.min(y,v.y)
+  }
+  return y
+ }
+ for(const a of cast){
+  a.root.position.set(.66*(a.id-1.5),0,.031);
+  a.root.rotation.y=-a.root.position.x*.081;
+  let high=0;
+  for(let frame=0;frame<84;frame++){
+   const t=frame/24,pass=a.id===1&&frame>=54;
+   const [direction]=direct({c:0,cue:pass?'0-2':'0-0',actor:a.id,beat:0},[a]);
+   a.animate(t,direction,t,.35,1/24,frame===0,pass?ease((t-2.25)/.8):0,1);
+   if(frame%3)continue;
+   a.root.updateMatrixWorld(true);
+   for(const hand of a.hands){
+    const digits=hand.getObjectByName('Digits');
+    const y=bottom(digits);
+    assert.ok(y>=desk-.0008,`finger crossed desk by ${desk-y}`);
+    if(!frame)assert.ok(y<desk+.002);
+    assert.equal(digits.morphTargetInfluences,hand.getObjectByName('Palm').morphTargetInfluences);
+    high=Math.max(high,y)
+   }
+  }
+  assert.ok(high>desk+.086)
+ }
+});
+
+test('Moving arm and sleeve seams stay closed as the elbow folds',()=>{
+ const scene=new T.Scene(),map=new T.Texture();
+ for(let id=0;id<4;id++){
+  const a=actor(scene,id,map,null,true);
+  const surfaces=a.body.children.filter(o=>o.name==='Arm'||o.name==='Sleeve');
+  assert.equal(surfaces.length,2);
+  const [direction]=direct({c:29,cue:'29-1',actor:id,beat:1},[a]);
+  const v=new T.Vector3(),w=new T.Vector3();
+  for(let f=0;f<=54;f++){
+   a.animate(f/24,direction,f/24,.3,1/24,false,0,ease(f/35));
+   if(f%6)continue;
+   for(const o of surfaces){
+    const {position,normal,uv}=o.geometry.attributes;
+    let last=0;
+    while(uv.getY(last+1)===uv.getY(0))last++;
+    for(let n=0;n<position.count;n+=last+1){
+     for(const attr of [position,normal]){
+      assert.ok(v.fromBufferAttribute(attr,n).distanceTo(w.fromBufferAttribute(attr,n+last))<1e-5)
+     }
+    }
+   }
+  }
+ }
+});

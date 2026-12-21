@@ -472,13 +472,14 @@ export async function makeRoom(canvas,state,events){
  }
 
  else if(!standing){
-  if(ids.length>2){coffee(-.972,.59);coffee(.948,.554)}coffee(.397,.57);
+  // Keep the saucers beyond the fingertips at full seated reach.
+  if(ids.length>2){coffee(-.918,.74);coffee(.884,.726)}coffee(.411,.736);
  }
  // Coffee vapour rises in two translucent strands. No per-frame texture uploads.
- const vapour=[];
+ const vapour=[],cupZ=standing?.695:.759;
  if(['cafe','books','home','roof'].includes(kind)){
   const clock={value:0};
-  for(const [i,p] of [...cups,V(-.22,.84,.695)].entries()){
+  for(const [i,p] of [...cups,V(-.22,.84,cupZ)].entries()){
    const m=new T.ShaderMaterial({
     transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
     uniforms:{time:clock,phase:{value:1.75*i}},
@@ -596,6 +597,7 @@ export async function makeRoom(canvas,state,events){
   if([2,5,13,22].includes(state.c))prop=state.c===13?'maraBag':'satchel';
   if([7,15,20].includes(state.c))prop='drawer';
   if(objKind===prop)return;objKind=prop;
+  if(!standing)contact.position.z=cameo.position.z=prop==='cup'?cupZ:.695;
   contact.scale.set(prop==='cup'?1:1.04,prop==='cup'?1.25:1,1);
   for(const child of [...cameo.children]){child.geometry.dispose();child.removeFromParent()}
   if(prop==='satchel'||prop==='maraBag'){
