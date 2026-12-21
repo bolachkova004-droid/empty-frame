@@ -47,7 +47,9 @@ export function portrait(head,i,map,metal,oval,mesh,curve,rgb,tone){
  const [cx,ey,nose,lip,chin,dx,half,unit,rows]=data[i];
  const uv=(x,y)=>[(i%4+clamp(x,4,439)/443.5)/4,1-((i>>2)+clamp(y,4,439)/443.5)/2];
  const point=(x,y,z)=>[(x-cx)*unit,(chin-y)*unit,z*unit];
- const mat=new T.MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.42,color:0xdfdbd9,roughness:.72,side:T.DoubleSide});
+ // The atlas already includes soft fill. Let the room key reach the face.
+ const mat=new T.MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,
+  emissiveIntensity:i<4?.235:.42,color:i<4?0xf9f6f3:0xdfdbd9,roughness:.76,side:T.DoubleSide});
  const hair=rgb(palette[i],.56);
  const friend=i<4;
  const width=i===4||i===5?125:114;
@@ -55,7 +57,7 @@ export function portrait(head,i,map,metal,oval,mesh,curve,rgb,tone){
  function depth(x,y){
   const u=x-cx,ax=Math.abs(u),a=Math.max(0,ax-width);
   const dome=1-g(Math.max(0,147-y),108);
-  const face=107-46*(Math.min(1,ax/width)**2.1)-a*.5-41*dome;
+  const face=107-(friend?45*g(y,42):0)-46*(Math.min(1,ax/width)**2.1)-a*.5-41*dome;
   const cheek=(friend?[8,10,9,10][i]:7)*g(ax-65,31)*g(y-ey-49,34);
   const temple=friend?5*g(ax-98,22)*g(y-ey,35):0;
   const brow=7*g(y-ey+32,20)*g(ax-55,42),orbit=8*g(ax-dx,36)*g(y-ey,18);
@@ -76,7 +78,7 @@ export function portrait(head,i,map,metal,oval,mesh,curve,rgb,tone){
    const [l,r]=edges(rows,y);
    const x=l+(r-l)*(.5+.5*sin((u-.5)*pi)),d=x-cx;
    const yy=y+(seam(x)-lip)*g(y-lip,30);
-   const rounded=friend?yy-11*g(x-cx,59)*g(yy,22):yy;
+   const rounded=friend?yy+(4+3*g(x-cx,59))*g(yy,22):yy;
    const z=depth(x,yy),weight=Math.max(0,1-(d/half)**2);
    const delta=weight*(upper?-2.8*g(y-lip,18):12.6*g(y-lip,37)+3*g(y-chin,30));
    open.push(...point(x,rounded+delta,z-Math.abs(delta)*.09));
@@ -136,6 +138,25 @@ export function portrait(head,i,map,metal,oval,mesh,curve,rgb,tone){
  }
  const crownHeight=(chin-1)*unit;
  const cap=oval(head,hair,0,crownHeight-.102,-.019,.079,.089,.08);
+ if(friend){
+  // Carry the crown around the back of the skull, sampling the same hair.
+  surface(head,mat,44,30,(u,v)=>{
+   const a=pi*(2*u-1),arc=pi*(.002+.81*v),r=sin(arc);
+   const ripple=1+.016*cos(17*a+4*v)*r+.009*sin(25*a-7*v);
+   const x=r*sin(a)*ripple,z=r*cos(a)*ripple;
+   const h=i===1?.107:.104;
+   const y=crownHeight-h+h*cos(arc)+.002;
+   const sampleY=18+100*v;
+   const [l,b]=edges(rows,sampleY);
+   return [x*(i===1?.085:.078),y,-.019+.077*z,...uv(cx+x*(x<0?cx-l:b-cx)*(i===2?.57:.86),Math.min(sampleY,i===3?39:56))]
+  })
+ }
+ if(i===1||i===3){
+  // The hairline returns behind the ear to meet the upper spine.
+  const occiput=oval(head,hair,0,.112,-.029,.073,.085,.064);
+  occiput.rotation.x=-.19;
+  oval(head,tone,0,.068,.011,.061,.053,.044)
+ }
  cap.rotation.z=i===1?.14:0;
  // Hair geometry curls from the front surface around the cranium to the nape.
  const locks=[
@@ -158,8 +179,11 @@ export function portrait(head,i,map,metal,oval,mesh,curve,rgb,tone){
    const tx=start+(safe-start)*sin(Math.min(angle,pi/2));
    const flare=friend?sin(pi*v)*sin(angle)*(.9*cos(27*v+3*u)+1.4*cos(16*v+4*u)):0;
    const x=start+(outer-start)*sin(angle)+d*flare;
-   const z=(depth(start,y)+1)*cos(angle)+sin(angle)*9+sin(u*pi)*2.1*cos(28*u+v*4);
-   return [...point(x,y,z),...uv(tx,y)]
+   const roll=friend?g(y-hi,39):0;
+   const z=(depth(start,y)+1)*cos(angle)+sin(angle)*9+sin(u*pi)*2.1*cos(28*u+v*4)-roll*12*sin(angle);
+   const tip=roll*(17*sin(angle)+4*sin(11*u+v)+4*cos(25*u+v));
+   const grain=friend?sin(pi*u)*(7*sin(11*v+3*u)+14*sin(6*u+3*v)):0;
+   return [...point(x-d*roll*sin(angle)*11,y+tip,z),...uv(tx,y+grain)]
   });
   wing.castShadow=false
  }
@@ -167,10 +191,18 @@ export function portrait(head,i,map,metal,oval,mesh,curve,rgb,tone){
   // The inward cheek return closes the gap behind the jaw at oblique angles.
   for(const d of [-1,1]){
    const j=d<0?0:1;
-   const jaw=surface(head,mat,14,24,(u,v)=>{
+   const jaw=surface(head,mat,22,36,(u,v)=>{
     const y=ey-17+(chin-ey+16)*v,x=edges(rows,y)[j];
     const q=depth(x,y),span=sin(pi*u);
-    return [...point(x+(cx-x)*u*.59+d*span*10,y-19*u,q-(q+51)*u),...uv(x-d*(2+u*5),y)]
+    // Round the mandibular angle and turn the underside into the throat.
+    const bottom=g(y-chin,45);
+    const lobe=span*(13+10*bottom);
+    const tx=x+(cx-x)*u*.49+d*lobe;
+    const ty=y-(28+21*bottom)*u+7*span*bottom;
+    const mix=clamp((u-.04)*2.1,0,1);
+    const sx=(1-mix)*(x-d*3)+mix*(cx+d*(27+21*span));
+    const sy=(1-mix)*y+mix*(chin+8+23*u);
+    return [...point(tx,ty,q-(q+63)*u),...uv(sx,sy)]
    });
    jaw.castShadow=false;
    if(i===1||i===3){

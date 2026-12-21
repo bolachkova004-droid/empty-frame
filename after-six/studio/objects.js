@@ -65,7 +65,7 @@ function mountProp(pane,frame,spec,ready){
  const timer=setTimeout(stop,18000);
  dialog.addEventListener('close',stop,{once:true});
  if(!window.WebGL2RenderingContext){stop();return}
- import('./inspect.js?v=30').then(m=>disposed?null:m.inspect(canvas,stop,spec)).then(v=>{
+ import('./inspect.js?v=31').then(m=>disposed?null:m.inspect(canvas,stop,spec)).then(v=>{
   if(!v)return;
   if(disposed||!pane.isConnected){v.dispose();return}
   clearTimeout(timer);view=v;ready(view);

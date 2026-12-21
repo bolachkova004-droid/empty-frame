@@ -35,7 +35,7 @@ for(const standing of [false,true])test(standing?'Step, stance and gesture':'Sea
    weights++
   }
  });
- assert.equal(weights>0,standing);
+ assert.ok(weights>0);
  const point=new T.Vector3(),contacts=new Map();
  for(let frame=0;frame<144;frame++){
   const beat=Math.floor(frame/36),t=frame/30,step=ease(t/1.31);
@@ -76,7 +76,8 @@ test('The four friends keep their own proportions and reach the tabletop when se
    a.animate(0,direction,1,0,1/30,true,0,1);
    a.root.updateMatrixWorld(true);
    assert.ok(a.head.scale.x===a.head.scale.y&&a.head.scale.z===a.head.scale.y);
-   assert.ok(a.head.position.y>.53&&a.head.position.y<.55)
+   const chin=a.head.parent.position.y+a.head.position.y;
+   assert.ok(chin>.51&&chin<.523)
   }
   heights.add(standing.height);
   assert.ok(standing.height>.96&&standing.height<1.04);
@@ -117,5 +118,30 @@ test('Each finger flexes with its own nail and the supporting foot stays grounde
     }
    }
   }
+ }
+});
+
+test('Nape follows the skull while the collar stays on the torso for a turn and a nod',()=>{
+ const scene=new T.Scene(),map=new T.Texture();
+ for(const standing of [true,false])for(let i=0;i<4;i++){
+  const a=actor(scene,i,map,null,standing);
+  const neck=a.body.getObjectByName('Neckline'),joint=a.head.parent;
+  assert.ok(neck.isSkinnedMesh);
+  a.root.position.set(.9,0,-.17);a.root.rotation.y=.27;
+  const p=neck.geometry.attributes.position;
+  const top=new T.Vector3().fromBufferAttribute(p,36).sub(joint.position);
+  const base=new T.Vector3().fromBufferAttribute(p,p.count-37);
+  let turned=false;
+  for(let f=0;f<80;f++){
+   const [direction]=direct({c:0,cue:f<40?'0-0':'0-2',actor:i,beat:0},[a]);
+   direction.attention=f<26?.32:-.32;
+   a.animate(f/30,direction,(f%40)/30,.44,1/30,false,0,1);
+   scene.updateMatrixWorld(true);
+   const upper=neck.getVertexPosition(36,new T.Vector3());
+   assert.ok(upper.distanceTo(top.clone().applyMatrix4(joint.matrix))<1e-5);
+   assert.ok(neck.getVertexPosition(p.count-37,new T.Vector3()).distanceTo(base)<1e-5);
+   if(Math.abs(joint.rotation.y)>.13)turned=true
+  }
+  assert.ok(turned)
  }
 });
