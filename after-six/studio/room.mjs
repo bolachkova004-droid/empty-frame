@@ -7,6 +7,16 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {actor} from './cast.mjs';
 const V=(...a)=>new T.Vector3(...a),pi=Math.PI,clamp=T.MathUtils.clamp;
 const files={},loader=new T.TextureLoader();
+let portraitLoad;
+async function loadPortraits(){
+ if(!portraitLoad)portraitLoad=Promise.all([
+  new GLTFLoader().loadAsync('studio/heads33.glb'),
+  loader.loadAsync('studio/cast33.webp')
+ ]).catch(e=>{portraitLoad=null;throw e});
+ const [file,base]=await portraitLoad;
+ const map=base.clone();map.colorSpace=T.SRGBColorSpace;map.flipY=false;map.anisotropy=4;map.needsUpdate=true;
+ return {model:file.scene,map}
+}
 function load(name){
  if(!files[name])files[name]=(name==='boot'?new GLTFLoader().loadAsync('studio/boot.glb?v=30'):name==='key'?new GLTFLoader().loadAsync('studio/key.glb?v=18'):name==='ensemble'?loader.loadAsync('studio/ensemble.webp?v=22'):name==='booth'?new GLTFLoader().loadAsync('studio/booth.glb?v=20'):loader.loadAsync('art/'+name+'.webp')).catch(err=>{delete files[name];throw err});
  return files[name]
@@ -47,7 +57,7 @@ function mergeStatic(group,direct=false,zones=false){
 }
 export async function makeRoom(canvas,state,events){
  const {kind,standing,skyline,ids}=setting(state.c,state.path);
- const [booth,city,cherry,leather,atlas,caseFile,prints,boot]=await Promise.all([standing?null:load('booth'),load(skyline),materialSet('cherry'),materialSet('leather'),load('ensemble'),(kind==='cafe'||kind==='floral')?load('key').catch(()=>null):null,['studio','gallery'].includes(kind)?Promise.all(['bryant','fifth','bridge'].map(load)):null,load('boot').catch(()=>null)]);
+ const [booth,city,cherry,leather,atlas,caseFile,prints,boot,portraits]=await Promise.all([standing?null:load('booth'),load(skyline),materialSet('cherry'),materialSet('leather'),load('ensemble'),(kind==='cafe'||kind==='floral')?load('key').catch(()=>null):null,['studio','gallery'].includes(kind)?Promise.all(['bryant','fifth','bridge'].map(load)):null,load('boot').catch(()=>null),loadPortraits().catch(e=>{console.warn('Using backup portraits',e);return null})]);
  if(!canvas.isConnected||!events.current())return null;
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power',alpha:false});
  renderer.setPixelRatio(Math.min(1.6,devicePixelRatio||1));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -509,7 +519,7 @@ export async function makeRoom(canvas,state,events){
  const tex=atlas.clone();tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
  const suits=ids.map((n,j)=>{
 
-  const a=actor(scene,n,tex,cloth,standing,boot?.scene);
+  const a=actor(scene,n,tex,cloth,standing,boot?.scene,portraits);
   for(const upper of a.upperArms)mergeStatic(upper,true);
   mergeStatic(a.head);for(const hand of a.hands){mergeStatic(hand,true);for(const joint of hand.userData.joints)mergeStatic(joint,true)}
   for(const arm of a.forearms)mergeStatic(arm,true);

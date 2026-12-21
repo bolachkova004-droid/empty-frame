@@ -205,3 +205,31 @@ test('Moving arm and sleeve seams stay closed as the elbow folds',()=>{
   }
  }
 });
+
+test('All four Blender heads animate their own eyelids, jaw and mouth lining',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+ const bytes=await readFile(new URL('./heads33.glb',import.meta.url));
+ const {scene:model}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+ const map=new T.Texture(),scene=new T.Scene();
+ for(let i=0;i<4;i++){
+  const a=actor(scene,i,map,null,true,null,{model,map});
+  const face=a.head.getObjectByName('Face'+i),jaw=a.head.getObjectByName('Jaw'+i);
+  assert.deepEqual(Object.keys(face.morphTargetDictionary),['Speech','Blink','Smile','Brow','Squint']);
+  const mouth=a.head.getObjectByName('Mouth'+i),teeth=a.head.getObjectByName('Enamel'+i);
+  const [direction]=direct({c:29,cue:'29-1',actor:i,beat:1},[a]);
+  let blink=0,speech=0;
+  for(let f=0;f<240;f++){
+   a.animate(f/24,direction,f/24,.47,1/24,false,0,1);
+   const w=face.morphTargetInfluences;
+   assert.ok(w.every(Number.isFinite));
+   for(const part of [jaw,mouth,teeth]){
+    assert.equal(w[0],part.morphTargetInfluences[0]);
+    assert.equal(w[2],part.morphTargetInfluences[1]);
+   }
+   blink=Math.max(blink,w[1]);speech=Math.max(speech,w[0]);
+  }
+  assert.ok(blink>.5);
+  assert.ok(speech>.4);
+ }
+});

@@ -11,7 +11,10 @@ const main=(id,label)=>b(id,label+'　→','go');
 const small=x=>'<div class="tiny">'+x+'</div>';
 const p=x=>'<p>'+x+'</p>';
 const head=x=>'<h2>'+x+'</h2>';
-const face=i=>'<span class="portrait" aria-hidden="true" style="display:inline-block;flex:none;background:url(studio/ensemble.webp?v=22) '+(i%4*100/3)+'% '+(i>3?100:0)+'%/400% 200% no-repeat"></span>';
+const face=i=>{
+ const cols=i<4?2:4,atlas=i<4?'cast33.webp':'ensemble.webp?v=22';
+ return '<span class="portrait" aria-hidden="true" style="display:inline-block;flex:none;background:url(studio/'+atlas+') '+(i%cols*100/(cols-1))+'% '+(i>=cols?100:0)+'%/'+(100*cols)+'% 200% no-repeat"></span>'
+};
 const team=(j,n)=>names.filter((_,i)=>i%n===j).join(' + ');
 const roles=n=>Array.from({length:n},(_,j)=>'<div class="role">'+names.map((_,i)=>i%n===j?face(i):'').join('')+'<span>'+(mode==='local'?'Игрок '+(j+1):seat===j?'Ты':'Игрок '+(j+1))+' · '+team(j,n)+'</span></div>').join('');
 const mine=()=>mode==='local'?(s.phase==='cards'?names.findIndex((_,i)=>!s.shared.includes(i))%s.n:s.votes.indexOf(-1)):seat;

@@ -1,3 +1,4 @@
+import {makePortrait,skinLight} from './heads.mjs';
 import {makeHand} from './hands.mjs';
 import {eyeMotion} from './eye-motion.mjs';
 import {ease} from './performance.mjs';
@@ -5,8 +6,8 @@ import {portrait} from './portraits.mjs';
 import * as T from 'three';
 const pi=Math.PI,sin=Math.sin,cos=Math.cos,vec=(...a)=>new T.Vector3(...a);
 const rgb=(color,roughness=.74,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness,side:T.DoubleSide});
-const palette=[0x8c1a34,0x294a3d,0xb61c54,0xe39b24,0x1e4545,0x762330,0x54482e];
-const skin=[0xb87b64,0xc18a73,0xc88976,0x764132,0xcb8d6d,0x6a3623,0xbf7959];
+const palette=[0x762538,0x354f42,0x972d51,0xc88b3c,0x1e4545,0x762330,0x54482e];
+const skin=[0xba826c,0xc9967d,0xc88f77,0x814b38,0xcb8d6d,0x6a3623,0xbf7959];
 // A tile of warm and cool mottling breaks up highlights on exposed skin.
 // Keep the field deterministic across reloads, fingers and costume changes.
 const complexion=new Map();
@@ -153,7 +154,7 @@ function sleeveSurface(body,mat,d,bare,scale,upper,arm,palm,id){
  const samples=[-.054,-.052,-.049,-.045,-.039,-.031,-.021,-.011,0,.013,.028,.045,.062,.082,.103,.124,.144,.16];
  for(let k=0;k<=28;k++)samples.push(.17+.006*k);
  samples.push(.346,.356,.368,.381,.394,.406,.417,.425,.431,.436,.441,.445,.449,.452);
- const textile=mat.clone();textile.vertexColors=true;
+ const textile=mat.clone();if(bare)skinLight(textile);textile.vertexColors=true;
  const g=grid(n,samples.length-1,(u,v)=>[0,0,0,u*.77,(samples[Math.round(v*(samples.length-1))]+.054)*2.87]);
  const o=mesh(body,textile,g);o.userData.live=true;o.frustumCulled=false;o.name=bare?'Arm':'Sleeve';
  const {position,normal}=g.attributes;
@@ -240,7 +241,7 @@ function supportHand(arm,palm,release){
  }
 }
 
-export function actor(parent,i,texture,clothMap,standing=false,boot=null){
+export function actor(parent,i,texture,clothMap,standing=false,boot=null,portraits=null){
  const male=i===4||i===5, size=male?1.09:1;
  // Measurements in metres. Hip height feeds the bind pose and the two-bone solver.
  const friend=i<4;
@@ -258,15 +259,19 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
  const tone=rgb(skin[i],.6),gold=rgb(0xd69a43,.3,.78),dark=rgb(0x201620),outfit=rgb(palette[i]);
  if(friend){
   tone.map=skinTile(i);tone.roughness=.74;
-  tone.emissive.copy(tone.color);tone.emissiveMap=tone.map;tone.emissiveIntensity=.078
+  skinLight(tone)
  }
  const eyes=eyeMotion(101+239*i);
- const actFace=portrait(head,i,texture,gold,oval,mesh,curve,rgb,tone);
+ const actFace=friend&&portraits?makePortrait(head,i,portraits,gold,oval,mesh,curve,rgb,tone):
+  portrait(head,i,texture,gold,oval,mesh,curve,rgb,tone);
  const pearl=rgb(0xffefd9,.31,.16),ivory=rgb(0xf4ddbd,.86),jet=rgb(0x17121a,.48);
  const jacket=[2,4,5,6].includes(i),shirt=i===4||i===6?ivory:i===2||i===5?jet:tone;
  const wool=i===1||i===4||i===6;
  const textile=weave(wool?'knit':i===5?'stripe':i===0||i===3?'silk':'twill');
- outfit.map=textile;outfit.roughness=wool?.88:i===0?.37:i===3?.46:.73;
+ outfit.map=textile;outfit.roughness=wool?.94:i===0?.59:i===3?.69:.79;
+ if(friend){
+  outfit.bumpMap=textile;outfit.bumpScale=wool?.0016:.00048;
+ }
  const edge=rgb([0x541328,0x174838,0x301826,0xbb6d16,0x112f34,0x42192a,0x4c3b27][i],.59);
  edge.map=textile;
  const coatW=[.911,.971,.947,.998,1.21,1.15,.968][i];
@@ -292,7 +297,7 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
   const [r,z,o]=envelope(y);
   return o+contour(y,x)+z*Math.sqrt(Math.max(.02,1-(x/r)**2))
  }
- const neckMat=friend?tone.clone():rgb(skin[i],.69);neckMat.vertexColors=true;neckMat.roughness=.76;
+ const neckMat=friend?tone.clone():rgb(skin[i],.69);if(friend)skinLight(neckMat);neckMat.vertexColors=true;neckMat.roughness=.76;
  const colors=[],ids=[],weights=[];
  const bump=(x,w)=>Math.exp(-((x/w)**2));
  const neck=grid(72,68,(u,v)=>{
@@ -302,7 +307,7 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
   const nape=friend?ease((y-.467)/.115):0;
   const radius=friend?r+.004*bump(y-.47,.04)*ease((y-.444)/.019)+.005*nape:r;
   // Tuck covered skin under the back and sides of fitted collars.
-  const tuck=(i===2||i===3)?.011*ease((Math.abs(a)-.45)/.48)*bump(y-.436,.022):0;
+  const tuck=(i===2||i===3)?.017*ease((Math.abs(a)-.44)/.33)*bump(y-.437,.023):0;
   const x=(radius-tuck)*sin(a),ax=Math.abs(x);
   const sternum=bump(ax-.013-.38*(y-.421),.007)*bump(y-.47,.052);
   const clavicle=bump(y-.402-.158*ax+.003*cos(49*x),.0056)*bump(ax-.066,.071);
@@ -337,11 +342,26 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
   const fold=(i===0?.0052:.0025)*sin(86*y+5*cos(3*a))*Math.pow(Math.max(0,cos(a)),3);
   const dart=friend?.0038*Math.exp(-(((y-.199)/.095)**2))*Math.exp(-(((b-.54)/.072)**2)):0;
   const gather=friend?.0026*Math.exp(-(((y-.161)/.041)**2))*sin(104*y+3*sin(a*3)+i):0;
-  const x=(r+loose-dart)*sin(a);
+  const pleat=friend?(.0033*bump(y-.335,.09)*bump(b-1.08,.51)*sin(124*y+3.1*cos(2*a)+i)
+   +.0037*bump(y-.165,.053)*sin(119*y+3*sin(a*2.5))*Math.abs(sin(a))
+   +.0026*bump(y-.32,.108)*sin(17*a+2.7*sin(y*13)+i)*Math.max(0,cos(a)))*(1-ease((y-.395)/.041)):0;
+  const x=(r+loose-dart+pleat)*sin(a);
   const tension=friend?.0026*bump(y-.19-.04*cos(3*a),.067)*sin(91*y+4*sin(3*a)+i)*sin(2*a):0;
-  return [x,y,o+(z+loose+fold+gather-dart+tension)*cos(a)+contour(y,x)*Math.max(0,cos(a)),u*2,v]
+  return [x,y,o+(z+loose+fold+gather-dart+tension+pleat)*cos(a)+contour(y,x)*Math.max(0,cos(a)),u*2,v]
  });
- mesh(body,outfit,torso);
+ if(friend){
+  const shaded=outfit.clone();shaded.vertexColors=true;
+  const ao=[],p=torso.attributes.position;
+  for(let n=0;n<p.count;n++){
+   const x=p.getX(n),y=p.getY(n),ax=Math.abs(x);
+   const side=bump(ax-.142,.036)*bump(y-.327,.085);
+   const waist=bump(y-.116,.018);
+   const shade=1-.29*side-.23*waist-.11*bump(y-.222,.027)*bump(ax-.066,.066);
+   ao.push(shade,shade,shade)
+  }
+  torso.setAttribute('color',new T.Float32BufferAttribute(ao,3));
+  mesh(body,shaded,torso).userData.live=true
+ }else mesh(body,outfit,torso);
  function band(material,from,to,profile,rise=0){
   const geo=grid(12,21,(u,v)=>{
    const [x,y,z=0]=profile(u,v,from+(to-from)*v);
@@ -413,6 +433,15 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
     });
     curve(body,i===4?edge:lapel,fold,.0018)
    }
+  }
+  if(i===2||i===3){
+   // Fold the collar down into the shoulder to close the view from above.
+   const facing=grid(64,7,(u,v)=>{
+    const a=.57+u*(2*pi-1.14),y=.439+.008*sin(pi*v)-.004*v;
+    const [r,h,o]=envelope(.442);
+    return [sin(a)*(r+.018-.054*v),y,o+cos(a)*(h+.018-.051*v),u,v*.056]
+   });
+   mesh(body,outfit,facing)
   }
   if(i===3)for(const y of [.315,.27,.225])oval(body,gold,0,y,frontZ(y,0)+.028,.0056,.0056,.0032);
   if(i===2||i===6){
