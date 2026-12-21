@@ -64,3 +64,27 @@ for(const standing of [false,true])test(standing?'Step, stance and gesture':'Sea
   })
  }
 });
+
+test('The four friends keep their own proportions and reach the tabletop when seated',()=>{
+ const scene=new T.Scene(),map=new T.Texture();
+ const heights=new Set();
+ for(const id of [0,1,2,3]){
+  const standing=actor(scene,id,map,null,true);
+  const seated=actor(scene,id,map,null,false);
+  for(const a of [standing,seated]){
+   const [direction]=direct({c:0,cue:'0-0',actor:id,beat:0},[a]);
+   a.animate(0,direction,1,0,1/30,true,0,1);
+   a.root.updateMatrixWorld(true);
+   assert.ok(a.head.scale.x===a.head.scale.y&&a.head.scale.z===a.head.scale.y);
+   assert.ok(a.head.position.y>.53&&a.head.position.y<.55)
+  }
+  heights.add(standing.height);
+  assert.ok(standing.height>.96&&standing.height<1.04);
+  for(const hand of seated.hands){
+   const palm=hand.localToWorld(new T.Vector3(0,0,.044));
+   assert.ok(palm.y>.755&&palm.y<.84)
+  }
+  assert.ok(standing.head.position.equals(seated.head.position))
+ }
+ assert.equal(heights.size,4)
+});

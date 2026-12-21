@@ -679,16 +679,18 @@ export async function makeRoom(canvas,state,events){
  function direction(){
   const span=1.55/Math.min(1.95,Math.max(.93,camera.aspect));
   if(standing&&close>=0){
-   const actor=suits[close],x=actor.root.position.x,h=actor.height;
+   const actor=suits[close],x=actor.root.position.x,h=actor.height+actor.torsoRise;
    focus.set(x+(centre-x)*.074,h+.695,actor.root.position.z+Math.max(1.173,.69/camera.aspect));
    target.set(x,h+.56+(actor.id===3?.04:0),actor.root.position.z+.042)
   }else if(standing&&spot===0){
    const width=entrance?2.52:ids.length===4?2.95:ids.length===3?2.276:outdoor?1.87:2.13;
-   const dz=Math.max(2.226,width*1.77/Math.max(.4,camera.aspect));
-   focus.set(centre,entrance?1.512:1.41,dz);target.set(centre,T.MathUtils.lerp(.91,entrance?1.22:1.251,T.MathUtils.smoothstep(camera.aspect,.99,1.52)),-.026)
+   // Frame the four full silhouettes in the gallery, including boot tips.
+   const gallery=kind==='gallery';
+   const dz=Math.max(gallery?3.79:2.416,width*1.77/Math.max(.4,camera.aspect));
+   focus.set(centre,entrance?1.512:1.41,dz);target.set(centre,gallery?.934:T.MathUtils.lerp(.982,entrance?1.29:1.327,T.MathUtils.smoothstep(camera.aspect,.99,1.52)),-.026)
   }else if(close>=0){
    const x=suits[close].root.position.x;
-   focus.set(x*.955,1.231,Math.max(1.071,.61/camera.aspect));target.set(x,1.141+(suits[close].id===3?.037:[4,5].includes(suits[close].id)?.033:0),.04)
+   focus.set(x*.955,1.231,Math.max(1.071,.61/camera.aspect));target.set(x,1.141+suits[close].torsoRise+(suits[close].id===3?.037:[4,5].includes(suits[close].id)?.033:0),.04)
   }else if(spot===0&&shot){
    const ratio=Math.max(.48,camera.aspect);
    if(shot==='case'||shot==='message'){

@@ -135,7 +135,7 @@ function sleeveSurface(body,mat,d,bare,scale,upper,arm){
    const f=ease((t-.191)/.118);
    axis.lerpVectors(a,b,f).normalize();
    z.crossVectors(side,axis).normalize();x.crossVectors(axis,z);
-   center.copy(elbow).addScaledVector(t<=.25?a:b,t<=.25?(t-.25)*height/.25:t-.25);
+   center.copy(elbow).addScaledVector(t<=.25?a:b,t<=.25?(t-.25)*height/.25:(t-.25)*arm.scale.z);
    if(t<.035)center.x-=d*.019*ease((.035-t)/.089);
    for(const [w,h,nx,nz,ny] of pts){
     position.setXYZ(k,center.x+w*x.x+h*z.x,center.y+w*x.y+h*z.y,center.z+w*x.z+h*z.z);
@@ -149,7 +149,14 @@ function sleeveSurface(body,mat,d,bare,scale,upper,arm){
 
 export function actor(parent,i,texture,clothMap,standing=false,boot=null){
  const male=i===4||i===5, size=male?1.09:1;
- const root=group(parent),body=group(root,0,.56,0),head=group(body,0,.505,.021);
+ // Measurements in metres. Hip height feeds the bind pose and the two-bone solver.
+ const friend=i<4;
+ const rise=[.089,.075,.105,.086][i]??0;
+ const torsoRise=[.020,.018,.024,.021][i]??0;
+ const neckRise=[.009,.008,.011,.008][i]??0;
+ const shoulderY=.369+torsoRise;
+ const root=group(parent),body=group(root,0,.56,0),head=group(body,0,.505+torsoRise+neckRise,.021);
+ if(friend)head.scale.setScalar([.948,.954,.947,.951][i]);
  const tone=rgb(skin[i]),gold=rgb(0xd69a43,.3,.78),dark=rgb(0x201620),outfit=rgb(palette[i]);
  const eyes=eyeMotion(101+239*i);
  const actFace=portrait(head,i,texture,gold,oval,mesh,curve,rgb);
@@ -160,15 +167,16 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
  outfit.map=textile;outfit.roughness=wool?.88:i===0?.37:i===3?.46:.73;
  const edge=rgb([0x541328,0x174838,0x301826,0xbb6d16,0x112f34,0x42192a,0x4c3b27][i],.59);
  edge.map=textile;
- const coatW=[.945,1.006,.973,1.035,1.21,1.15,.968][i];
- const waist=[.92,1.015,.91,1.05,1.16,1.09,.962][i];
- const cut=male?.94:1;
+ const coatW=[.911,.971,.947,.998,1.21,1.15,.968][i];
+ const waist=[.897,.965,.889,.999,1.16,1.09,.962][i];
+ const cut=friend?.969:male?.94:1;
  const section=[[.018,.151,.113,0],[.12,.129,.101,0],[.18,.131,.108,0],[.265,.158,.131,.012],[.306,.164,.125,.01],[.357,.175,.1,.004],[.387,.185,.092,0],[.407,.163,.085,-.002],[.427,.111,.072,-.002],[.445,.061,.059,0],[.461,.048,.045,0],[.482,.044,.044,0],[.515,.045,.045,0],[.57,.052,.045,.004]];
  function envelope(y){
   const [,r,z,o]=sample(section,y);
   const taper=ease((y-.14)/.24);
   const width=waist+(coatW-waist)*taper;
-  return [r*(width+(size-width)*ease((y-.404)/.048)),z*(cut+.045*waist),o*cut]
+  const neckWidth=friend?.932:size;
+  return [r*(width+(neckWidth-width)*ease((y-.404)/.048)),z*(cut+.045*waist),o*cut]
  }
  function frontZ(y,x){
   const [r,z,o]=envelope(y);
@@ -277,7 +285,9 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
  }
 
  const nail=rgb([0x73142b,0xbe765c,0x431830,0xc55842,0xba7b6a,0x864939,0x992d35][i],male?.54:.27);
- const height=[.925,.894,.914,.934,.99,.972,.923][i];
+ const height=[.925,.894,.914,.934,.99,.972,.923][i]+rise;
+ const hipOffset=friend?[.078,.081,.077,.082][i]:male?.092:.083;
+ const waistRadius=friend?envelope(.105)[0]+.01:.143;
  const legs=[],trousers=rgb([0x621528,0x35312d,0x231928,0x313949,0x142932,0x34212a,0x352527][i],.79);
  trousers.map=textile;
  const shoe=rgb(i===0?0x5c1728:0x1d1418,.3);
@@ -291,8 +301,8 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
  // The waist follows the torso, the inseam splits into two leg panels.
  // Bind in actor space before it is placed in the room.
  if(standing){
-  const skirt=i===0||i===6,wide=i===1||i===3,hipWidth=[.174,.18,.165,.188,.18,.178,.177][i];
-  const gap=male?.092:.083,span=(height-.113)/2;
+  const skirt=i===0||i===6,wide=i===1||i===3,hipWidth=[.169,.174,.163,.182,.18,.178,.177][i];
+  const gap=hipOffset,span=(height-.113)/2;
 
   body.position.y=height;
   const joints=[body];
@@ -325,11 +335,11 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
   }
   // Weighted skirt hem fans out between the advancing and supporting thighs.
   if(skirt){
-   const hem=i===6?-.315:-.367;
+   const hem=i===6?-.315:-.397;
    drape(trousers,60,30,(u,v)=>{
     const a=2*pi*u,y=.109+(hem-.109)*v;
-    const [,w,h]=sample([[hem,.214,.18],[-.18,.19,.15],[-.074,hipWidth+.009,.135],[0,hipWidth,.13],[.066,.15,.118],[.109,.142,.112]],y);
-    const fold=v*v*(.006*sin(14*a+.9*v)+.004*cos(7*a-v)),side=sin(a);
+    const [,w,h]=sample([[hem,friend?.197:.214,.18],[-.18,friend?.176:.19,.15],[-.074,hipWidth+(friend?.006:.009),.135],[0,hipWidth,.13],[.066,friend?waistRadius+.009:.15,friend?.114:.118],[.109,friend?waistRadius:.142,friend?.107:.112]],y);
+    const fold=v*v*(.007*sin(14*a+.9*v)+.004*cos(7*a-v)),side=sin(a);
     const influence=.88*ease((.012-y)/.3),other=influence*.5*(1-ease(Math.abs(side)/.71));
     return [(w+fold)*side,y,(h+fold)*cos(a)+.022*v*v,influence-other,0,side,other]
    });
@@ -337,7 +347,7 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
   const stocking=skirt?rgb(0x372027,.82):null;
   for(const d of [-1,1]){
    const knee=-.035-span,ankle=.078-height;
-   const thighWidth=male?.084:i===3?.081:i===2?.073:.078;
+   const thighWidth=friend?gap-.005:male?.084:.078;
    const profile=[
     [ankle,skirt?.031:wide?.065:.049,skirt?.033:wide?.069:.054,.004],
     [ankle+.058,skirt?.032:wide?.066:.052,skirt?.034:wide?.067:.053,-.003],
@@ -350,29 +360,44 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
    ];
    drape(skirt?stocking:trousers,28,40,(u,v)=>{
     const y=(skirt?-.18:.106)*(1-v)+ankle*v;
-    const [,rx,rz,back]=sample(profile,y);
+    const [,rx,rz,offsetZ]=sample(profile,y);
     const a=pi*u,split=skirt?1:ease((.003-y)/.152);
-    const [,hw,hz]=sample([[-.16,hipWidth,.115],[-.066,hipWidth+.005,.14],[-.005,hipWidth,.129],[.06,.154,.116],[.106,.143,.11]],y);
+    const [,hw,hz]=sample([[-.16,hipWidth,.115],[-.066,hipWidth+.005,.14],[-.005,hipWidth,.129],[.06,friend?waistRadius+.011:.154,friend?.114:.116],[.106,waistRadius,friend?.108:.11]],y);
     const pleat=skirt?0:.0023*sin(6*a+v*5)*sin(a)+.0023*Math.exp(-(((y-knee)/.066)**2))*sin(121*y+3*sin(a));
-    const x=hw*sin(a)*(1-split)+(gap-(rx+pleat)*cos(2*a))*split;
-    const z=hz*cos(a)*(1-split)+(back+(rz+pleat)*sin(2*a))*split;
+    const taper=friend?1-.064*ease((-y-.18)/.21):1;
+    const x=hw*sin(a)*(1-split)+(gap-(rx*taper+pleat)*cos(2*a))*split;
+    const crease=wide?.0037*ease((-y-.09)/.18)*Math.pow(Math.max(0,sin(2*a)),36):0;
+    const z=hz*cos(a)*(1-split)+(offsetZ+(rz+pleat)*sin(2*a)+crease)*split;
     const thigh=ease((.018-y)/.166),shin=ease((knee+.076-y)/.152);
     return [x*d,y,z,thigh-shin,shin,d]
    })
   }
   // A shaped waistband covers the trouser seam around the full perimeter.
   const belt=grid(48,5,(u,v)=>{
-   const a=2*pi*u,y=.12-.031*v,[w,h,o]=envelope(y);
+   const a=2*pi*u,y=friend?.117-.024*v:.12-.031*v,[w,h,o]=envelope(y);
+   if(friend)return [(waistRadius+.0015+.0045*v)*sin(a),y,o+(.115+.004*v)*cos(a),u,v];
    return [sin(a)*Math.max(w+.012,.142+.009*v),y,o+cos(a)*Math.max(h+.014,.114+.005*v),u,v]
   });
-  mesh(body,i===0?edge:shoe,belt);
-  const buckle=[];
-  for(let j=0;j<=32;j++){
-   const a=2*pi*j/32;const f=x=>Math.sign(x)*Math.pow(Math.abs(x),.48);
-   buckle.push([.026*f(cos(a)),.105+.015*f(sin(a)),Math.max(.12,envelope(.105)[1]+.017)])
+  mesh(body,i===0?edge:i===3?trousers:shoe,belt);
+  if(i===3){
+   oval(body,gold,.002,.105,.119,.009,.009,.003);
+  }else if(i===0){
+   // A narrow draped sash blends the bodice into the skirt.
+   for(const side of [-1,1]){
+    curve(body,outfit,Array.from({length:11},(_,k)=>{
+     const a=side*k*.121;
+     return [waistRadius*sin(a),.105+side*.009*cos(a*3.4),.119*cos(a)]
+    }),.002)
+   }
+  }else{
+   const buckle=[];
+   for(let j=0;j<=32;j++){
+    const a=2*pi*j/32;const f=x=>Math.sign(x)*Math.pow(Math.abs(x),.48);
+    buckle.push([.026*f(cos(a)),.105+(friend?.011:.015)*f(sin(a)),friend?.119:Math.max(.12,envelope(.105)[1]+.017)])
+   }
+   curve(body,gold,buckle,friend?.0019:.0028);
+   segment(body,gold,[-.004,.105,buckle[0][2]],[.026,.105,buckle[0][2]],.002)
   }
-  curve(body,gold,buckle,.0028);
-  segment(body,gold,[-.004,.105,buckle[0][2]],[.026,.105,buckle[0][2]],.002)
  }
  const downAxis=vec(0,-1,0),hip=vec(),joint=vec(),ankle=vec(),axis=vec(),bend=vec();
  function bones(node,start,end){
@@ -389,11 +414,12 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
   for(const {thigh,shin,foot,d} of legs){
    // Feet remain planted while the opposite foot advances.
    const f=ease((step-(d===lead?0:.46))/.54);
-   const z=-.32+.32*f+.043*d*lead;
-   foot.position.set((.086+(male?.028:0)+.009*cos(i))*d,.062*sin(pi*f),z);
+   const z=-.32+.32*f+(friend?.057:.043)*d*lead;
+   const stance=friend?[.073,.081,.068,.077][i]:.086+(male?.028:0)+.009*cos(i);
+   foot.position.set(stance*d,.062*sin(pi*f),z);
    foot.rotation.x=.14*sin(2*pi*f);
    foot.rotation.y=d*.13+turn*.42;
-   hip.set((male?.092:.083)*d,-.035,0).applyQuaternion(body.quaternion).add(body.position);
+   hip.set(hipOffset*d,-.035,0).applyQuaternion(body.quaternion).add(body.position);
    ankle.copy(foot.position);ankle.y+=.078;
    axis.subVectors(ankle,hip);
    const len=axis.length();axis.normalize();
@@ -409,8 +435,9 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
  if(jacket){
   for(const d of [-1,1]){
    stitch([[.087*d,.425,.032],[.095*d,.398,.033],[.075*d,.361,.034],[.049*d,.318,.032],[.02*d,low+.02,.029]],.0012);
-   band(edge,.198,.18,(u,v,y)=>[d*(.052+u*.092),y+.013*u,.015]);
-   stitch([[.052*d,.198,.018],[.101*d,.205,.018],[.143*d,.211,.018]]);
+   const pocketEnd=i===2?.117:.144;
+   band(edge,.198,.18,(u,v,y)=>[d*(.052+u*(pocketEnd-.052)),y+.013*u,.015]);
+   stitch([[.052*d,.198,.018],[.101*d,.205,.018],[pocketEnd*d,.211,.018]]);
   }
   for(const y of [.205,.145])oval(body,gold,.009,y,frontZ(y,.009)+.018,.006,.006,.003);
  }
@@ -425,15 +452,31 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
   for(let k=0;k<3;k++)stitch([[-.122,.348-k*.012,.013],[-.066,.322-k*.014,.018],[.002,.315-k*.016,.02],[.068,.323-k*.015,.016],[.12,.35-k*.014,.012]],.0024,edge)
  }
  if(i===3)for(const d of [-1,1])stitch([[d*.059,.415,.024],[d*.039,.362,.024],[d*.018,.346,.019]],.002);
+ // Add length between belt and rib cage while preserving the original
+ // jewellery, neckline, waist seam and face. All static tailoring follows it.
+ if(friend)for(const part of body.children){
+  if(!part.isMesh)continue;
+  const p=part.geometry.attributes.position;
+  if(part.position.y!==0){
+   part.position.y+=torsoRise*ease((part.position.y-.123)/.163);
+   continue
+  }
+  for(let n=0;n<p.count;n++){
+   const y=p.getY(n);
+   p.setY(n,y+torsoRise*ease((y-.123)/.163)+neckRise*ease((y-.45)/.065))
+  }
+  part.geometry.computeVertexNormals()
+ }
  const arms=[];
  for(let d of [-1,1]){
-  const shoulder=[d*.153*coatW,.369,.013],elbow=[d*(standing?.212:.223)*size,.245-(male?.04:0),standing?.25:.228];
+  const shoulder=[d*.153*coatW,shoulderY,.013],elbow=[d*(standing?.212:.223)*size,.245-(male?.04:0),standing?.25:.228];
   const sleeve=i===0?tone:outfit,tailored=i!==0;
   const upper=group(body,...shoulder);
   const local=elbow.map((v,k)=>v-shoulder[k]);
   const arm=group(upper,...local);
   arm.rotation.y=-d*.68;
-  const updateSleeve=sleeveSurface(body,sleeve,d,!tailored,size,upper,arm);
+  if(friend&&standing)arm.scale.z=1.061;
+  const updateSleeve=sleeveSurface(body,sleeve,d,!tailored,friend?.942:size,upper,arm);
   segment(arm,i===0?gold:i===4?ivory:edge,[0,0,.192],[0,0,.219],.036,.031);
   if(i!==0)for(let k=0;k<2;k++)oval(arm,i===4?pearl:gold,d*.018,.028,.182-k*.012,.004,.004,.004);
   if(d===-1&&[1,4,5,6].includes(i)){
@@ -447,6 +490,7 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
    for(let j=0;j<3;j++)mesh(arm,j===1?pearl:gold,new T.TorusGeometry(.037+j*.001,.0026,6,28),0,0,.17+j*.008).rotation.x=.12*cos(j*2)
   }
   const palm=hand(arm,tone,d,nail);palm.position.z=.218;
+  if(friend)palm.scale.set(.94,.955,1.045/arm.scale.z);
   if((i===0||i===3||i===5)&&d===1)mesh(palm,gold,new T.TorusGeometry(.0092,.0014,5,12),.009,0,.058)
   arms.push({arm,palm,d,upper,updateSleeve,drive:0,turn:0,roll:0});if(standing)continue;
   const knee=[(.079+(male?.048:0))*d+.028*sin(i*2),.53,.357+.016*d];
@@ -501,7 +545,9 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
    body.rotation.z=-balance*.75;body.position.x=balance*.65
   }
   if(standing){
-   const sway=balance+.007*sin(t*.97+phase)+.011*look;
+   const settle=friend?ease((step-.46)/.54):0;
+   const weight=settle*[.024,-.017,.026,-.023,0,0,0][i];
+   const sway=weight+balance*(friend?.84:1)+.007*sin(t*.97+phase)+.011*look;
    pose(step,spine+.036*sin(2*pi*step),sway,.0026*sin(t*1.72+phase));
    head.rotation.y-=spine*.79;
    head.rotation.x-=.036;
@@ -531,7 +577,7 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
    index.rotation.y=-d*(.032+.13*rig.roll);
    upper.rotation.x=-.19*rig.drive;
    upper.rotation.z=d*(.117*rig.drive+.009*sin(t*1.35+phase));
-   upper.position.y=.369+.012*rig.drive+.002*sin(t*1.42+phase);
+   upper.position.y=shoulderY+.012*rig.drive+.002*sin(t*1.42+phase);
 
    arm.rotation.order='YXZ';
    arm.rotation.x=.031-lean-wave-.068*shift;
@@ -541,7 +587,7 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
    palm.rotation.y=.23*d*rig.roll;
    if(standing){
     const swing=sin(2*pi*step)*d*(i%2?1:-1);
-    const rest=leadArm?[.76,.11,.08,.52,.63,.77,.94][i]:[.02,.04,.1,.64,.03,.08,.07][i];
+    const rest=leadArm?[.79,.15,.13,.54,.63,.77,.94][i]:[.02,.04,.1,.64,.03,.08,.07][i];
     const settle=ease((step-.28)/.72);
     const fold=rest*settle*(1-Math.min(1,1.18*wave));
     const accent=Math.min(1,1.28*wave);
@@ -552,7 +598,7 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
     const tip=.008*sin(1.47*t+phase+d);
     const akimbo=i===2&&!leadArm?settle*(1-accent):0;
     arm.position.set(d*(.062+.019*fold+.014*accent+tip+.074*akimbo),-.27*size+.076*akimbo,.021+.105*lift-.063*swing+tip-.056*akimbo)
-     .setLength(.275*size);
+     .setLength(.275*size+(friend?.021:0));
     reach.set(-d*(.008+.159*fold+.089*accent+.14*akimbo),-.222+.267*fold+.355*accent+.139*akimbo,.043+.105*fold+.19*accent-.031*swing+tip+.06*akimbo);
     arm.quaternion.setFromUnitVectors(forward,reach.normalize());
     palm.rotation.order='YXZ';
@@ -563,5 +609,5 @@ export function actor(parent,i,texture,clothMap,standing=false,boot=null){
    rig.updateSleeve()
   }
  }
- return {root,head,body,height,legs,upperArms:arms.map(a=>a.upper),forearms:arms.map(a=>a.arm),animate,id:i,hands:arms.map(a=>a.palm)}
+ return {root,head,body,height,torsoRise,legs,upperArms:arms.map(a=>a.upper),forearms:arms.map(a=>a.arm),animate,id:i,hands:arms.map(a=>a.palm)}
 }
