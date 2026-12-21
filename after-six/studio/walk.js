@@ -28,9 +28,9 @@ const walk=(()=>{
   const {kind,names}=current;
   const set=(sel,title,active)=>{const el=wrap.querySelector(sel);el.textContent=title;el.classList.toggle('here',active)};
   set('.walkLeft','‹ '+(left[kind]||'К стойке'),spot<0);
-  set('.walkMiddle',spot||id>=0||shot?'К столу':'Общий план',spot===0&&id<0&&!shot);
+  set('.walkMiddle',spot||id>=0||shot?(current.standing?'К героям':'К столу'):'Общий план',spot===0&&id<0&&!shot);
   set('.walkRight',(kind==='roof'?'К мосту':'К окну')+' ›',spot>0);
-  wrap.querySelector('.walkTip').textContent=shot==='case'?'Коснись ключа':shot==='message'?'Коснись экрана телефона':shot==='bea'&&current.c===0&&club.querySelector('[data-do=next]')?'Коснись коробочки':id>=0?names[id]:spot<0&&['lock','silver'].includes(current.prop)?'Коснись дверной ручки':spot?stage.querySelector('.tag').textContent:current.c===0&&current.first?'Коснись лица или чашки':stage.querySelector('.tag').textContent
+  wrap.querySelector('.walkTip').textContent=spot===0&&id<0&&['lock','silver'].includes(current.prop)?'Коснись ручки двери':shot==='case'?'Коснись ключа':shot==='message'?'Коснись экрана телефона':shot==='bea'&&current.c===0&&club.querySelector('[data-do=next]')?'Коснись коробочки':id>=0?names[id]:spot<0&&['lock','silver'].includes(current.prop)?'Коснись дверной ручки':spot?stage.querySelector('.tag').textContent:current.c===0&&current.first?'Коснись лица или чашки':stage.querySelector('.tag').textContent
  }
  function inspect(){
   const target=club.querySelector('.go[data-do="investigate"],.go[data-do="object"],[data-do="inspect"]')||club.querySelector('[data-do="object"],[data-do^="zoom"]');
@@ -43,7 +43,7 @@ const walk=(()=>{
    if(!valid())return;
    const setting=mod.setting(meta.c,meta.path);
    if(wrap&&key!==setting.key){drop();seq=token}
-   current={...meta,kind:setting.kind};
+   current={...meta,kind:setting.kind,standing:setting.standing};
    stage=meta.stage;
    if(wrap){
     if(wrap.parentElement!==stage)stage.append(wrap);
@@ -82,7 +82,7 @@ const walk=(()=>{
   sync(meta){
    const id=++request;
    if(!meta||!enabled||unavailable){if(wrap)drop();return}
-   import('./inspect.js?v=23').then(mod=>{if(id===request)start(token,meta,mod)}).catch(()=>{if(id===request)fail()})
+   import('./inspect.js?v=24').then(mod=>{if(id===request)start(token,meta,mod)}).catch(()=>{if(id===request)fail()})
   }
  }
 })();
