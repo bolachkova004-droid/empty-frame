@@ -44,7 +44,7 @@ const objects=(()=>{
   ];
   const row=book[s.c];if(!row)return null;
   const [type,id,label,heading,line='',note='']=row;
-  return {type,id,label:t(label),heading:t(heading),line:t(line),note:t(note),c:s.c,done:!!(s.solved&gates[s.c]?.[1]),bit:gate(s)}
+  return {type,id,label:t((s.solved&gates[s.c]?.[1])?label:pockets[s.c]?.[1]||label),heading:t(heading),line:t(line),note:t(note),c:s.c,done:!!(s.solved&gates[s.c]?.[1]),bit:gate(s)}
  }
  return {get,gate}
 })();
@@ -65,7 +65,7 @@ function mountProp(pane,frame,spec,ready){
  const timer=setTimeout(stop,18000);
  dialog.addEventListener('close',stop,{once:true});
  if(!window.WebGL2RenderingContext){stop();return}
- import('./inspect.js?v=25').then(m=>disposed?null:m.inspect(canvas,stop,spec)).then(v=>{
+ import('./inspect.js?v=26').then(m=>disposed?null:m.inspect(canvas,stop,spec)).then(v=>{
   if(!v)return;
   if(disposed||!pane.isConnected){v.dispose();return}
   clearTimeout(timer);view=v;ready(view);
@@ -138,4 +138,75 @@ function openObject({dialog,spec,solve,t,tile,still}){
  }
  draw();
  mountProp(pane,frame,{...spec,still,t,onStep:advance,onPick:pick},v=>{viewer=v;if(v)draw()})
+}
+
+// Search the container first, then hand the recovered prop to the usual 3D viewer.
+const pockets={
+ 2:['bag','Open Bea’s bag|Открыть сумку Беа','Something’s buzzing under the scarf.|Под платком что-то вибрирует.','phone','Eve Rhodes'],
+ 5:['bag','Find Bea’s phone|Найти телефон Беа','The bank needs confirmation. Where did I put my phone?|Банк ждёт подтверждения. Куда я сунула телефон?','phone','BANK'],
+ 7:['drawer','Open Eve’s drawer|Открыть ящик Евы','Eve points to the desk. “May receipts. Behind the envelopes.”|Ева кивает на стол. «Квитанции за май. Под конвертами».','slip','MAY  /  05'],
+ 13:['bag','Look inside Mara’s bag|Заглянуть в сумку Мары','“My hands are covered in packing tape. Can you get that?”|«У меня руки в скотче. Достанешь телефон?»','phone','Felix'],
+ 15:['drawer','Check the bookshop drawer|Открыть ящик в книжном','“Mrs Bell left her card here. Cream paper, blue ink.”|«Миссис Белл оставила визитку. Кремовая бумага, синие чернила».','slip','Bell Books'],
+ 20:['drawer','Open the key drawer|Открыть ящик с ключами','Kit slides the drawer towards Liv. “The old keys are in a tin.”|Кит пододвигает ящик к Лив. «Старые ключи в жестяной коробке».','tin','K  /  17'],
+ 22:['bag','Pick up the phone|Достать телефон','A voice message. Bea’s phone is still in her bag.|Пришло голосовое. Телефон Беа остался в сумке.','phone','Dan']
+};
+function searchProp(args){
+ const {dialog,spec,t,still}=args;
+ const entry=pockets[spec.c];
+ if(!entry||spec.done)return openObject(args);
+ const [kind,title,clue,object,mark]=entry,bag=kind==='bag';
+ const shell=document.createElement('section');
+ shell.className='lab rummage '+kind+(still?' quiet':'');
+ shell.innerHTML='<header><span></span><button class="dismiss">×</button></header><div class="nest"><div class="lining"><button class="find"><span></span></button><button class="flap"></button><button class="tube"></button><button class="roundCase"></button></div><button class="lid"><span></span></button></div><div class="instruction" aria-live="polite"></div><footer><button class="secondary"></button></footer>';
+ const $=sel=>shell.querySelector(sel);
+ const desc=$('.instruction'),inside=$('.lining'),lid=$('.lid'),item=$('.find'),hint=$('footer button'),cover=$('.flap');
+ $('header span').textContent=t(title);
+ $('.dismiss').setAttribute('aria-label',t('Close|Закрыть'));
+ $('.dismiss').onclick=()=>dialog.close();
+ inside.hidden=true;item.hidden=true;
+ lid.firstChild.textContent=bag?'B R O A D W A Y':'Nº  04';
+ item.classList.add(object);item.firstChild.textContent=mark;
+ item.setAttribute('aria-label',t(object==='phone'?'Take the phone|Взять телефон':object==='tin'?'Take the tin|Взять коробку':'Take the paper|Взять бумагу'));
+ desc.textContent=t(bag?'Tap the gold clasp.|Нажми на золотую застёжку.':'Pull the drawer by its handle or tap it.|Потяни за ручку ящика или нажми на неё.');
+ hint.textContent=t('Hint|Подсказка');
+ hint.onclick=()=>{
+  const next=inside.hidden?lid:item.hidden?cover:item;
+  desc.textContent=t(next===lid?(bag?'Tap the clasp in the middle.|Нажми на застёжку в центре.':'Tap the brass handle.|Нажми на латунную ручку.'):next===cover?(bag?'Move the silk scarf.|Сдвинь шёлковый платок.':'Move the envelope.|Сдвинь конверт.'):object==='phone'?'Tap the screen.|Нажми на экран.':object==='tin'?'Open the tin.|Открой коробку.':'Pick up the cream paper.|Возьми кремовую бумагу.');
+  next.classList.add('glint');next.focus()
+ };
+ function movable(button,name,fn){
+  button.setAttribute('aria-label',t(name));
+  let start;
+  button.onpointerdown=e=>{start=[e.clientX,e.clientY];button.setPointerCapture(e.pointerId)};
+  const release=()=>{start=null;button.style.translate='';button.style.transition=''};
+  button.onpointercancel=button.onlostpointercapture=release;
+  button.onpointermove=e=>{
+   if(!start||still)return;
+   const clamp=v=>Math.max(-52,Math.min(52,v));
+   button.style.transition='none';
+   button.style.translate=button===lid?'0 '+Math.max(0,clamp(e.clientY-start[1]))+'px':clamp(e.clientX-start[0])+'px '+clamp(e.clientY-start[1])+'px'
+  };
+  button.onpointerup=e=>{
+   const moved=start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>15;
+   release();
+   if(moved){button.dataset.swipe=String(e.timeStamp);fn()}
+  };
+  button.onclick=e=>{if(!e.detail||!(e.timeStamp-Number(button.dataset.swipe)<250))fn()}
+ }
+ movable(lid,title,()=>{
+  lid.hidden=true;inside.hidden=false;desc.textContent=t(clue);cover.focus()
+ });
+ for(const [sel,name,reply] of [
+  ['.tube',bag?'Move lipstick|Сдвинуть помаду':'Move the pen|Сдвинуть ручку',bag?'The lipstick cap is loose. Luckily the lining is clean.|Колпачок слетел. Хорошо, что подкладка цела.':'A fountain pen. Blue ink on the cap.|Перьевая ручка. На колпачке синие чернила.'],
+  ['.roundCase',bag?'Move mirror|Сдвинуть зеркальце':'Move tape|Сдвинуть скотч',bag?'A pocket mirror. There’s nothing underneath.|Карманное зеркальце. Под ним пусто.':'Just a roll of tape.|Обычный скотч.']]){
+   const el=$(sel);movable(el,name,()=>{el.classList.toggle('aside');desc.textContent=t(reply)})
+ }
+ movable(cover,bag?'Move scarf|Сдвинуть платок':'Move envelope|Сдвинуть конверт',()=>{
+  cover.classList.remove('glint');cover.classList.add('aside');cover.disabled=true;item.hidden=false;
+  desc.textContent=t(object==='phone'?'The screen lights up. Tap to take the phone.|Экран загорелся. Нажми, чтобы достать телефон.':object==='tin'?'Something rattles inside. Open the tin.|Внутри что-то звякнуло. Открой коробку.':'A corner sticks out. Pull the paper free.|Виден уголок. Вытащи находку.');
+  item.focus()
+ });
+ item.onclick=()=>{if(dialog.open&&shell.isConnected){openObject(args);dialog.querySelector('.dismiss')?.focus()}};
+ dialog.replaceChildren(shell);dialog.showModal();dialog.scrollTop=0;lid.focus();
+ dialog.addEventListener('close',()=>shell.remove(),{once:true})
 }

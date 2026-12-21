@@ -42,7 +42,7 @@ function investigate({dialog,bit,t,tile,still,solve}){
   }
   timeout=setTimeout(fallback,13000);
   button('Inspect photos instead|Осмотреть по фото',fallback,true);
-  import('./inspect.js?v=25').then(m=>closed||loaded?null:m.inspect(canvas,fallback)).then(v=>{
+  import('./inspect.js?v=26').then(m=>closed||loaded?null:m.inspect(canvas,fallback)).then(v=>{
    if(!v)return;
    if(closed||loaded){v.dispose();return}
    clearTimeout(timeout);viewer=v;loaded=true;display()

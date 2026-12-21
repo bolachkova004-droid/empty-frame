@@ -579,7 +579,7 @@ export async function makeRoom(canvas,state,events){
  const phoneLight=new T.MeshBasicMaterial({map:phoneFace,toneMapped:false});
  const pointLight=new T.PointLight(0xffbace,0,.4);
  scene.add(pointLight);pointLight.position.set(-.22,.865,.695);
- function notify(age){
+ function vibrate(age){
   if(!phoneFace)return;
   const phone=state.c===2;
   const t=state.still?10:age;
@@ -593,11 +593,31 @@ export async function makeRoom(canvas,state,events){
  function replaceProp(prop){
   cameo.visible=contact.visible=!(prop==='key'&&caseFile)&&!(entrance&&['lock','silver'].includes(prop));
   if(!cameo.visible)return;
-  if(state.c===2)prop='eve';
+  if([2,5,13,22].includes(state.c))prop='satchel';
+  if([7,15,20].includes(state.c))prop='drawer';
   if(objKind===prop)return;objKind=prop;
   contact.scale.set(prop==='cup'?1:1.04,prop==='cup'?1.25:1,1);
   for(const child of [...cameo.children]){child.geometry.dispose();child.removeFromParent()}
-  if(prop==='cup'){
+  if(prop==='satchel'){
+   box(wine,0,.081,0,.296,.161,.113,.028,cameo);
+   box(hide,0,.118,.049,.289,.092,.032,.014,cameo);
+   box(gold,0,.078,.069,.056,.042,.008,.006,cameo);
+   box(wine,0,.078,.076,.031,.019,.008,.004,cameo);
+   ball(gold,0,.078,.082,.009,cameo);
+   for(const d of [-1,1]){
+    const handle=new T.CatmullRomCurve3([V(-.093,0,0),V(-.063,.055,0),V(0,.069,0),V(.063,.055,0),V(.093,0,0)]);
+    put(new T.TubeGeometry(handle,22,.006,8,false),wine,0,.161,d*.023,cameo);
+    ball(gold,d*.093,.16,.023,.011,cameo)
+   }
+   for(let j=-4;j<=4;j++)for(const d of [-1,1])
+    box(wine,.027*j,.119,.065,.0016,.083,.0016,0,cameo).rotation.z=d*.52;
+  }else if(prop==='drawer'){
+   box(darkWood,0,.059,0,.332,.118,.228,.006,cameo);
+   box(wood,0,.124,0,.346,.016,.236,.004,cameo);
+   box(wood,0,.061,.118,.306,.091,.022,.005,cameo);
+   box(gold,0,.061,.144,.105,.012,.013,.005,cameo);
+   for(const d of [-1,1])box(gold,.046*d,.061,.134,.012,.013,.022,0,cameo)
+  }else if(prop==='cup'){
    porcelain(0,0,0,cameo,1.05)
   }else if(prop==='lock'||prop==='silver'){
    box(darkWood,0,.013,0,.242,.026,.148,.014,cameo);
@@ -674,7 +694,7 @@ export async function makeRoom(canvas,state,events){
    if(shot==='case'||shot==='message'){
     const key=shot==='case',x=key?-.524:-.22,z=key?.578:.695;
     const r=key?Math.max(.63,.62/ratio):Math.max(.65,.39/ratio);
-    target.set(x,key?.831:.798,z-.006);
+    target.set(x,key?.831:.884,z-.006);
     focus.set(x+.143*r,target.y+.79*r,z+.61*r);
    }else{
     const x=shot==='bea'?-.66:shot==='liv'?.66:0;
@@ -723,7 +743,7 @@ export async function makeRoom(canvas,state,events){
   }
   camera.position.copy(eye);camera.lookAt(aim);
   const age=seconds-since,slide=stageGift(age);
-  notify(age);drift();
+  vibrate(age);drift();
   const mouth=age<voice.duration+.15?voice.amount(age-.15):-1;
   for(let j=0;j<suits.length;j++){
    const a=suits[j],start=.062+j*.11;

@@ -34,7 +34,7 @@ const walk=(()=>{
   set('.walkLeft','‹ '+(left[kind]||'К стойке'),spot<0);
   set('.walkMiddle',offset||spot||id>=0||shot?(current.standing?'К героям':'К столу'):'Общий план',spot===0&&id<0&&!shot&&!offset);
   set('.walkRight',(kind==='roof'?'К мосту':'К окну')+' ›',spot>0);
-  wrap.querySelector('.walkTip').textContent=spot===0&&id<0&&['lock','silver'].includes(current.prop)?'Коснись ручки двери':shot==='case'?'Коснись ключа':shot==='message'?'Коснись экрана телефона':shot==='bea'&&current.c===0&&club.querySelector('[data-do=next]')?'Коснись коробочки':id>=0?names[id]:spot<0&&['lock','silver'].includes(current.prop)?'Коснись дверной ручки':spot?stage.querySelector('.tag').textContent:current.c===0&&current.first?(current.beat===0?'Потяни сцену · 1× приближает':'Коснись лица или чашки'):stage.querySelector('.tag').textContent
+  wrap.querySelector('.walkTip').textContent=spot===0&&id<0&&['lock','silver'].includes(current.prop)?'Коснись ручки двери':shot==='case'?'Коснись ключа':shot==='message'?'Коснись сумки Беа':shot==='bea'&&current.c===0&&club.querySelector('[data-do=next]')?'Коснись коробочки':id>=0?names[id]:spot<0&&['lock','silver'].includes(current.prop)?'Коснись дверной ручки':spot?stage.querySelector('.tag').textContent:current.c===0&&current.first?(current.beat===0?'Потяни сцену · 1× приближает':'Коснись лица или чашки'):stage.querySelector('.tag').textContent
  }
  function inspect(){
   const target=club.querySelector('.go[data-do="investigate"],.go[data-do="object"],[data-do="inspect"]')||club.querySelector('[data-do="object"],[data-do^="zoom"]');
@@ -89,7 +89,7 @@ const walk=(()=>{
   sync(meta){
    const id=++request;
    if(!meta||!enabled||unavailable){if(wrap)drop();return}
-   import('./inspect.js?v=25').then(mod=>{if(id===request)start(token,meta,mod)}).catch(()=>{if(id===request)fail()})
+   import('./inspect.js?v=26').then(mod=>{if(id===request)start(token,meta,mod)}).catch(()=>{if(id===request)fail()})
   }
  }
 })();

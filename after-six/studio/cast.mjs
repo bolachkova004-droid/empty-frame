@@ -109,11 +109,15 @@ export function actor(parent,i,texture,clothMap,standing=false){
  outfit.map=textile;outfit.roughness=wool?.88:i===0?.37:i===3?.46:.73;
  const edge=rgb([0x541328,0x174838,0x301826,0xbb6d16,0x112f34,0x42192a,0x4c3b27][i],.59);
  edge.map=textile;
- const coatW=male?1.14:1;
+ const coatW=[.96,1.015,.98,1.065,1.21,1.15,.975][i];
+ const waist=[.98,1.02,.92,1.09,1.18,1.09,1][i];
+ const cut=male?.94:1;
  const section=[[.018,.151,.113,0],[.12,.129,.101,0],[.18,.131,.108,0],[.265,.158,.131,.012],[.306,.164,.125,.01],[.357,.175,.1,.004],[.387,.185,.092,0],[.407,.163,.085,-.002],[.427,.111,.072,-.002],[.445,.061,.059,0],[.461,.048,.045,0],[.482,.044,.044,0],[.515,.045,.045,0],[.57,.052,.045,.004]];
  function envelope(y){
   const [,r,z,o]=sample(section,y);
-  return [r*(y>.445?size:coatW),z,o]
+  const taper=ease((y-.14)/.24);
+  const width=waist+(coatW-waist)*taper;
+  return [r*(width+(size-width)*ease((y-.404)/.048)),z*(cut+.045*waist),o*cut]
  }
  function frontZ(y,x){
   const [r,z,o]=envelope(y);
@@ -262,14 +266,15 @@ export function actor(parent,i,texture,clothMap,standing=false){
  function pose(step,turn,sway,breath){
   const shift=step*.32,lead=i%2?-1:1;
   const stride=sin(step*pi*2);
-  body.position.set(sway+.022*stride,height+breath-.024*stride**2,-.32+shift);
+  body.position.set(sway-.031*lead*stride,height+breath-.013*stride**2,-.32+shift);
   body.rotation.y=turn;
-  body.rotation.z=-sway*.93;
+  body.rotation.z=-sway*.86+.028*lead*stride;
   for(const {thigh,shin,foot,d} of legs){
    // Feet remain planted while the opposite foot advances.
    const f=ease((step-(d===lead?0:.46))/.54);
    const z=-.32+.32*f+.043*d*lead;
-   foot.position.set(.103*d,.05*sin(pi*f),z);
+   foot.position.set((.095+(male?.029:0)+.012*cos(i))*d,.057*sin(pi*f),z);
+   foot.rotation.x=.16*sin(2*pi*f);
    foot.rotation.y=d*.13+turn*.42;
    hip.set(.079*d+body.position.x,body.position.y-.035,body.position.z);
    ankle.copy(foot.position);ankle.y+=.078;
@@ -283,29 +288,37 @@ export function actor(parent,i,texture,clothMap,standing=false){
 
  const arms=[];
  for(let d of [-1,1]){
-  const shoulder=[d*.15*coatW,.373,.027],elbow=[d*.224*size,.245-(male?.04:0),.228];
+  const shoulder=[d*.153*coatW,.369,.013],elbow=[d*(standing?.212:.223)*size,.245-(male?.04:0),standing?.25:.228];
   const sleeve=i===0?tone:outfit,tailored=i!==0;
-  oval(body,sleeve,...shoulder,.054,.051,.061);
+  oval(body,sleeve,...shoulder,.056*size,.052,.066);
+  if(tailored)curve(body,edge,[[d*.076,.432,.006],[d*.13*coatW,.418,.016],[d*.163*coatW,.418,.024],[d*.198*coatW,.391,.039]],.0015);
   const upper=group(body,...shoulder);
   const local=elbow.map((v,k)=>v-shoulder[k]);
-  limb(upper,sleeve,[0,0,0],local,[[0,.041],[.16,.045],[.45,.049],[.74,.057],[1,.054]],tailored);
+  limb(upper,sleeve,[0,0,0],local,[[0,.04],[.13,.043],[.34,.046],[.59,.053],[.79,.059],[1,.055]],tailored);
   oval(upper,sleeve,...local,.042,.042,.044);
   const arm=group(upper,...local);
   arm.rotation.y=-d*.68;
-  limb(arm,sleeve,[0,0,0],[0,0,.218],[[0,.029],[.15,.032],[.4,.036],[.76,.045],[1,.041]],tailored);
+  limb(arm,sleeve,[0,0,0],[0,0,.218],[[0,.028],[.14,.029],[.4,.035],[.71,.045],[.88,.044],[1,.039]],tailored);
   segment(arm,i===0?gold:i===4?ivory:edge,[0,0,.192],[0,0,.219],.036,.031);
   if(i!==0)for(let k=0;k<2;k++)oval(arm,i===4?pearl:gold,d*.018,.028,.182-k*.012,.004,.004,.004);
   const palm=hand(arm,tone,d,nail);palm.position.z=.218;
   if((i===0||i===3||i===5)&&d===1)mesh(palm,gold,new T.TorusGeometry(.0092,.0014,5,12),.009,0,.058)
-  arms.push({arm,palm,d,upper});if(standing)continue;
-  segment(root,dark,[.087*d,.556,0],[.106*d,.55,.374],.097,.076);
-  segment(root,dark,[.106*d,.55,.37],[.103*d,.094,.432],.069,.037);
-  oval(root,dark,.104*d,.072,.48,.054,.051,.126)
+  arms.push({arm,palm,d,upper,drive:0,turn:0,roll:0});if(standing)continue;
+  const knee=[(.079+(male?.048:0))*d+.028*sin(i*2),.53,.357+.016*d];
+  const ankle=[(.083+(male?.056:0))*d+.042*sin(i*2),.078,.39+.054*d*cos(i+1)];
+  limb(root,trousers,[.081*d,.536,0],knee,[[0,.066],[.34,.079],[.75,.091],[1,.094]],true);
+  oval(root,trousers,...knee,.068,.071,.07);
+  limb(root,trousers,knee,ankle,[[0,.041],[.18,.042],[.45,.049],[.69,.062],[.86,.059],[1,.066]],false);
+  const boot=group(root,ankle[0],0,ankle[2]);
+  boot.rotation.y=.15*d;
+  oval(boot,shoe,0,.051,.049,.051,.041,.117);
+  oval(boot,jet,0,.022,.053,.052,.016,.119);
+  segment(boot,shoe,[0,.02,-.018],[0,.113,-.018],.045,.047)
  }
- if(!standing)oval(root,dark,0,.552,0,.173,.082,.14);
+ if(!standing)oval(root,trousers,0,.552,0,.174,.086,.14);
  const phase=i*1.73+.5;
  const style=[.62,.96,.78,1.05,.51,.75,.34][i];
- let look=0,tilt=0,lean=0,down=0,talk=0,smile=0,brow=0,glance=0;
+ let spine=0,balance=0,look=0,tilt=0,lean=0,down=0,talk=0,smile=0,brow=0,glance=0;
  function animate(time,direction,age,mouth,dt,still,slide,step=1){
   const t=still?0:time;
   const {speaks,lag,side,attention,mood,looksDown,reacts,nod,push}=direction;
@@ -333,35 +346,52 @@ export function actor(parent,i,texture,clothMap,standing=false){
    look+.017*sin(.85*t+phase),tilt+.015*sin(.81*t+phase)+(i===1?-.038:i===3?.036:0));
   const blink=still?0:Math.pow(Math.max(0,cos(t*(1.13+i*.057)+phase)),166);
   actFace(still||!active?0:mouth*talk,blink,smile,brow,glance);
+  spine=follow(spine,look*(standing?.54:.27),2.85);
+  balance=follow(balance,(speaks?.015:-.012)*(i%2?1:-1)+.022*look,2.1);
+  if(!standing){
+   body.rotation.y=spine;head.rotation.y-=spine*.74;
+   body.rotation.z=-balance*.75;body.position.x=balance*.65
+  }
   if(standing){
-   const sway=.013*sin(t*.97+phase)+.014*look;
-   pose(step,look*.61,sway,.0026*sin(t*1.72+phase));
-   head.rotation.y-=look*.45;
+   const sway=balance+.013*sin(t*.97+phase)+.014*look;
+   pose(step,spine+.036*sin(2*pi*step),sway,.0026*sin(t*1.72+phase));
+   head.rotation.y-=spine*.79;
    head.rotation.x-=.036;
   }
-  for(const {arm,palm,d,upper} of arms){
+  for(const rig of arms){
+   const {arm,palm,d,upper}=rig;
    const leadArm=d===([1,-1,1,-1,1,-1,-1][i]);
    const pulse=still?0:ease((a-.1)/.51)*(1-ease((a-1.09)/.73));
    const second=still?0:ease((a-1.93)/.56)*(1-ease((a-2.66)/.72));
    const gesture=style*emphasis*(leadArm?pulse+.5*second:.16*pulse+.26*second);
    const shift=i===1&&d===1?slide:0;
-   const wave=(push?0:gesture)*talk;
+   // Lead with the upper arm, then follow through at the elbow and wrist.
+   const damp=(x,y,k)=>still?0:x+(y-x)*(1-Math.exp(-dt*k));
+   const response=reacts&&!speaks&&leadArm?.115*pulse:0;
+   rig.drive=damp(rig.drive,(push?0:gesture)*talk+response,8);
+   rig.turn=damp(rig.turn,rig.drive,11);
+   rig.roll=damp(rig.roll,rig.turn,9);
+   const wave=rig.turn;
+   upper.rotation.x=-.19*rig.drive;
+   upper.rotation.z=d*(.117*rig.drive+.009*sin(t*1.35+phase));
+   upper.position.y=.369+.012*rig.drive+.002*sin(t*1.42+phase);
+   
    arm.rotation.order='YXZ';
    arm.rotation.x=.031-lean-wave-.068*shift;
    arm.rotation.y=-d*(.52-.26*wave)+shift*.939;
-   palm.rotation.z=-d*(1.91*wave+.91*shift);
-   palm.rotation.x=.28*wave-.11*shift;
-   palm.rotation.y=.23*d*wave;
+   palm.rotation.z=-d*(1.91*rig.roll+.91*shift);
+   palm.rotation.x=.28*rig.roll-.11*shift;
+   palm.rotation.y=.23*d*rig.roll;
    if(standing){
     const swing=sin(2*pi*step)*d*(i%2?1:-1);
     const rest=(leadArm?[.72,.15,.44,.03,.24,.63,.36][i]:[.06,.02,.28,.46,.04,.06,.12][i])+.046*sin(t*1.17+phase+d);
     const fold=(leadArm?[0,.89,0,.62,0,0,.49][i]:[0,0,.38,0,.67,0,0][i])*step*(1-Math.min(1,1.8*wave));
-    upper.rotation.x=(male?.91:1.034)-.36*wave+.21*swing-.12*rest;
+    upper.rotation.x=(male?.964:1.08)-.36*rig.drive+.21*swing-.12*rest;
     upper.rotation.z=-d*(.07+.024*cos(t+phase)-.19*wave-.09*fold);
     arm.rotation.x=.46-rest-1.42*wave-.22*down-1.11*fold;
     arm.rotation.y=-d*(.29+rest*.54+.41*wave+.73*fold);
-    palm.rotation.z=-d*(1.1+.71*wave+.57*fold);
-    palm.rotation.x=.04+.16*wave
+    palm.rotation.z=-d*(1.1+.71*rig.roll+.57*fold);
+    palm.rotation.x=.04+.16*rig.roll
    }
   }
  }
