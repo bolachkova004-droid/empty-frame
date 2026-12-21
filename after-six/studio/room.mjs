@@ -8,7 +8,7 @@ import {actor} from './cast.mjs';
 const V=(...a)=>new T.Vector3(...a),pi=Math.PI,clamp=T.MathUtils.clamp;
 const files={},loader=new T.TextureLoader();
 function load(name){
- if(!files[name])files[name]=(name==='boot'?new GLTFLoader().loadAsync('studio/boot.glb?v=28'):name==='key'?new GLTFLoader().loadAsync('studio/key.glb?v=18'):name==='ensemble'?loader.loadAsync('studio/ensemble.webp?v=22'):name==='booth'?new GLTFLoader().loadAsync('studio/booth.glb?v=20'):loader.loadAsync('art/'+name+'.webp')).catch(err=>{delete files[name];throw err});
+ if(!files[name])files[name]=(name==='boot'?new GLTFLoader().loadAsync('studio/boot.glb?v=30'):name==='key'?new GLTFLoader().loadAsync('studio/key.glb?v=18'):name==='ensemble'?loader.loadAsync('studio/ensemble.webp?v=22'):name==='booth'?new GLTFLoader().loadAsync('studio/booth.glb?v=20'):loader.loadAsync('art/'+name+'.webp')).catch(err=>{delete files[name];throw err});
  return files[name]
 }
 const stageMap=['cafe','cafe','cafe','cafe','cafe','hall','hall','hall','studio','studio','studio','floral','floral','move','books','books','books','books','floral','jazz','jazz','home','home','home','loft','books','loft','roof','roof','gallery','gallery','gallery'];

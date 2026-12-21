@@ -17,7 +17,11 @@ const data=[
 function edges(rows,y){
  let j=1;while(j<rows.length-1&&y>rows[j][0])j++;
  const a=rows[j-1],b=rows[j],t=clamp((y-a[0])/(b[0]-a[0]),0,1);
- return [a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]
+ const slope=(j,k)=>{
+  const p=rows[Math.max(j-1,0)],q=rows[Math.min(j+1,rows.length-1)];
+  return (q[k]-p[k])/(q[0]-p[0])
+ };
+ return [1,2].map(k=>a[k]+(b[k]-a[k])*t*t*(3-2*t)+t*(1-t)*(b[0]-a[0])*((1-t)*slope(j-1,k)-t*slope(j,k)))
 }
 function surface(p,mat,w,h,fn,wrap=false){
  const pos=[],uv=[],ix=[];
@@ -38,63 +42,76 @@ function morph(o,coords){
  geo.morphAttributes.position=coords.map(a=>new T.Float32BufferAttribute(a,3));
  o.updateMorphTargets()
 }
-export function portrait(head,i,map,metal,oval,mesh,curve,rgb){
+export function portrait(head,i,map,metal,oval,mesh,curve,rgb,tone){
  const parts=[];
  const [cx,ey,nose,lip,chin,dx,half,unit,rows]=data[i];
  const uv=(x,y)=>[(i%4+clamp(x,4,439)/443.5)/4,1-((i>>2)+clamp(y,4,439)/443.5)/2];
  const point=(x,y,z)=>[(x-cx)*unit,(chin-y)*unit,z*unit];
  const mat=new T.MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,emissiveIntensity:.42,color:0xdfdbd9,roughness:.72,side:T.DoubleSide});
- const hair=rgb(palette[i],.58);
+ const hair=rgb(palette[i],.56);
+ const friend=i<4;
  const width=i===4||i===5?125:114;
  // The cheek plane rolls back at the temples. The mouth is cut into two independent rows.
  function depth(x,y){
   const u=x-cx,ax=Math.abs(u),a=Math.max(0,ax-width);
   const dome=1-g(Math.max(0,147-y),108);
   const face=107-46*(Math.min(1,ax/width)**2.1)-a*.5-41*dome;
-  const cheek=7*g(ax-65,31)*g(y-ey-53,34);
+  const cheek=(friend?[8,10,9,10][i]:7)*g(ax-65,31)*g(y-ey-49,34);
+  const temple=friend?5*g(ax-98,22)*g(y-ey,35):0;
   const brow=7*g(y-ey+32,20)*g(ax-55,42),orbit=8*g(ax-dx,36)*g(y-ey,18);
   const bridge=g(u,18)*(20*g(y-nose+35,48)+24*g(y-nose+2,15))+9*g(ax-16,14)*g(y-nose-4,9);
   const lips=g(u,46)*(8*g(y-lip,30)+5*g(y-lip+9,6)+6*g(y-lip-10,7));
   const jaw=4*g(y-chin+22,21)-29*g(y-chin-10,20);
-  return face+cheek+bridge+lips+jaw+brow-orbit
+  const philtrum=friend?(1.9*g(ax-7,4)-1.4*g(u,5))*g(y-nose-23,9):0;
+  const chinPad=friend?4*g(y-chin+17,18)*g(u,40)-3*g(y-lip-21,8)*g(u,31):0;
+  return face+cheek+bridge+lips+jaw+brow-orbit+philtrum+chinPad-temple
  }
  const seam=x=>lip-(i===3?8:i===4?4:2)*Math.min(1,((x-cx)/half)**2)+1.4*g(x-cx,8);
  // Position the mouth interior behind the lip edge even when looking from one side.
  const inside=rgb(0x390e12,.9),enamel=rgb(0x987261,.76);
  for(const upper of [true,false]){
   const open=[],smile=[],brows=[],gaze=[],vertical=[],squeeze=[];
-  const face=surface(head,mat,48,upper?43:15,(u,v)=>{
+  const face=surface(head,mat,friend?68:48,upper?(friend?64:43):18,(u,v)=>{
    const y=upper?2+(lip-2)*v:lip+(chin-lip)*v;
    const [l,r]=edges(rows,y);
    const x=l+(r-l)*(.5+.5*sin((u-.5)*pi)),d=x-cx;
    const yy=y+(seam(x)-lip)*g(y-lip,30);
+   const rounded=friend?yy-11*g(x-cx,59)*g(yy,22):yy;
    const z=depth(x,yy),weight=Math.max(0,1-(d/half)**2);
-   const delta=weight*(upper?-3*g(y-lip,18):15*g(y-lip,37)+4*g(y-chin,30));
-   open.push(...point(x,yy+delta,z-Math.abs(delta)*.09));
+   const delta=weight*(upper?-2.8*g(y-lip,18):12.6*g(y-lip,37)+3*g(y-chin,30));
+   open.push(...point(x,rounded+delta,z-Math.abs(delta)*.09));
    const rise=g(Math.abs(d)-half,22)*g(y-lip,23);
-   smile.push(...point(x+Math.sign(d)*rise*2.7,yy-rise*8,z+rise));
+   smile.push(...point(x+Math.sign(d)*rise*2.7,rounded-rise*8,z+rise));
    const socket=g(Math.abs(d)-dx,31);
    const arch=socket*g(yy-ey+35,16)*(d>0?8:5);
-   brows.push(...point(x,yy-arch,z+arch*.14));
+   brows.push(...point(x,rounded-arch,z+arch*.14));
    const focus=g(Math.abs(d)-dx,16)*g(yy-ey,10);
-   gaze.push(...point(x+4.1*focus,yy,z));
-   vertical.push(...point(x,yy-5.3*focus,z));
+   gaze.push(...point(x+4.1*focus,rounded,z));
+   vertical.push(...point(x,rounded-5.3*focus,z));
    const lift=socket*g(yy-ey-17,12);
-   squeeze.push(...point(x,yy-2.1*lift,z+.75*lift));
-   return [...point(x,yy,z),...uv(x,yy)]
+   squeeze.push(...point(x,rounded-2.1*lift,z+.75*lift));
+   const inset=friend&&yy<95?Math.sign(d)*Math.pow(Math.abs(2*u-1),3)*10:0;
+   return [...point(x,rounded,z),...uv(x-inset,yy)]
   });
   morph(face,[open,smile,brows,gaze,vertical,squeeze]);parts.push(face)
  }
  function mouthSurface(m,h,z){
   const o=surface(head,m,16,2,(u,v)=>{
    const x=cx+(2*u-1)*half,y=seam(x);
-   const crown=m===enamel?4.5*Math.pow(Math.abs(2*u-1),2)+.32*cos(u*38):0;return point(x,y-5+h*v-crown,depth(x,y)-z)
+   const crown=m===enamel?4.5*Math.pow(Math.abs(2*u-1),2)+.32*cos(u*38):0;return point(x,y-5+h*v-crown,Math.min(depth(x,y)-z,depth(x,y-5+h*v-crown)-3.5))
   });o.castShadow=false
  }
- mouthSurface(inside,26,5);mouthSurface(enamel,7.1,3.8);
- const lids=[];
+ mouthSurface(inside,21,5);mouthSurface(enamel,7.1,3.8);
+ const lids=[],sparkles=[];
+ const glint=new T.MeshBasicMaterial({color:0xfff9e5});
+ const lash=rgb(0x26171b,.75);
  for(const side of [-1,1]){
   const center=cx+side*dx;
+  if(friend){
+   const star=oval(head,glint,0,0,0,.00064,.00058,.00055);
+   star.userData.live=true;star.castShadow=false;star.receiveShadow=false;
+   sparkles.push({star,x:center-3.8})
+  }
   const lidPoints=[];
   const lid=surface(head,mat,18,5,(u,v)=>{
    const local=(u*2-1),x=center+local*(i===5?26:29),amplitude=1-local*local;
@@ -104,7 +121,18 @@ export function portrait(head,i,map,metal,oval,mesh,curve,rgb){
    const sy=y+v*1.6;
    return [...point(x,sy,depth(x,sy)-3),...uv(x,y-8+9*v)]
   });
-  morph(lid,[lidPoints]);lid.castShadow=false;lids.push(lid)
+  morph(lid,[lidPoints]);lid.castShadow=false;lids.push(lid);
+  if(friend){
+   const close=[];
+   const liner=surface(head,lash,22,2,(u,v)=>{
+    const a=2*u-1,x=center+a*29,k=1-a*a;
+    const y=ey-2.7*side*a-11*k+v*(1.9+.9*side*a)*k;
+    const q=y+19*k;
+    close.push(...point(x,q,depth(x,q)+3.6));
+    return point(x,y,depth(x,y)+2)
+   });
+   morph(liner,[close]);liner.castShadow=false;lids.push(liner)
+  }
  }
  const crownHeight=(chin-1)*unit;
  const cap=oval(head,hair,0,crownHeight-.102,-.019,.079,.089,.08);
@@ -121,16 +149,85 @@ export function portrait(head,i,map,metal,oval,mesh,curve,rgb){
  ][i];
  for(const d of [-1,1]){
   const lo=locks[0][0],hi=locks.at(-1)[0];
-  const wing=surface(head,mat,13,30,(u,v)=>{
+  const wing=surface(head,mat,17,48,(u,v)=>{
    const y=lo+(hi-lo)*v,l=d<0?0:1;
    const outer=edges(locks,y)[l],edge=edges(rows,y)[l];
    const start=d<0?Math.max(outer,edge+3):Math.min(outer,edge-3);
-   const angle=u*pi*.84,tx=start+(outer-start)*Math.min(1,sin(Math.min(angle,pi/2)));
-   const x=start+(outer-start)*sin(angle);
+   const angle=u*pi*.84;
+   const safe=friend&&i!==3?outer-d*(i===1?14:10):outer;
+   const tx=start+(safe-start)*sin(Math.min(angle,pi/2));
+   const flare=friend?sin(pi*v)*sin(angle)*(.9*cos(27*v+3*u)+1.4*cos(16*v+4*u)):0;
+   const x=start+(outer-start)*sin(angle)+d*flare;
    const z=(depth(start,y)+1)*cos(angle)+sin(angle)*9+sin(u*pi)*2.1*cos(28*u+v*4);
    return [...point(x,y,z),...uv(tx,y)]
   });
   wing.castShadow=false
+ }
+ if(friend){
+  // The inward cheek return closes the gap behind the jaw at oblique angles.
+  for(const d of [-1,1]){
+   const j=d<0?0:1;
+   const jaw=surface(head,mat,14,24,(u,v)=>{
+    const y=ey-17+(chin-ey+16)*v,x=edges(rows,y)[j];
+    const q=depth(x,y),span=sin(pi*u);
+    return [...point(x+(cx-x)*u*.59+d*span*10,y-19*u,q-(q+51)*u),...uv(x-d*(2+u*5),y)]
+   });
+   jaw.castShadow=false;
+   if(i===1||i===3){
+    const base=V(d*.070,.087,.021);
+    oval(head,tone,base.x,base.y,base.z,.012,.024,.011).rotation.z=-d*.19;
+    const helix=[];
+    for(let n=0;n<12;n++){
+     const a=-.8+3.9*n/11;
+     helix.push([d*(.071+.0094*cos(a)),.086+.020*sin(a),.03+.0023*cos(a)])
+    }
+    curve(head,tone,helix,.00185)
+   }
+  }
+  // Tapered locks pick up the hue and grain of each character's portrait.
+  // Three control points are in portrait coordinates, with depth in the same units.
+  const cuts=[
+   [[289,64,233,-4,120,53],[279,40,208,-31,131,41],[304,63,346,75,378,173],[157,41,98,57,79,157],[100,103,-21,191,93,275],[81,156,-12,224,47,306],[70,218,-7,316,110,339],[351,93,428,170,380,272],[377,132,463,256,351,332],[393,221,447,306,330,354]],
+   [[247,31,196,-48,144,31],[207,52,146,-9,93,84],[161,38,77,32,89,160],[109,87,28,125,108,205],[139,58,87,117,101,178],[304,55,375,65,363,198],[336,55,408,103,351,167],[319,74,360,-9,242,5],[266,26,174,31,141,147],[285,40,256,45,208,110],[308,48,344,69,340,155]],
+   [[266,31,218,-32,145,35],[176,17,71,37,48,276],[144,26,49,80,54,313],[122,59,25,142,58,323],[87,119,38,286,99,360],[89,147,32,296,119,375],[300,32,386,58,401,285],[335,77,409,186,382,346],[348,139,407,278,359,364],[322,57,384,215,340,368]],
+   [[219,15,144,-11,123,128],[275,22,318,22,334,138],[201,15,115,31,116,132],[277,6,329,56,333,153]]
+  ][i];
+  const accents=rgb([0x74422b,0xa04d2c,0x3c2330,0x302020][i],.52);
+  const pink=i===2?rgb(0xb62256,.55):null;
+  cuts.forEach(([ax,ay,bx,by,ex,ey2],k)=>{
+   for(let strand=0;strand<3;strand++){
+    const strandMat=i===2&&k===9?pink:strand===1?accents:hair;
+    const w=strand===0?2.45:strand===1?.92:.43;
+    surface(head,strandMat,4,22,(u,v)=>{
+     const q=1-v,m=2*q*v,edge=2*u-1;
+     const x=q*q*ax+m*bx+v*v*ex+(strand-1)*3.2;
+     const y=q*q*ay+m*by+v*v*ey2+3*sin(pi*v*2+k)*strand;
+     const dx=q*(bx-ax)+v*(ex-bx),dy=q*(by-ay)+v*(ey2-by);
+     const taper=Math.pow(sin(pi*v),.55);
+     const offset=w*taper*edge/Math.max(1,Math.hypot(dx,dy));
+     const z=depth(x,y)+taper*(2.7+strand+1.6*(1-edge*edge))-1;
+     return point(x+dy*offset,y-dx*offset,z)
+    }).castShadow=false
+   }
+  });
+  if(i===3){
+   // A halo of small irregular curls breaks up the bun silhouette.
+   for(let k=0;k<23;k++){
+    const a=2*pi*k/23,pts=[];
+    for(let j=0;j<=11;j++){
+     const q=j*pi/5.5;
+     pts.push([-.015+(.081+.009*sin(q))*cos(a)+.008*cos(q),
+      crownHeight+.026+(.068+.008*sin(q))*sin(a)+.007*cos(q),-.016+.012*sin(q+a)])
+    }
+    curve(head,k%5?hair:accents,pts,.00125)
+   }
+  }
+ }
+
+ if(i===0||i===2){
+  // Dark curved underlayers close the ends of the bob behind the ears.
+  const nape=oval(head,hair,0,.062,-.026,i===0?.092:.079,.061,.052);
+  nape.castShadow=false
  }
  // Accessories are true 3D meshes attached to the head, not part of the skin map.
  if(i===3||i===4){
@@ -174,6 +271,10 @@ export function portrait(head,i,map,metal,oval,mesh,curve,rgb){
  }
  return (opening,blink,smile,brow,gaze,vertical=0,squeeze=0)=>{
   for(const o of parts){o.morphTargetInfluences[0]=opening;o.morphTargetInfluences[1]=smile;o.morphTargetInfluences[2]=brow;o.morphTargetInfluences[3]=gaze*(1-blink);o.morphTargetInfluences[4]=vertical*(1-blink);o.morphTargetInfluences[5]=squeeze}
-  for(const o of lids)o.morphTargetInfluences[0]=blink
+  for(const o of lids)o.morphTargetInfluences[0]=blink;
+  for(const {star,x} of sparkles){
+   const px=x+gaze*3.1,py=ey-3.6-vertical*4.4;
+   star.position.set(...point(px,py,depth(px,py)+2.5));star.visible=blink<.36
+  }
  }
 }

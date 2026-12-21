@@ -88,3 +88,34 @@ test('The four friends keep their own proportions and reach the tabletop when se
  }
  assert.equal(heights.size,4)
 });
+
+test('Each finger flexes with its own nail and the supporting foot stays grounded',()=>{
+ const scene=new T.Scene(),map=new T.Texture(),point=new T.Vector3();
+ for(let id=0;id<4;id++){
+  const a=actor(scene,id,map,null,true);
+  const [direction]=direct({c:29,cue:'29-1',actor:id,beat:1},[a]);
+  for(let f=0;f<=60;f++){
+   a.animate(f/30,direction,f/30,.47,1/30,false,0,f/60);
+   assert.ok(a.legs.some(({foot})=>Math.abs(foot.position.y)<1e-6));
+  }
+  for(const hand of a.hands){
+   const skin=hand.getObjectByName('Digits'),nails=hand.getObjectByName('Nails');
+   assert.equal(skin.morphTargetInfluences,nails.morphTargetInfluences);
+   assert.equal(new Set(skin.morphTargetInfluences).size,5);
+   for(const mesh of [skin,nails]){
+    const count=mesh.geometry.attributes.position.count/5;
+    for(let k=0;k<5;k++){
+     const target=mesh.geometry.morphAttributes.position[k];
+     let moved=0;
+     for(let j=0;j<count*5;j++){
+      point.fromBufferAttribute(target,j);
+      const delta=point.distanceTo(new T.Vector3().fromBufferAttribute(mesh.geometry.attributes.position,j));
+      if(Math.floor(j/count)===k)moved=Math.max(delta,moved);
+      else assert.ok(delta<1e-7)
+     }
+     assert.ok(moved>.003)
+    }
+   }
+  }
+ }
+});
