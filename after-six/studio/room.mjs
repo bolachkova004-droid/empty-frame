@@ -8,7 +8,7 @@ import {actor} from './cast.mjs';
 const V=(...a)=>new T.Vector3(...a),pi=Math.PI,clamp=T.MathUtils.clamp;
 const files={},loader=new T.TextureLoader();
 function load(name){
- if(!files[name])files[name]=(name==='key'?new GLTFLoader().loadAsync('studio/key.glb?v=18'):name==='ensemble'?loader.loadAsync('studio/ensemble.webp?v=22'):name==='booth'?new GLTFLoader().loadAsync('studio/booth.glb?v=20'):loader.loadAsync('art/'+name+'.webp')).catch(err=>{delete files[name];throw err});
+ if(!files[name])files[name]=(name==='boot'?new GLTFLoader().loadAsync('studio/boot.glb?v=28'):name==='key'?new GLTFLoader().loadAsync('studio/key.glb?v=18'):name==='ensemble'?loader.loadAsync('studio/ensemble.webp?v=22'):name==='booth'?new GLTFLoader().loadAsync('studio/booth.glb?v=20'):loader.loadAsync('art/'+name+'.webp')).catch(err=>{delete files[name];throw err});
  return files[name]
 }
 const stageMap=['cafe','cafe','cafe','cafe','cafe','hall','hall','hall','studio','studio','studio','floral','floral','move','books','books','books','books','floral','jazz','jazz','home','home','home','loft','books','loft','roof','roof','gallery','gallery','gallery'];
@@ -47,7 +47,7 @@ function mergeStatic(group,direct=false,zones=false){
 }
 export async function makeRoom(canvas,state,events){
  const {kind,standing,skyline,ids}=setting(state.c,state.path);
- const [booth,city,cherry,leather,atlas,caseFile,prints]=await Promise.all([standing?null:load('booth'),load(skyline),materialSet('cherry'),materialSet('leather'),load('ensemble'),(kind==='cafe'||kind==='floral')?load('key').catch(()=>null):null,['studio','gallery'].includes(kind)?Promise.all(['bryant','fifth','bridge'].map(load)):null]);
+ const [booth,city,cherry,leather,atlas,caseFile,prints,boot]=await Promise.all([standing?null:load('booth'),load(skyline),materialSet('cherry'),materialSet('leather'),load('ensemble'),(kind==='cafe'||kind==='floral')?load('key').catch(()=>null):null,['studio','gallery'].includes(kind)?Promise.all(['bryant','fifth','bridge'].map(load)):null,load('boot').catch(()=>null)]);
  if(!canvas.isConnected||!events.current())return null;
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power',alpha:false});
  renderer.setPixelRatio(Math.min(1.6,devicePixelRatio||1));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -508,7 +508,7 @@ export async function makeRoom(canvas,state,events){
  const tex=atlas.clone();tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
  const suits=ids.map((n,j)=>{
 
-  const a=actor(scene,n,tex,cloth,standing);
+  const a=actor(scene,n,tex,cloth,standing,boot?.scene);
   for(const upper of a.upperArms)mergeStatic(upper,true);
   mergeStatic(a.head);for(const hand of a.hands){mergeStatic(hand,true);for(const joint of hand.userData.joints)mergeStatic(joint,true)}
   for(const arm of a.forearms)mergeStatic(arm,true);
@@ -876,7 +876,7 @@ export async function makeRoom(canvas,state,events){
   mirrors?.dispose();environment?.dispose();
   const garbage=new Set([phoneLight,glass,cloth,timber,sky,coffeeMat,roast,...(cherry||[]),...(leather||[])]);
   if(phoneFace)garbage.add(phoneFace);
-  scene.traverse(o=>{if(o.geometry&&!o.isSprite)garbage.add(o.geometry);if(o.material){garbage.add(o.material);if(o.material.map)garbage.add(o.material.map)}});
+  scene.traverse(o=>{if(o.skeleton)garbage.add(o.skeleton);if(o.geometry&&!o.isSprite)garbage.add(o.geometry);if(o.material){garbage.add(o.material);if(o.material.map)garbage.add(o.material.map)}});
   scene.traverse(o=>{if(o.isMesh&&o.material?.normalMap)garbage.add(o.material.normalMap)});
   for(const item of garbage)item.dispose();sun.shadow.dispose();renderer.dispose();if(!renderer.getContext().isContextLost())renderer.forceContextLoss()
  }}

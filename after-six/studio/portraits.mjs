@@ -62,7 +62,7 @@ export function portrait(head,i,map,metal,oval,mesh,curve,rgb){
  // Position the mouth interior behind the lip edge even when looking from one side.
  const inside=rgb(0x390e12,.9),enamel=rgb(0x987261,.76);
  for(const upper of [true,false]){
-  const open=[],smile=[],brows=[],gaze=[];
+  const open=[],smile=[],brows=[],gaze=[],vertical=[],squeeze=[];
   const face=surface(head,mat,48,upper?43:15,(u,v)=>{
    const y=upper?2+(lip-2)*v:lip+(chin-lip)*v;
    const [l,r]=edges(rows,y);
@@ -76,10 +76,14 @@ export function portrait(head,i,map,metal,oval,mesh,curve,rgb){
    const socket=g(Math.abs(d)-dx,31);
    const arch=socket*g(yy-ey+35,16)*(d>0?8:5);
    brows.push(...point(x,yy-arch,z+arch*.14));
-   gaze.push(...point(x+3.45*g(Math.abs(d)-dx,17)*g(yy-ey,10),yy,z));
+   const focus=g(Math.abs(d)-dx,16)*g(yy-ey,10);
+   gaze.push(...point(x+4.1*focus,yy,z));
+   vertical.push(...point(x,yy-5.3*focus,z));
+   const lift=socket*g(yy-ey-17,12);
+   squeeze.push(...point(x,yy-2.1*lift,z+.75*lift));
    return [...point(x,yy,z),...uv(x,yy)]
   });
-  morph(face,[open,smile,brows,gaze]);parts.push(face)
+  morph(face,[open,smile,brows,gaze,vertical,squeeze]);parts.push(face)
  }
  function mouthSurface(m,h,z){
   const o=surface(head,m,16,2,(u,v)=>{
@@ -168,8 +172,8 @@ export function portrait(head,i,map,metal,oval,mesh,curve,rgb){
    curve(head,metal,[[x,.075,.05],[x,.048,.053],[x+d*.006,.046,.054]],.0013)
   }
  }
- return (opening,blink,smile,brow,gaze)=>{
-  for(const o of parts){o.morphTargetInfluences[0]=opening;o.morphTargetInfluences[1]=smile;o.morphTargetInfluences[2]=brow;o.morphTargetInfluences[3]=gaze*(1-blink)}
+ return (opening,blink,smile,brow,gaze,vertical=0,squeeze=0)=>{
+  for(const o of parts){o.morphTargetInfluences[0]=opening;o.morphTargetInfluences[1]=smile;o.morphTargetInfluences[2]=brow;o.morphTargetInfluences[3]=gaze*(1-blink);o.morphTargetInfluences[4]=vertical*(1-blink);o.morphTargetInfluences[5]=squeeze}
   for(const o of lids)o.morphTargetInfluences[0]=blink
  }
 }

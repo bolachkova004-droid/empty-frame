@@ -1,3 +1,4 @@
+import {eyeMotion} from './eye-motion.mjs';
 import {ease} from './performance.mjs';
 import {portrait} from './portraits.mjs';
 import * as T from 'three';
@@ -99,10 +100,58 @@ function hand(p,tone,side,nail){
  return wrist
 }
 
-export function actor(parent,i,texture,clothMap,standing=false){
+// Sweep one continuous sleeve through the shoulder and elbow. The joint
+// bisector keeps the cloth joined on both sides of a bent elbow.
+function sleeveSurface(body,mat,d,bare,scale,upper,arm){
+ const n=20, rings=[
+  [-.054,.006],[-.051,.022],[-.043,.038],[-.028,.051],[-.009,.057],
+  [.011,.058],[.035,.056],[.062,.053],[.103,.05],[.139,.048],[.176,.046],
+  [.202,.044],[.223,.041],[.238,.04],[.25,.04],[.263,.041],[.276,.042],
+  [.286,.043],[.302,.044],[.323,.043],[.35,.04],[.376,.037],[.408,.033],[.438,.029],[.451,.028]
+ ];
+ const g=grid(n,rings.length-1,(u,v)=>[0,0,0,u*.78,v*1.25]);
+ const o=mesh(body,mat,g);o.userData.live=true;o.frustumCulled=false;
+ const {position,normal}=g.attributes;
+ const a=vec(),b=vec(),center=vec(),elbow=vec(),axis=vec(),x=vec(),z=vec(),side=vec(1,0,0);
+ const ref=vec(0,0,1);
+ const contour=rings.map(([t,r],j)=>{
+  const slope=(rings[Math.min(j+1,rings.length-1)][1]-rings[Math.max(j-1,0)][1])/(rings[Math.min(j+1,rings.length-1)][0]-rings[Math.max(j-1,0)][0]);
+  const strength=bare?.94:1.04;
+  const radius=scale*r*strength;
+  const length=1/Math.hypot(1,slope);
+  const pts=Array.from({length:n+1},(_,k)=>{
+   const q=2*pi*k/n;
+   const folds=bare?0:.0014*sin(q*5+t*29)+.0023*Math.exp(-(((t-.25)/.061)**2))*sin(186*t+2*cos(q));
+   return [(radius+folds)*cos(q),(radius+folds)*sin(q),cos(q)*length,sin(q)*length,-slope*length]
+  });
+  return {t,pts}
+ });
+ return ()=>{
+  a.copy(arm.position).applyQuaternion(upper.quaternion);
+  const height=a.length();elbow.copy(upper.position).add(a);a.normalize();
+  b.copy(ref).applyQuaternion(arm.quaternion).applyQuaternion(upper.quaternion);
+  let k=0;
+  for(const {t,pts} of contour){
+   const f=ease((t-.191)/.118);
+   axis.lerpVectors(a,b,f).normalize();
+   z.crossVectors(side,axis).normalize();x.crossVectors(axis,z);
+   center.copy(elbow).addScaledVector(t<=.25?a:b,t<=.25?(t-.25)*height/.25:t-.25);
+   if(t<.035)center.x-=d*.019*ease((.035-t)/.089);
+   for(const [w,h,nx,nz,ny] of pts){
+    position.setXYZ(k,center.x+w*x.x+h*z.x,center.y+w*x.y+h*z.y,center.z+w*x.z+h*z.z);
+    normal.setXYZ(k++,nx*x.x+nz*z.x+ny*axis.x,nx*x.y+nz*z.y+ny*axis.y,nx*x.z+nz*z.z+ny*axis.z)
+   }
+  }
+  position.needsUpdate=normal.needsUpdate=true;
+  g.boundingSphere=null
+ }
+}
+
+export function actor(parent,i,texture,clothMap,standing=false,boot=null){
  const male=i===4||i===5, size=male?1.09:1;
  const root=group(parent),body=group(root,0,.56,0),head=group(body,0,.505,.021);
  const tone=rgb(skin[i]),gold=rgb(0xd69a43,.3,.78),dark=rgb(0x201620),outfit=rgb(palette[i]);
+ const eyes=eyeMotion(101+239*i);
  const actFace=portrait(head,i,texture,gold,oval,mesh,curve,rgb);
  const pearl=rgb(0xffefd9,.31,.16),ivory=rgb(0xf4ddbd,.86),jet=rgb(0x17121a,.48);
  const jacket=[2,4,5,6].includes(i),shirt=i===4||i===6?ivory:i===2||i===5?jet:tone;
@@ -111,8 +160,8 @@ export function actor(parent,i,texture,clothMap,standing=false){
  outfit.map=textile;outfit.roughness=wool?.88:i===0?.37:i===3?.46:.73;
  const edge=rgb([0x541328,0x174838,0x301826,0xbb6d16,0x112f34,0x42192a,0x4c3b27][i],.59);
  edge.map=textile;
- const coatW=[.96,1.015,.98,1.065,1.21,1.15,.975][i];
- const waist=[.98,1.02,.92,1.09,1.18,1.09,1][i];
+ const coatW=[.945,1.006,.973,1.035,1.21,1.15,.968][i];
+ const waist=[.92,1.015,.91,1.05,1.16,1.09,.962][i];
  const cut=male?.94:1;
  const section=[[.018,.151,.113,0],[.12,.129,.101,0],[.18,.131,.108,0],[.265,.158,.131,.012],[.306,.164,.125,.01],[.357,.175,.1,.004],[.387,.185,.092,0],[.407,.163,.085,-.002],[.427,.111,.072,-.002],[.445,.061,.059,0],[.461,.048,.045,0],[.482,.044,.044,0],[.515,.045,.045,0],[.57,.052,.045,.004]];
  function envelope(y){
@@ -137,14 +186,14 @@ export function actor(parent,i,texture,clothMap,standing=false){
  });
  neck.setAttribute('color',new T.Float32BufferAttribute(colors,3));mesh(body,neckMat,neck).userData.live=true;
  const low=[.334,.458,.27,.325,.268,.227,.303][i],half=[.123,.06,.073,.064,.083,.073,.072][i];
- 
+
  // The garment's open edge follows the neckline all the way around the torso.
  const torso=grid(64,30,(u,v)=>{
   const a=(u-.5)*pi*2,b=Math.abs(a);
   const c=i===0?1.1:i===1?1.2:.69;
   const front=i===0?.334+.088*(b/c)**2:.442-(.442-low)*Math.pow(Math.max(0,1-b/c),jacket?3.2:1.55);
   const top=i===1?.459:b>=c?(i===0?.422:.442):front;
-  const y=top-(top-.025)*v,[r,z,o]=envelope(y);
+  const y=top-(top-(standing?.094:.025))*v,[r,z,o]=envelope(y);
   const loose=.009+(i===3?.004:.002)*cos(14*a+.56*sin(y*29))*Math.max(0,1-v*1.41);
   const fold=(i===0?.0052:.0025)*sin(86*y+5*cos(3*a))*Math.pow(Math.max(0,cos(a)),3);
   return [(r+loose)*sin(a),y,o+(z+loose+fold)*cos(a),u*2,v]
@@ -232,58 +281,124 @@ export function actor(parent,i,texture,clothMap,standing=false){
  const legs=[],trousers=rgb([0x621528,0x35312d,0x231928,0x313949,0x142932,0x34212a,0x352527][i],.79);
  trousers.map=textile;
  const shoe=rgb(i===0?0x5c1728:0x1d1418,.3);
+ function fitBoot(foot){
+    for(const src of boot.children){
+     if(!src.isMesh)continue;
+     const o=mesh(foot,src.name==='Upper'?shoe:jet,src.geometry);
+     o.scale.setScalar(male?1.09:1);
+    }
+ }
+ // The waist follows the torso, the inseam splits into two leg panels.
+ // Bind in actor space before it is placed in the room.
  if(standing){
-  // A contoured hip seam joins the jacket to the lower garment.
-  const skirt=i===0||i===6;
-  mesh(body,trousers,grid(46,19,(u,v)=>{
-   const a=2*pi*u;
-   const [,y,r,h]=sample([[0,.127,.14,.109],[.14,.067,.153,.121],[.34,-.03,.168,.126],[.56,-.107,.159,.119],[1,skirt?-.373:-.13,skirt?.193:.141,skirt?.141:.109]],v);
-   const fold=skirt?.006*v*cos(13*a+v):0;
-   return [(r+fold)*sin(a),y,(h+fold)*cos(a),u*2,v]
-  }));
-  if(i!==0){
-   const belt=mesh(body,shoe,new T.TorusGeometry(.15,.012,6,40),0,.072,0);
-   belt.rotation.x=pi/2;belt.scale.y=.79;
-   mesh(body,gold,new T.BoxGeometry(.046,.025,.009),0,.072,.126)
-  }
+  const skirt=i===0||i===6,wide=i===1||i===3,hipWidth=[.174,.18,.165,.188,.18,.178,.177][i];
+  const gap=male?.092:.083,span=(height-.113)/2;
+
+  body.position.y=height;
+  const joints=[body];
   for(const d of [-1,1]){
-   const cloth=skirt?rgb(0x39212a):trousers;
-   const shin=group(root),thigh=group(root),foot=group(root);
-   const leg=(node,widths)=>limb(node,cloth,[0,0,0],[0,-.418,0],widths,false);
-   leg(thigh,[[0,.057],[.25,.068],[.66,.08],[1,.082]]);
-   leg(shin,[[0,skirt?.031:.058],[.23,skirt?.036:.053],[.66,.06],[1,.057]]);
-   oval(shin,cloth,0,0,0,.057,.06,.058);
-   oval(foot,shoe,0,.05,.052,.054,.041,.119);
-   oval(foot,shoe,0,.024,.062,.054,.017,.12);
-   segment(foot,shoe,[0,.02,-.025],[0,.099,-.025],.045,.051);
+   const thigh=group(root,d*gap,height-.035,0),shin=group(root,d*gap,height-.035-span,0),foot=group(root);
+   joints.push(thigh,shin);
+   if(boot){
+    fitBoot(foot)
+   }else{
+    oval(foot,shoe,0,.048,.053,.05,.04,.119);
+    segment(foot,shoe,[0,.02,-.018],[0,.144,-.018],.041,.046);
+   }
    legs.push({thigh,shin,foot,d})
   }
+  root.updateMatrixWorld(true);
+  const skeleton=new T.Skeleton(joints);
+  function drape(material,cols,rows,point){
+   const ids=[],weights=[];
+   const geometry=grid(cols,rows,(u,v)=>{
+    const [x,y,z,thigh,shin,side,other=0]=point(u,v);
+    const j=side<0?1:3;
+    ids.push(0,j,j+1,4-j);weights.push(1-thigh-shin-other,thigh,shin,other);
+    return [x,height+y,z,u,v*2.7]
+   });
+   geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4));
+   geometry.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
+   const o=new T.SkinnedMesh(geometry,material);
+   o.bind(skeleton,new T.Matrix4());o.castShadow=o.receiveShadow=true;
+   o.userData.live=true;root.add(o)
+  }
+  // Weighted skirt hem fans out between the advancing and supporting thighs.
+  if(skirt){
+   const hem=i===6?-.315:-.367;
+   drape(trousers,60,30,(u,v)=>{
+    const a=2*pi*u,y=.109+(hem-.109)*v;
+    const [,w,h]=sample([[hem,.214,.18],[-.18,.19,.15],[-.074,hipWidth+.009,.135],[0,hipWidth,.13],[.066,.15,.118],[.109,.142,.112]],y);
+    const fold=v*v*(.006*sin(14*a+.9*v)+.004*cos(7*a-v)),side=sin(a);
+    const influence=.88*ease((.012-y)/.3),other=influence*.5*(1-ease(Math.abs(side)/.71));
+    return [(w+fold)*side,y,(h+fold)*cos(a)+.022*v*v,influence-other,0,side,other]
+   });
+  }
+  const stocking=skirt?rgb(0x372027,.82):null;
+  for(const d of [-1,1]){
+   const knee=-.035-span,ankle=.078-height;
+   const thighWidth=male?.084:i===3?.081:i===2?.073:.078;
+   const profile=[
+    [ankle,skirt?.031:wide?.065:.049,skirt?.033:wide?.069:.054,.004],
+    [ankle+.058,skirt?.032:wide?.066:.052,skirt?.034:wide?.067:.053,-.003],
+    [knee-.22,skirt?.043:wide?.062:.051,skirt?.051:wide?.068:.059,-.012],
+    [knee-.135,skirt?.052:wide?.064:.055,skirt?.06:wide?.073:.066,-.013],
+    [knee-.067,wide?.061:.049,wide?.068:.058,-.004],
+    [knee,wide?.062:.05,.061,.003],
+    [knee+.077,wide?.066:.054,.066,.005],
+    [-.231,thighWidth*.88,.084,.006],[-.157,thighWidth,.097,0],[-.097,thighWidth+.008,.108,0],[-.025,thighWidth+.008,.105,0]
+   ];
+   drape(skirt?stocking:trousers,28,40,(u,v)=>{
+    const y=(skirt?-.18:.106)*(1-v)+ankle*v;
+    const [,rx,rz,back]=sample(profile,y);
+    const a=pi*u,split=skirt?1:ease((.003-y)/.152);
+    const [,hw,hz]=sample([[-.16,hipWidth,.115],[-.066,hipWidth+.005,.14],[-.005,hipWidth,.129],[.06,.154,.116],[.106,.143,.11]],y);
+    const pleat=skirt?0:.0023*sin(6*a+v*5)*sin(a)+.0023*Math.exp(-(((y-knee)/.066)**2))*sin(121*y+3*sin(a));
+    const x=hw*sin(a)*(1-split)+(gap-(rx+pleat)*cos(2*a))*split;
+    const z=hz*cos(a)*(1-split)+(back+(rz+pleat)*sin(2*a))*split;
+    const thigh=ease((.018-y)/.166),shin=ease((knee+.076-y)/.152);
+    return [x*d,y,z,thigh-shin,shin,d]
+   })
+  }
+  // A shaped waistband covers the trouser seam around the full perimeter.
+  const belt=grid(48,5,(u,v)=>{
+   const a=2*pi*u,y=.12-.031*v,[w,h,o]=envelope(y);
+   return [sin(a)*Math.max(w+.012,.142+.009*v),y,o+cos(a)*Math.max(h+.014,.114+.005*v),u,v]
+  });
+  mesh(body,i===0?edge:shoe,belt);
+  const buckle=[];
+  for(let j=0;j<=32;j++){
+   const a=2*pi*j/32;const f=x=>Math.sign(x)*Math.pow(Math.abs(x),.48);
+   buckle.push([.026*f(cos(a)),.105+.015*f(sin(a)),Math.max(.12,envelope(.105)[1]+.017)])
+  }
+  curve(body,gold,buckle,.0028);
+  segment(body,gold,[-.004,.105,buckle[0][2]],[.026,.105,buckle[0][2]],.002)
  }
  const downAxis=vec(0,-1,0),hip=vec(),joint=vec(),ankle=vec(),axis=vec(),bend=vec();
  function bones(node,start,end){
   axis.subVectors(end,start);node.position.copy(start);
-  node.scale.y=axis.length()/.418;
+  node.scale.y=axis.length()/((height-.113)*.5);
   node.quaternion.setFromUnitVectors(downAxis,axis.normalize())
  }
  function pose(step,turn,sway,breath){
   const shift=step*.32,lead=i%2?-1:1;
   const stride=sin(step*pi*2);
-  body.position.set(sway-.031*lead*stride,height+breath-.013*stride**2,-.32+shift);
+  body.position.set(sway-.029*lead*stride,height+breath-.018*stride**2,-.32+shift);
   body.rotation.y=turn;
   body.rotation.z=-sway*.86+.028*lead*stride;
   for(const {thigh,shin,foot,d} of legs){
    // Feet remain planted while the opposite foot advances.
    const f=ease((step-(d===lead?0:.46))/.54);
    const z=-.32+.32*f+.043*d*lead;
-   foot.position.set((.095+(male?.029:0)+.012*cos(i))*d,.057*sin(pi*f),z);
-   foot.rotation.x=.16*sin(2*pi*f);
+   foot.position.set((.086+(male?.028:0)+.009*cos(i))*d,.062*sin(pi*f),z);
+   foot.rotation.x=.14*sin(2*pi*f);
    foot.rotation.y=d*.13+turn*.42;
-   hip.set(.079*d+body.position.x,body.position.y-.035,body.position.z);
+   hip.set((male?.092:.083)*d,-.035,0).applyQuaternion(body.quaternion).add(body.position);
    ankle.copy(foot.position);ankle.y+=.078;
    axis.subVectors(ankle,hip);
    const len=axis.length();axis.normalize();
    bend.set(.07*d,0,1);bend.addScaledVector(axis,-bend.dot(axis)).normalize();
-   joint.lerpVectors(hip,ankle,.5).addScaledVector(bend,Math.sqrt(Math.max(.0005,((height-.103)*.5)**2-len*len*.25)));
+   joint.lerpVectors(hip,ankle,.5).addScaledVector(bend,Math.sqrt(Math.max(.0005,((height-.113)*.5)**2-len*len*.25)));
    bones(thigh,hip,joint);bones(shin,joint,ankle)
   }
  }
@@ -314,15 +429,11 @@ export function actor(parent,i,texture,clothMap,standing=false){
  for(let d of [-1,1]){
   const shoulder=[d*.153*coatW,.369,.013],elbow=[d*(standing?.212:.223)*size,.245-(male?.04:0),standing?.25:.228];
   const sleeve=i===0?tone:outfit,tailored=i!==0;
-  oval(body,sleeve,...shoulder,.056*size,.052,.066);
-  if(tailored)curve(body,edge,[[d*.076,.432,.006],[d*.13*coatW,.418,.016],[d*.163*coatW,.418,.024],[d*.198*coatW,.391,.039]],.0015);
   const upper=group(body,...shoulder);
   const local=elbow.map((v,k)=>v-shoulder[k]);
-  limb(upper,sleeve,[0,0,0],local,[[0,.04],[.13,.043],[.34,.046],[.59,.053],[.79,.059],[1,.055]],tailored);
-  oval(upper,sleeve,...local,.042,.042,.044);
   const arm=group(upper,...local);
   arm.rotation.y=-d*.68;
-  limb(arm,sleeve,[0,0,0],[0,0,.218],[[0,.028],[.14,.029],[.4,.035],[.71,.045],[.88,.044],[1,.039]],tailored);
+  const updateSleeve=sleeveSurface(body,sleeve,d,!tailored,size,upper,arm);
   segment(arm,i===0?gold:i===4?ivory:edge,[0,0,.192],[0,0,.219],.036,.031);
   if(i!==0)for(let k=0;k<2;k++)oval(arm,i===4?pearl:gold,d*.018,.028,.182-k*.012,.004,.004,.004);
   if(d===-1&&[1,4,5,6].includes(i)){
@@ -337,19 +448,21 @@ export function actor(parent,i,texture,clothMap,standing=false){
   }
   const palm=hand(arm,tone,d,nail);palm.position.z=.218;
   if((i===0||i===3||i===5)&&d===1)mesh(palm,gold,new T.TorusGeometry(.0092,.0014,5,12),.009,0,.058)
-  arms.push({arm,palm,d,upper,drive:0,turn:0,roll:0});if(standing)continue;
+  arms.push({arm,palm,d,upper,updateSleeve,drive:0,turn:0,roll:0});if(standing)continue;
   const knee=[(.079+(male?.048:0))*d+.028*sin(i*2),.53,.357+.016*d];
   const ankle=[(.083+(male?.056:0))*d+.042*sin(i*2),.078,.39+.054*d*cos(i+1)];
   limb(root,trousers,[.081*d,.536,0],knee,[[0,.066],[.34,.079],[.75,.091],[1,.094]],true);
   oval(root,trousers,...knee,.068,.071,.07);
   limb(root,trousers,knee,ankle,[[0,.041],[.18,.042],[.45,.049],[.69,.062],[.86,.059],[1,.066]],false);
-  const boot=group(root,ankle[0],0,ankle[2]);
-  boot.rotation.y=.15*d;
-  oval(boot,shoe,0,.051,.049,.051,.041,.117);
-  oval(boot,jet,0,.022,.053,.052,.016,.119);
-  segment(boot,shoe,[0,.02,-.018],[0,.113,-.018],.045,.047)
+  const shoeNode=group(root,ankle[0],0,ankle[2]);
+  shoeNode.rotation.y=.15*d;
+  if(boot){fitBoot(shoeNode);continue}
+  oval(shoeNode,shoe,0,.051,.049,.051,.041,.117);
+  oval(shoeNode,jet,0,.022,.053,.052,.016,.119);
+  segment(shoeNode,shoe,[0,.02,-.018],[0,.113,-.018],.045,.047)
  }
  if(!standing)oval(root,trousers,0,.552,0,.174,.086,.14);
+ const forward=vec(0,0,1),reach=vec();
  const phase=i*1.73+.5;
  const style=[.62,.96,.78,1.05,.51,.75,.34][i];
  let spine=0,balance=0,look=0,tilt=0,lean=0,down=0,talk=0,smile=0,brow=0,glance=0;
@@ -378,8 +491,9 @@ export function actor(parent,i,texture,clothMap,standing=false){
   body.position.y+=lean*.226;
   head.rotation.set(.009+down+nodding+talk*.026*sin(t*2.7+phase)-lean*.45,
    look+.017*sin(.85*t+phase),tilt+.015*sin(.81*t+phase)+(i===1?-.038:i===3?.036:0));
-  const blink=still?0:Math.pow(Math.max(0,cos(t*(1.13+i*.057)+phase)),166);
-  actFace(still||!active?0:mouth*talk,blink,smile,brow,glance);
+  const eye=still?null:eyes(Math.min(dt,.09));
+  actFace(still||!active?0:mouth*talk,eye?.blink||0,smile,brow,
+   glance+(eye?.x||0)*.62,(eye?.y||0)*.72-down*3.1,eye?.squeeze||0);
   spine=follow(spine,look*(standing?.54:.27),2.85);
   balance=follow(balance,(speaks?.015:-.012)*(i%2?1:-1)+.022*look,2.1);
   if(!standing){
@@ -387,7 +501,7 @@ export function actor(parent,i,texture,clothMap,standing=false){
    body.rotation.z=-balance*.75;body.position.x=balance*.65
   }
   if(standing){
-   const sway=balance+.013*sin(t*.97+phase)+.014*look;
+   const sway=balance+.007*sin(t*.97+phase)+.011*look;
    pose(step,spine+.036*sin(2*pi*step),sway,.0026*sin(t*1.72+phase));
    head.rotation.y-=spine*.79;
    head.rotation.x-=.036;
@@ -409,7 +523,7 @@ export function actor(parent,i,texture,clothMap,standing=false){
    const wave=rig.turn;
    // Curl the last three fingers first. The index leads a pointing gesture.
    const [index,fingers]=palm.userData.joints;
-   const curl=standing?.38:.014;
+   const curl=standing?.23:.014;
    const accentHand=leadArm&&speaks&&[2,4,6].includes(i);
    const amount=standing?Math.max(.09,curl-.42*wave):curl+.39*rig.roll;
    fingers.rotation.x=still?curl:fingers.rotation.x+(amount+(accentHand?.41*wave:0)-fingers.rotation.x)*(1-Math.exp(-dt*9));
@@ -418,7 +532,7 @@ export function actor(parent,i,texture,clothMap,standing=false){
    upper.rotation.x=-.19*rig.drive;
    upper.rotation.z=d*(.117*rig.drive+.009*sin(t*1.35+phase));
    upper.position.y=.369+.012*rig.drive+.002*sin(t*1.42+phase);
-   
+
    arm.rotation.order='YXZ';
    arm.rotation.x=.031-lean-wave-.068*shift;
    arm.rotation.y=-d*(.52-.26*wave)+shift*.939+resting*(1-wave)*(1-shift);
@@ -427,15 +541,26 @@ export function actor(parent,i,texture,clothMap,standing=false){
    palm.rotation.y=.23*d*rig.roll;
    if(standing){
     const swing=sin(2*pi*step)*d*(i%2?1:-1);
-    const rest=(leadArm?[.72,.15,.44,.03,.24,.63,.36][i]:[.06,.02,.28,.46,.04,.06,.12][i])+.046*sin(t*1.17+phase+d);
-    const fold=(leadArm?[0,.89,0,.62,0,0,.49][i]:[0,0,.38,0,.67,0,0][i])*step*(1-Math.min(1,1.8*wave));
-    upper.rotation.x=(male?.964:1.08)-.36*rig.drive+.21*swing-.12*rest;
-    upper.rotation.z=-d*(.07+.024*cos(t+phase)-.19*wave-.09*fold);
-    arm.rotation.x=.46-rest-1.42*wave-.22*down-1.11*fold;
-    arm.rotation.y=-d*(.29+rest*.54+.41*wave+.73*fold);
-    palm.rotation.z=-d*(1.1+.71*rig.roll+.57*fold);
-    palm.rotation.x=.04+.16*rig.roll
+    const rest=leadArm?[.76,.11,.08,.52,.63,.77,.94][i]:[.02,.04,.1,.64,.03,.08,.07][i];
+    const settle=ease((step-.28)/.72);
+    const fold=rest*settle*(1-Math.min(1,1.18*wave));
+    const accent=Math.min(1,1.28*wave);
+    const lift=fold*.72+accent;
+    upper.rotation.set(0,0,0);
+    // Keep an outside lane for the relaxed hand. Lift the elbow forward
+    // before bringing the hand across the waistband.
+    const tip=.008*sin(1.47*t+phase+d);
+    const akimbo=i===2&&!leadArm?settle*(1-accent):0;
+    arm.position.set(d*(.062+.019*fold+.014*accent+tip+.074*akimbo),-.27*size+.076*akimbo,.021+.105*lift-.063*swing+tip-.056*akimbo)
+     .setLength(.275*size);
+    reach.set(-d*(.008+.159*fold+.089*accent+.14*akimbo),-.222+.267*fold+.355*accent+.139*akimbo,.043+.105*fold+.19*accent-.031*swing+tip+.06*akimbo);
+    arm.quaternion.setFromUnitVectors(forward,reach.normalize());
+    palm.rotation.order='YXZ';
+    palm.rotation.z=-d*(.91+.32*fold+.94*rig.roll);
+    palm.rotation.y=d*(.055+.11*rig.roll+.28*akimbo);
+    palm.rotation.x=.043+.17*rig.roll;
    }
+   rig.updateSleeve()
   }
  }
  return {root,head,body,height,legs,upperArms:arms.map(a=>a.upper),forearms:arms.map(a=>a.arm),animate,id:i,hands:arms.map(a=>a.palm)}
