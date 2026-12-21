@@ -25,8 +25,8 @@ export function makePortrait(head,id,assets,gold,oval,mesh,curve,rgb,tone){
  const {model,map}=assets;
  const skin=skinLight(rgb(0xfffaf7,.71),true);
  skin.map=map;skin.emissiveMap=map;skin.emissive.set(0xffffff);skin.emissiveIntensity=.093;
- const hair=rgb(0xfffcfa,.83);hair.map=map;
- const dark=rgb(hairColor[id],.81);
+ const hair=rgb(0xebe4e0,.93);hair.map=map;
+ const dark=rgb(hairColor[id],.94);
  const eye=rgb(0xfffafa,.4);eye.map=map;eye.emissiveMap=map;eye.emissive.set(0xffffff);eye.emissiveIntensity=.16;
  function part(name,material){
   const source=model.getObjectByName(name);
@@ -98,9 +98,9 @@ export function makePortrait(head,id,assets,gold,oval,mesh,curve,rgb,tone){
   const under=oval(head,dark,d*.069,.065,-.006,.026,.057,.043);
   under.castShadow=false
  }
- const cap=oval(head,dark,0,height-.103,-.022,.074,.095,.077);
+ const cap=oval(head,dark,0,height-.109,-.022,.073,.092,.074);
  cap.castShadow=false;
- const nape=oval(head,dark,0,id%2?.104:.075,-.033,id%2?.07:.086,id%2?.075:.076,.072);
+ const nape=oval(head,dark,0,id%2?.115:.075,-.033,id%2?.067:.086,id%2?.065:.076,.072);
  nape.castShadow=false;
  if(id===3){
   const bun=part('Puff3',hair);
@@ -157,7 +157,7 @@ export function makePortrait(head,id,assets,gold,oval,mesh,curve,rgb,tone){
 
   for(const {uv,rest} of irises){
    for(let j=0;j<uv.count;j++){
-    uv.setXY(j,rest[2*j]-.004*gaze,rest[2*j+1]-.003*vertical)
+    uv.setXY(j,rest[2*j]-.0054*gaze,rest[2*j+1]-.003*vertical)
    }
    uv.needsUpdate=true
   }

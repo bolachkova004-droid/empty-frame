@@ -1,4 +1,4 @@
-import {direct,ease,phrase} from './performance.mjs';
+import {direct,ease,phrase,cafeSeat} from './performance.mjs';
 import {materialSet,pbr,project,studioLight,edgeWear,reflections} from './surfaces.mjs';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -57,6 +57,7 @@ function mergeStatic(group,direct=false,zones=false){
 }
 export async function makeRoom(canvas,state,events){
  const {kind,standing,skyline,ids}=setting(state.c,state.path);
+ const diner=kind==='cafe'&&ids.length===4;
  const [booth,city,cherry,leather,atlas,caseFile,prints,boot,portraits]=await Promise.all([standing?null:load('booth'),load(skyline),materialSet('cherry'),materialSet('leather'),load('ensemble'),(kind==='cafe'||kind==='floral')?load('key').catch(()=>null):null,['studio','gallery'].includes(kind)?Promise.all(['bryant','fifth','bridge'].map(load)):null,load('boot').catch(()=>null),loadPortraits().catch(e=>{console.warn('Using backup portraits',e);return null})]);
  if(!canvas.isConnected||!events.current())return null;
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power',alpha:false});
@@ -370,7 +371,7 @@ export async function makeRoom(canvas,state,events){
  if(!standing)shadow(0,.003,.24,3.78,2.42);
  function coffee(x,z){
   cups.push(V(x,.84,z));
-  shadow(x,.769,z,.369,.32);shadow(x,.77,z,.229,.193);porcelain(x,.769,z,fixed,.858)
+  shadow(x,.769,z,.369,.32);shadow(x,.77,z,.229,.193);porcelain(x,.769,z,fixed,diner?.652:.858)
  }
  // Dress the foreground for the action in each location.
  const centre=entrance?-2.64:0;
@@ -483,7 +484,8 @@ export async function makeRoom(canvas,state,events){
 
  else if(!standing){
   // Keep the saucers beyond the fingertips at full seated reach.
-  if(ids.length>2){coffee(-.918,.74);coffee(.884,.726)}coffee(.411,.736);
+  if(diner){coffee(-.708,.817);coffee(.651,.758);coffee(.282,.792)}
+  else{if(ids.length>2){coffee(-.918,.74);coffee(.884,.726)}coffee(.411,.736)}
  }
  // Coffee vapour rises in two translucent strands. No per-frame texture uploads.
  const vapour=[],cupZ=standing?.695:.759;
@@ -535,6 +537,11 @@ export async function makeRoom(canvas,state,events){
   }
   a.root.position.set((j-(ids.length-1)*.5)*(ids.length===4?.66:.761),0,.031);
   a.root.rotation.y=-a.root.position.x*.081;
+  if(diner){
+   // Angle the two end seats inwards, leaving the space between Bea and Zoe for the case.
+   const [x,z,yaw]=cafeSeat(n);
+   a.root.position.set(x,0,z);a.root.rotation.y=yaw
+  }
   shadow(a.root.position.x,.771,.488,.543,.235);
   return a
  });
@@ -630,7 +637,7 @@ export async function makeRoom(canvas,state,events){
    box(gold,0,.061,.144,.105,.012,.013,.005,cameo);
    for(const d of [-1,1])box(gold,.046*d,.061,.134,.012,.013,.022,0,cameo)
   }else if(prop==='cup'){
-   porcelain(0,0,0,cameo,1.05)
+   porcelain(0,0,0,cameo,diner?.714:1.05)
   }else if(prop==='lock'||prop==='silver'){
    box(darkWood,0,.013,0,.242,.026,.148,.014,cameo);
    const steel=prop==='lock'?gold:cream;
@@ -658,6 +665,14 @@ export async function makeRoom(canvas,state,events){
  const warm=new T.PointLight(0xffbd76,dark?2.85:2.1,3.5);warm.position.set(centre-1.12,standing?2.42:1.97,.72);
  const pool=new T.PointLight(0xffc78a,dark?2.45:1.96,2.8);pool.position.set(centre+.13,standing?2.56:1.84,.222);scene.add(pool);
  const edge=new T.PointLight(0xb7d8ff,4.4,4);edge.position.set(centre+1.45,standing?2.2:1.96,-.78);
+ if(diner){
+  // Window light on the right, with a much softer lamp over the table.
+  warm.intensity=1.29;pool.intensity=.36;fill.intensity=.43;
+  sun.color.setHex(0xffe1d6);sun.intensity=.89;
+  edge.color.setHex(0xffad74);edge.intensity=8.31;
+  const bounce=new T.DirectionalLight(0xffdecd,1.02);
+  bounce.position.set(3.2,1.77,1.39);scene.add(bounce)
+ }
  scene.add(fill,sun,warm,edge);
  mergeStatic(fixed,false,true);
  const mirrors=environment&&!standing?reflections(renderer,scene,cherry?.[2]||timber,outdoor):null;
@@ -669,7 +684,7 @@ export async function makeRoom(canvas,state,events){
  let spot=0,close=-1,pan=0,up=0,live=true,raf=0,prev=0,seconds=0,watch,drag,cue='',paused=false;
  let since=0,blocking=[],voice=phrase(''),shot='',manual=false;
  const pointers=new Map();
- let zoom=1,spanX=1,spanY=1;
+ let zoom=1,spanX=1,spanY=1,targetFov=33;
  function notify(){
   events.locate(spot,close<0?-1:suits[close].id,shot,zoom,!!(pan||up||zoom!==1))
  }
@@ -689,6 +704,9 @@ export async function makeRoom(canvas,state,events){
   notify()
  }
  function direction(){
+  const groupShot=diner&&spot===0&&close<0&&!shot;
+  const lensRatio=groupShot?1.235:1;
+  targetFov=360/pi*Math.atan(Math.tan(33*pi/360)/lensRatio);
   const span=1.55/Math.min(1.95,Math.max(.93,camera.aspect));
   if(standing&&close>=0){
    const actor=suits[close],x=actor.root.position.x,h=actor.height+actor.torsoRise;
@@ -702,7 +720,8 @@ export async function makeRoom(canvas,state,events){
    focus.set(centre,entrance?1.512:1.41,dz);target.set(centre,gallery?.934:T.MathUtils.lerp(.982,entrance?1.29:1.327,T.MathUtils.smoothstep(camera.aspect,.99,1.52)),-.026)
   }else if(close>=0){
    const x=suits[close].root.position.x;
-   focus.set(x*.955,1.231,Math.max(1.071,.61/camera.aspect));target.set(x,1.141+suits[close].torsoRise+(suits[close].id===3?.037:[4,5].includes(suits[close].id)?.033:0),.04)
+   const z=suits[close].root.position.z;
+   focus.set(x*(diner?.52:.955),1.231,z+Math.max(1.04,.61/camera.aspect));target.set(x,1.141+suits[close].torsoRise+(suits[close].id===3?.037:[4,5].includes(suits[close].id)?.033:0),z+.025)
   }else if(spot===0&&shot){
    const ratio=Math.max(.48,camera.aspect);
    if(shot==='case'||shot==='message'){
@@ -713,11 +732,18 @@ export async function makeRoom(canvas,state,events){
    }else{
     const x=shot==='bea'?-.66:shot==='liv'?.66:0;
     const z=Math.max(x?2.05:1.88,(x?2.29:2.33)/ratio);
-    focus.set(x*1.14,1.336,z);target.set(x,x?1.006:1.045,.1)
+    if(diner){
+     const left=x<0;
+     const tx=left?-.527:.526;
+     focus.set(tx*.34,1.26,Math.max(1.47,1.987/ratio));target.set(tx,1.056,.104)
+    }else{focus.set(x*1.14,1.336,z);target.set(x,x?1.006:1.045,.1)}
    }
   }else if(spot===0){
    const dz=Math.max(2.48,(suits.length===4?3.12:2.79)*span);
-   focus.set(0,1.385,dz);target.set(0,1.053,.02)
+   if(diner){
+    const dist=Math.max(1.79,3.62/Math.max(.7,camera.aspect));
+    focus.set(-.053,1.327,lensRatio*dist+.12);target.set(-.009,1.009,.106)
+   }else{focus.set(0,1.385,dz);target.set(0,1.053,.02)}
   }else if(spot<0&&entrance){
    focus.set(-2.39,1.39,.908);target.set(-2.49,1.317,-1.012)
   }else if(spot<0){
@@ -726,7 +752,7 @@ export async function makeRoom(canvas,state,events){
    focus.set(2.07,1.37,1.616);target.set(2.29,1.18,-.97)
   }
   // Track laterally at the subject plane. Keep the camera in front of furniture.
-  spanY=2*focus.distanceTo(target)*Math.tan(camera.fov*pi/360);
+  spanY=2*focus.distanceTo(target)*Math.tan(targetFov*pi/360);
   spanX=spanY*camera.aspect;
   const detail=close>=0||shot==='case'||shot==='message';
   const low=detail?-.48:-3.03-target.x,high=detail?.48:2.86-target.x;
@@ -750,6 +776,11 @@ export async function makeRoom(canvas,state,events){
   const dt=Math.min(.09,(now-prev)/1000);prev=now;seconds+=dt;
   const amount=state.still||!watch?1:1-Math.exp(-dt*(shot?3.68:5.25));
   eye.lerp(focus,amount);aim.lerp(target,amount);
+  if(camera.fov!==targetFov){
+   camera.fov=T.MathUtils.lerp(camera.fov,targetFov,amount);
+   if(Math.abs(camera.fov-targetFov)<.01)camera.fov=targetFov;
+   camera.updateProjectionMatrix()
+  }
   if(camera.zoom!==zoom){
    camera.zoom=T.MathUtils.lerp(camera.zoom,zoom,state.still||drag?1:1-Math.exp(-14*dt));
    if(Math.abs(camera.zoom-zoom)<.002)camera.zoom=zoom;

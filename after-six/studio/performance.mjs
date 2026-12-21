@@ -24,6 +24,9 @@ const moods={
  playful:[.54,.18,.079,.52,.02]
 };
 const screenCues=new Set(['0-2','1-0','2-0','2-1','4-0','5-1','6-0','9-1','11-1','13-2','18-0','20-2','21-2','22-0','23-2','24-0','25-0','26-1','30-2']);
+// World-space seated marks, indexed by actor rather than by line order.
+const boothMarks=[[.809,.168,-.48],[-.797,.122,.479],[-.235,.048,.104],[.255,.049,-.158]];
+export const cafeSeat=id=>boothMarks[id];
 export function direct(state,cast){
  const {c,cue,actor}=state,beat=state.beat??0;
  const [to,tone]=note[cue]||[null,Object.keys(sets).find(k=>sets[k].includes(c))||'sure'];
@@ -35,8 +38,13 @@ export function direct(state,cast){
   const speaks=a===lead,partner=speaks?listener:lead,dx=(partner?.root.position.x??-.2)-a.root.position.x;
   const reacts=a===listener,positive=joke&&!(c===1&&beat===2);
   const x=a.root.position.x,side=Math.sign(dx),lag=speaks?0:.18+(a.id*7+beat*3)%5*.082;
-  const attention=side*(speaks?.209:reacts?.301:.244);
-  return {speaks,lag,side,attention,glance:Math.sign((c===0||c===1?-.53:-.22)-x)*.125,
+  const table=c>=0&&c<=4&&cast.length===4;
+  // Aim in world space before subtracting each seat's rotation. An actor
+  // who has just finished speaking can still glance at the next listener.
+  const turn=table&&partner?Math.atan2(dx,Math.max(.26,partner.root.position.z-a.root.position.z+.29)):0;
+  const facing=table?Math.max(-1.114,Math.min(1.114,turn))*(speaks?.972:reacts?.96:.92):0;
+  const attention=table?(partner?facing:-Math.sign(x)*.68)-a.root.rotation.y:side*(speaks?.209:reacts?.301:.244);
+  return {table,speaks,lag,side,attention,glance:table?Math.atan2((c<=1?-.54:-.22)-x,.654-a.root.position.z):Math.sign((c===0||c===1?-.53:-.22)-x)*.125,
    looksDown:inspect, reacts, nod:reacts||(!speaks&&((a.id+beat)%3===1)), push:a.id===1&&cue==='0-2',
    mood:speaks?emphasis:[positive?(reacts?.81:.51):tone==='shock'||tone==='hurt'?-.3:0,
     reacts?(positive?.22:emphasis[1]*.52):-.07,side*(reacts?.06:.018),0,reacts?.053:.013]}

@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {actor} from './cast.mjs';
-import {direct,ease} from './performance.mjs';
+import {direct,ease,cafeSeat} from './performance.mjs';
 import {eyeMotion} from './eye-motion.mjs';
 
 test('Humanoit blink streams stay independent and bounded on slow frames',()=>{
@@ -231,5 +231,42 @@ test('All four Blender heads animate their own eyelids, jaw and mouth lining',as
   }
   assert.ok(blink>.5);
   assert.ok(speech>.4);
+ }
+});
+
+test('Cafe listeners face the speaker, hold different poses and keep their fingers above the table',()=>{
+ const scene=new T.Scene(),map=new T.Texture(),v=new T.Vector3(),forward=new T.Vector3();
+ const cast=[1,2,3,0].map(id=>{
+  const a=actor(scene,id,map,null,false);
+  const [x,z,r]=cafeSeat(id);
+  a.root.position.set(x,0,z);a.root.rotation.y=r;
+  return a
+ });
+ for(const [beat,speaker] of [1,3,2].entries()){
+  const aimed=direct({c:0,cue:'0-'+beat,actor:speaker,beat},cast);
+  const lead=cast.find(o=>o.id===speaker);
+  for(let f=0;f<50;f++){
+   const t=f/25,slide=beat===2?ease(t/.43)*(1-ease((t-.94)/.62)):0;
+   cast.forEach((a,i)=>a.animate(t,aimed[i],t,.29,.04,f===0,slide,1));
+   scene.updateMatrixWorld(true);
+   for(const a of cast){
+    if(f===0&&beat<2&&a!==lead){
+     a.head.getWorldDirection(forward);
+     assert.ok((lead.root.position.x-a.root.position.x)*forward.x>0);
+    }
+    for(const hand of a.hands){
+     const digits=hand.getObjectByName('Digits');
+     for(let n=0;n<digits.geometry.attributes.position.count;n+=8){
+      digits.getVertexPosition(n,v).applyMatrix4(digits.matrixWorld);
+      assert.ok(v.y>=.7682,'hand crossed tabletop');
+     }
+    }
+   }
+   if(!beat&&!f){
+    assert.ok(cast[0].hands[1].getWorldPosition(v).y>.937);
+    assert.ok(cast[1].hands[0].getWorldPosition(v).y>.914);
+    assert.ok(cast[2].hands.every(h=>h.getWorldPosition(v).y<.85));
+   }
+  }
  }
 });
