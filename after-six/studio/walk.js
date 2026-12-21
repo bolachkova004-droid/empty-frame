@@ -23,14 +23,18 @@ const walk=(()=>{
   const btn=club.querySelector('[data-do="view"]');if(btn)btn.remove()
  }
  const left={books:'К книгам',home:'К полке',studio:'К полке',hall:'К двери',loft:'К двери',move:'К коробкам',floral:'К цветам',gallery:'К афише',jazz:'К пианино'};
- function locate(spot,id,shot){
+ function locate(spot,id,shot,zoom=1,offset=false){
+  const btn=wrap.querySelector('.lens');
+  btn.textContent=Number(zoom.toFixed(1))+'×';
+  btn.title=zoom<1.5?'Приблизить вдвое':zoom<2.5?'Приблизить втрое':'Вернуть масштаб';
+  btn.setAttribute('aria-label',btn.title);
   focus=spot;person=id;
   const {kind,names}=current;
   const set=(sel,title,active)=>{const el=wrap.querySelector(sel);el.textContent=title;el.classList.toggle('here',active)};
   set('.walkLeft','‹ '+(left[kind]||'К стойке'),spot<0);
-  set('.walkMiddle',spot||id>=0||shot?(current.standing?'К героям':'К столу'):'Общий план',spot===0&&id<0&&!shot);
+  set('.walkMiddle',offset||spot||id>=0||shot?(current.standing?'К героям':'К столу'):'Общий план',spot===0&&id<0&&!shot&&!offset);
   set('.walkRight',(kind==='roof'?'К мосту':'К окну')+' ›',spot>0);
-  wrap.querySelector('.walkTip').textContent=spot===0&&id<0&&['lock','silver'].includes(current.prop)?'Коснись ручки двери':shot==='case'?'Коснись ключа':shot==='message'?'Коснись экрана телефона':shot==='bea'&&current.c===0&&club.querySelector('[data-do=next]')?'Коснись коробочки':id>=0?names[id]:spot<0&&['lock','silver'].includes(current.prop)?'Коснись дверной ручки':spot?stage.querySelector('.tag').textContent:current.c===0&&current.first?'Коснись лица или чашки':stage.querySelector('.tag').textContent
+  wrap.querySelector('.walkTip').textContent=spot===0&&id<0&&['lock','silver'].includes(current.prop)?'Коснись ручки двери':shot==='case'?'Коснись ключа':shot==='message'?'Коснись экрана телефона':shot==='bea'&&current.c===0&&club.querySelector('[data-do=next]')?'Коснись коробочки':id>=0?names[id]:spot<0&&['lock','silver'].includes(current.prop)?'Коснись дверной ручки':spot?stage.querySelector('.tag').textContent:current.c===0&&current.first?(current.beat===0?'Потяни сцену · 1× приближает':'Коснись лица или чашки'):stage.querySelector('.tag').textContent
  }
  function inspect(){
   const target=club.querySelector('.go[data-do="investigate"],.go[data-do="object"],[data-do="inspect"]')||club.querySelector('[data-do="object"],[data-do^="zoom"]');
@@ -50,16 +54,19 @@ const walk=(()=>{
     stage.classList.toggle('walkReady',ready);
     if(view){
      if(view.scene!==meta.c){view.travel(0);view.scene=meta.c}
-     locate(focus,person);view.update(meta)
+     view.update(meta)
     }
     return
    }
    key=setting.key;
    wrap=document.createElement('div');wrap.className='walkStage';
-   wrap.innerHTML='<canvas aria-label="Осмотреться. Потяни сцену или коснись собеседника"></canvas><div class="walkTip"></div><button class="expandRoom"></button><nav aria-label="Перемещение"><button class="walkLeft"></button><button class="walkMiddle"></button><button class="walkRight"></button></nav>';
+   wrap.innerHTML='<canvas tabindex="0" aria-label="Осмотреться. Потяни сцену или коснись собеседника"></canvas><div class="walkTip"></div><button class="lens">1×</button><button class="expandRoom"></button><nav aria-label="Перемещение"><button class="walkLeft"></button><button class="walkMiddle"></button><button class="walkRight"></button></nav>';
    stage.append(wrap);wide(false);
    const cv=wrap.querySelector('canvas');
+   cv.title='Потяни сцену или используй стрелки. Для масштаба — два пальца или клавиши + и −. Home возвращает общий план.';
+   cv.setAttribute('aria-description',cv.title);
    if(!cv.getContext('webgl2',{antialias:true,powerPreference:'low-power',alpha:false}))return fail();
+   wrap.querySelector('.lens').onclick=()=>view?.cycle();
    wrap.querySelector('.expandRoom').onclick=()=>wide(!wrap.classList.contains('roomWide'));
    wrap.querySelectorAll('nav button').forEach((el,i)=>el.onclick=()=>view?.travel(i-1));
    const camera=await mod.makeRoom(cv,meta,{current:valid,fail(){if(valid())fail()},locate,inspect,reveal(){
@@ -82,7 +89,7 @@ const walk=(()=>{
   sync(meta){
    const id=++request;
    if(!meta||!enabled||unavailable){if(wrap)drop();return}
-   import('./inspect.js?v=24').then(mod=>{if(id===request)start(token,meta,mod)}).catch(()=>{if(id===request)fail()})
+   import('./inspect.js?v=25').then(mod=>{if(id===request)start(token,meta,mod)}).catch(()=>{if(id===request)fail()})
   }
  }
 })();

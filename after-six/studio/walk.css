@@ -18,3 +18,7 @@ body.roomExpanded{overflow:hidden}
 body.roomExpanded #club.playing .panorama.walkReady{overflow:visible;transform:none;z-index:100;position:relative;top:0}
 @media(max-width:550px){#club .walkStage button{font-size:13px}#club .walkTip{font-size:11px}}
 @media(min-width:850px){#club.playing .panorama.walkReady{aspect-ratio:1.31!important}}
+#club .walkStage .lens{position:absolute;right:50px;top:7px;min-width:40px;height:36px;font:600 14px system-ui;color:#fff4db;background:#180f15df;border-radius:20px;border:1px solid #f3c38580}
+#club .roomWide .lens{top:calc(7px + env(safe-area-inset-top))}
+#club .walkStage .walkTip{max-width:calc(100% - 112px)}
+#club .walkStage canvas:focus-visible{outline:2px solid #ffc991;outline-offset:-3px}

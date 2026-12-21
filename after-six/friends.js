@@ -221,7 +221,7 @@ function round(d){
 }
 function topbar(){
  const lang=b('lang',en?'На русском':'English');
- if(!s)return '<div class="bar"><a href="./?v=club24">‹　After <i>Six</i></a>'+lang+'</div>';
+ if(!s)return '<div class="bar"><a href="./?v=club25">‹　After <i>Six</i></a>'+lang+'</div>';
  const motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'':b('motion',paused?'Включить движение':'Остановить движение','motionSwitch');
  return '<div class="bar"><details class="settings"><summary>☰　Меню</summary><div>'+lang+motion+(mode==='host'&&!offline?b('local','Играть на одном экране'):'')+b('exit',mode==='local'?'К началу главы':'Выйти из комнаты')+'</div></details>'+(s.beat>=0&&walk.available?b('view',walk.enabled?'Вид 2D':'Войти в 3D'):'')+b('guide','Кто есть кто','guideBtn')+'</div>'
 }

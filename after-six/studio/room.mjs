@@ -636,6 +636,12 @@ export async function makeRoom(canvas,state,events){
  const focus=new T.Vector3(),eye=V(0,1.37,2.88),aim=V(0,1.06,0),target=aim.clone();
  let spot=0,close=-1,pan=0,up=0,live=true,raf=0,prev=0,seconds=0,watch,drag,cue='',paused=false;
  let since=0,blocking=[],voice=phrase(''),shot='',manual=false;
+ const pointers=new Map();
+ let zoom=1,spanX=1,spanY=1;
+ function notify(){
+  events.locate(spot,close<0?-1:suits[close].id,shot,zoom,!!(pan||up||zoom!==1))
+ }
+ function resetLens(){pan=up=0;zoom=1;drag=null;pointers.clear()}
  const ray=new T.Raycaster();
  function plan(){
   if(manual||state.still||state.beat==null||standing)return '';
@@ -648,7 +654,7 @@ export async function makeRoom(canvas,state,events){
  }
  function compose(){
   shot=plan();direction();
-  events.locate(spot,close<0?-1:suits[close].id,shot)
+  notify()
  }
  function direction(){
   const span=1.55/Math.min(1.95,Math.max(.93,camera.aspect));
@@ -685,7 +691,15 @@ export async function makeRoom(canvas,state,events){
   }else{
    focus.set(2.07,1.37,1.616);target.set(2.29,1.18,-.97)
   }
-  target.x+=pan;target.y+=up
+  // Track laterally at the subject plane. Keep the camera in front of furniture.
+  spanY=2*focus.distanceTo(target)*Math.tan(camera.fov*pi/360);
+  spanX=spanY*camera.aspect;
+  const detail=close>=0||shot==='case'||shot==='message';
+  const low=detail?-.48:-3.03-target.x,high=detail?.48:2.86-target.x;
+  pan=clamp(pan,low,high);
+  up=clamp(up,detail?-.36:Math.min(0,.39-target.y),detail?.31:Math.max(0,2.1-target.y));
+  const shift=clamp(focus.x+pan*.88,-3.04,2.89)-focus.x;
+  focus.x+=shift;target.x+=pan;target.y+=up;focus.y+=up*.32
  }
  function wake(){if(live&&!raf&&!paused)raf=requestAnimationFrame(frame)}
  function frame(now){
@@ -702,6 +716,11 @@ export async function makeRoom(canvas,state,events){
   const dt=Math.min(.09,(now-prev)/1000);prev=now;seconds+=dt;
   const amount=state.still||!watch?1:1-Math.exp(-dt*(shot?3.68:5.25));
   eye.lerp(focus,amount);aim.lerp(target,amount);
+  if(camera.zoom!==zoom){
+   camera.zoom=T.MathUtils.lerp(camera.zoom,zoom,state.still||drag?1:1-Math.exp(-14*dt));
+   if(Math.abs(camera.zoom-zoom)<.002)camera.zoom=zoom;
+   camera.updateProjectionMatrix()
+  }
   camera.position.copy(eye);camera.lookAt(aim);
   const age=seconds-since,slide=stageGift(age);
   notify(age);drift();
@@ -729,7 +748,7 @@ export async function makeRoom(canvas,state,events){
   }
   if(dirty||state.still||seconds-shadowTime>(economy?.235:.126)&&spot===0){
    // Track a smaller light frustum with the currently occupied area.
-   const middle=spot?spot*2.31:centre;
+   const middle=target.x;
    sun.position.x=middle-2.1;sun.target.position.set(middle,.05,0);
    sun.target.updateMatrixWorld();
    Object.assign(sun.shadow.camera,{left:-2.12,right:2.12,bottom:-1.55,top:2.39});
@@ -742,29 +761,68 @@ export async function makeRoom(canvas,state,events){
   }
   if(shaderFailed){events.fail();return}
   if(!watch){watch=true;events.ready()}
-  if(!state.still&&(spot===0||eye.distanceTo(focus)>.001||aim.distanceTo(target)>.001))wake()
+  if(!state.still&&(spot===0||camera.zoom!==zoom||eye.distanceTo(focus)>.001||aim.distanceTo(target)>.001))wake()
  }
  function resize(){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();direction();wake()
  }
  function travel(n,person=-1){
-  shot='';manual=true;dirty=true;spot=n;close=person;pan=up=0;direction();wake();
-  events.locate(spot,person<0?-1:suits[person].id)
+  shot='';manual=true;dirty=true;spot=n;close=person;resetLens();direction();wake();
+  notify()
  }
  const observer=new ResizeObserver(resize);observer.observe(canvas);
- canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,pan,up]};
- canvas.onpointermove=e=>{
-  if(!drag)return;
-  const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
-  if(Math.abs(dx)+Math.abs(dy)>7)manual=true;
-  pan=clamp(drag[2]-dx/canvas.clientWidth*(close<0?2.45:.75),-.82,.82);up=clamp(drag[3]+dy/canvas.clientHeight*.65,-.33,.4);direction();wake()
+ function lens(z,x=0,y=0){
+  const next=clamp(z,1,3);
+  manual=true;dirty=true;
+  pan+=x*spanX*(1/zoom-1/next);up-=y*spanY*(1/zoom-1/next);
+  zoom=next;direction();notify();wake()
+ }
+ function gesture(){
+  const [a,b=a]=pointers.values();
+  return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,
+   gap:Math.max(8,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))}
+ }
+ function begin(moved){
+  drag={...gesture(),pan,up,zoom,moved}
+ }
+ canvas.onpointerdown=e=>{
+  if(e.button!==0||pointers.size>=2)return;
+  canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e);begin(pointers.size>1)
  };
- canvas.onpointercancel=()=>{drag=null};
+ canvas.onpointermove=e=>{
+  if(!drag||!pointers.has(e.pointerId))return;
+  pointers.set(e.pointerId,e);
+  const g=gesture(),dx=g.x-drag.x,dy=g.y-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<7)return;
+  drag.moved=true;
+  const r=canvas.getBoundingClientRect();
+  pan=drag.pan-dx*spanX/(r.width*drag.zoom);
+  up=drag.up+dy*spanY/(r.height*drag.zoom);
+  zoom=drag.zoom;
+  lens(pointers.size===2?drag.zoom*g.gap/drag.gap:zoom,(g.x-r.left)/r.width-.5,(g.y-r.top)/r.height-.5)
+ };
+ canvas.onwheel=e=>{
+  if(!canvas.closest('.roomWide')&&document.activeElement!==canvas)return;
+  e.preventDefault();
+  const r=canvas.getBoundingClientRect();
+  lens(zoom*Math.exp(-e.deltaY*(e.deltaMode ? .04 : .002)),(e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5)
+ };
+ canvas.onkeydown=e=>{
+  const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
+  if(delta){pan+=delta[0]*spanX*.13/zoom;up+=delta[1]*spanY*.13/zoom;lens(zoom)}
+  else if(['+','=','-'].includes(e.key))lens(zoom+(e.key==='-'?-.25:.25));
+  else if(e.key==='Home')travel(0);else return;
+  e.preventDefault()
+ };
+ canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+  if(pointers.delete(e.pointerId)){pointers.clear();drag=null}
+ };
  canvas.onpointerup=e=>{
-  if(!drag)return;
-  const d=Math.hypot(drag[0]-e.clientX,drag[1]-e.clientY);drag=null;
-  if(d>7)return;
+  if(!drag||!pointers.delete(e.pointerId))return;
+  if(pointers.size){begin(true);return}
+  const moved=drag.moved||Math.hypot(drag.x-e.clientX,drag.y-e.clientY)>=7;drag=null;
+  if(moved)return;
   const r=canvas.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},camera);
   if((spot===-1||spot===0&&entrance)&&['lock','silver'].includes(state.prop)&&ray.ray.distanceToPoint(V(-2.19,1.26,-.975))<.24){events.inspect();return}
   if(!spot&&entrance&&close<0&&ray.ray.distanceToPoint(V(-2.656,1.51,-1.013))<.506){travel(-1);return}
@@ -774,7 +832,7 @@ export async function makeRoom(canvas,state,events){
   }
   if(spot===0&&state.prop==="cup" &&cups.some(center=>ray.ray.distanceToPoint(center)<.104)){events.inspect();return}
   if(cameo.visible&&(ray.intersectObject(cameo,true).length||(!spot&&close<0&&ray.ray.distanceToPoint(cameo.position)<.141))){events.inspect();return}
-  const person=suits.findIndex(a=>ray.intersectObject(a.root,true).length);
+  const person=suits.findIndex(a=>a.root.visible&&ray.intersectObject(a.root,true).length);
   travel(0,person===close?-1:person)
  };
  canvas.addEventListener('webglcontextlost',()=>{if(live)events.fail()},{once:true});
@@ -782,18 +840,18 @@ export async function makeRoom(canvas,state,events){
   const sceneChange=next.c!==state.c,toggled=next.still!==state.still;
   state=next;dirty=true;replaceProp(next.prop);
   if(sceneChange||spot&&next.cue!==cue){
-   manual=false;spot=0;close=-1;pan=up=0
+   manual=false;spot=0;close=-1;resetLens()
   }
   if(next.cue!==cue||!blocking.length){
    since=seconds;cue=next.cue;
    voice=phrase(next.words||'')
   }
   blocking=direct(next,suits);
-  if(toggled||!manual)compose();
+  if(toggled||!manual)compose();else notify();
   wake()
  }
  resize();update(state);
- return {travel,update,pause(x){paused=x;if(!x)wake()},dispose(){
+ return {travel,update,cycle(){lens(zoom<1.5?2:zoom<2.5?3:1)},pause(x){paused=x;if(!x)wake()},dispose(){
   live=false;observer.disconnect();cancelAnimationFrame(raf);
   mirrors?.dispose();environment?.dispose();
   const garbage=new Set([phoneLight,glass,cloth,timber,sky,coffeeMat,roast,...(cherry||[]),...(leather||[])]);
